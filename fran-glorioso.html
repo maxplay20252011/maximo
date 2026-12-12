@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
-<title>Fran Glorioso: Imperio de Barrio</title>
+<title>ElFran: Imperio de Barrio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A9%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -697,7 +697,7 @@ body.in-car #carBtns button{display:flex;}
 <div id="pauseMenu" class="overlay hidden">
   <div class="panel">
     <div class="title-main gold-text" style="font-size:3rem;">PAUSA</div>
-    <div class="title-sub" style="margin-bottom:6px;">Fran Glorioso</div>
+    <div class="title-sub" style="margin-bottom:6px;">ElFran</div>
     <div class="pause-cols">
       <div>
         <div class="menu-stack">
@@ -775,7 +775,7 @@ body.in-car #carBtns button{display:flex;}
 <div id="shopMenu" class="overlay hidden">
   <div class="panel" style="max-width:640px;">
     <div class="title-main gold-text" style="font-size:2.2rem;">LA GUARIDA</div>
-    <div class="title-sub" style="font-size:.85rem;letter-spacing:5px;">Tienda de Fran</div>
+    <div class="title-sub" style="font-size:.85rem;letter-spacing:5px;">Tienda de ElFran</div>
     <div>Plata disponible: <span id="shopMoney">$0</span></div>
     <div id="shopGrid" class="shop-grid"></div>
     <button id="closeShopBtn" class="mini-btn" style="margin-top:18px;">Cerrar (Esc)</button>
@@ -821,7 +821,7 @@ body.in-car #carBtns button{display:flex;}
       <div class="mm-tip"><div class="mm-feat-h">CONSEJO DEL BARRIO</div><div id="mmTip">…</div></div>
     </div>
   </div>
-  <div class="mm-foot">Fran Glorioso: Imperio de Barrio · Hecho con Three.js</div>
+  <div class="mm-foot">ElFran: Imperio de Barrio · Hecho con Three.js</div>
 </div>
 <!-- Story dialogue -->
 <div id="storyBox" class="overlay hidden" style="z-index:85;align-items:flex-end;padding-bottom:6vh;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.15) 60%,transparent);">
@@ -866,7 +866,7 @@ body.in-car #carBtns button{display:flex;}
 <div id="victoryScreen" class="overlay hidden">
   <div class="panel">
     <div class="title-main gold-text">¡PADRINO!</div>
-    <div class="title-sub" style="font-size:1rem;">Fran Glorioso domina la ciudad entera</div>
+    <div class="title-sub" style="font-size:1rem;">ElFran domina la ciudad entera</div>
     <div class="tagline">Los 5 barrios rivales cayeron ante tu familia. Nadie se mueve en esta ciudad sin tu permiso.</div>
     <div class="stat-summary">
       <div><div class="val" id="vMoney">$0</div><div class="lbl">PLATA TOTAL</div></div>
@@ -891,7 +891,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 "use strict";
 
 /* ============================================================
-   FRAN GLORIOSO: IMPERIO DE BARRIO
+   ELFRAN: IMPERIO DE BARRIO
    Juego 3D ficticio hecho con Three.js (embebido, sin CDN).
    ============================================================ */
 
@@ -930,7 +930,7 @@ const BARRIO_DEFS = [
   {id:'central', name:'Barrio Central',  x:0,    z:-2840, size:880, color:0xe63946, home:false, owned:false, thugs:20, boss:'final', layout:'financiero',     transit:['metro','bus']}
 ];
 
-// 1. "Fran Glorioso comienza con un palo de madera" — palo is the only
+// 1. "ElFran comienza con un palo de madera" — palo is the only
 // weapon owned from the start; everything else is a shop purchase.
 const WEAPONS = {
   palo:    {key:'palo',    name:'Palo de Madera', type:'melee', dmg:16, cooldown:.55, range:3.0, angle:Math.PI/2.1, owned:true},
@@ -1285,7 +1285,7 @@ function initScene(){
   G.renderer.toneMapping = THREE.ACESFilmicToneMapping; G.renderer.toneMappingExposure = 1.08;
 
   // camera
-  G.camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 550);
+  G.camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 550);
   updateOrbitCamera(0);
 
   G.clock = new THREE.Clock();
@@ -1718,12 +1718,13 @@ function preloadAssetTextures(){
 // on the arm so a held weapon swings with the walk cycle. opts.seated sits
 // the character on the ground with its legs forward.
 const CHAR_DEPTH_BODY = 1.38, CHAR_DEPTH_LIMB = 1.32;
+const NPC_SCALE = 1.13;   // los NPC son un poco más grandes y altos que antes
 function buildCharacterAsset(id, scale, opts){
   opts = opts||{};
   const asset = CHAR_ASSETS[id] || CHAR_ASSETS.soldado;
   const mat = assetMaterial('c:'+id, asset);
   const model = new THREE.Group();
-  model.scale.setScalar(scale);
+  model.scale.setScalar(scale * (id==='fran' ? 1 : NPC_SCALE));
   const limbs = {}, holders = {};
   for(const name in asset.parts){
     const part = asset.parts[name];
@@ -3328,6 +3329,7 @@ function updateGrenades(dt){
 }
 function explodeGrenade(pos){
   const R=7.5, DMG=85;
+  carsExplosionDamage(pos.x,pos.z,R+3,90);
   sfxExplosion(); G.shake=Math.max(G.shake,.55); haptic(60);
   emitFx(pos.x,.8,pos.z,46,0xff8a2a,9,.7,3); emitFx(pos.x,.8,pos.z,28,0x555555,5,1.0,2); emitFx(pos.x,1,pos.z,14,0xffe08a,11,.35,3);
   G.enemies.forEach(en=>{ if(!en.alive) return; const d=Math.hypot(en.group.position.x-pos.x,en.group.position.z-pos.z); if(d<R) damageEnemy(en, DMG*(1-d/R*.6)); });
@@ -3360,13 +3362,14 @@ function updateLowHp(dt){
 /* ============================================================
    ROBAR Y CONDUCIR CUALQUIER AUTO — estacionados, del tráfico, de la ruta, dejados atrás
    ============================================================ */
-const KIND_NAME = { sedan:'sedán', hatch:'hatchback', suv:'SUV', pickup:'pickup', van:'camioneta', bus:'colectivo' };
+const KIND_NAME = { sedan:'sedán', hatch:'hatchback', suv:'SUV', pickup:'pickup', van:'camioneta', bus:'colectivo', sport:'deportivo', luxury:'auto de lujo' };
 const CAR_PERF = {
   sedan:{ maxF:38, accel:15 }, hatch:{ maxF:41, accel:18, steer:2.35 }, suv:{ maxF:36, accel:14, grip:5 },
   pickup:{ maxF:35, accel:13, grip:5 }, van:{ maxF:31, accel:11, steer:1.9 }, bus:{ maxF:24, accel:7, steer:1.5 },
+  sport:{ maxF:58, accel:27, steer:2.5, grip:6.5 }, luxury:{ maxF:47, accel:18, steer:2.05, grip:5.8 },
 };
 G.leftCars = G.leftCars || [];
-function carNameOf(group){ const u=group.userData||{}; if(u.variant==='police') return 'patrullero'; if(u.variant==='taxi') return 'taxi'; return KIND_NAME[u.kind]||'auto'; }
+function carNameOf(group){ return carTitle(group); }
 function findNearbyCar(){
   const pp=G.player.group.position; let best=null, bd=1e9;
   const test=(x,z,half,entry)=>{ const d=Math.hypot(x-pp.x,z-pp.z); const lim = half+1.7; if(d<lim && d<bd){ bd=d; best=entry; } };
@@ -3382,7 +3385,7 @@ function findNearbyCar(){
   return best;
 }
 function carHint(entry){
-  const nm = entry.type==='parked' ? (KIND_NAME[entry.kind]||'auto') : carNameOf(entry.group);
+  const nm = entry.type==='parked' ? (()=>{ const b=parkedBrand(entry.q), B=brandOf(b.brand); return B.name+' '+b.model; })() : carNameOf(entry.group);
   return nm;
 }
 function stashLeftCar(old){
@@ -3395,7 +3398,7 @@ function materializeParked(q){
   q.taken=true;
   q.meshes.forEach(m=>{ setInst(m,q.i,q.x,-50,q.z,0,0,0,0); m.instanceMatrix.needsUpdate=true; });
   const ix=q.barrio.buildingAABBs.indexOf(q.aabb); if(ix>=0){ q.barrio.buildingAABBs.splice(ix,1); refreshGlobalBuildingLists(); }
-  const g=makeCar(q.kind,q.color); g.position.set(q.x,0,q.z); g.rotation.y=q.ry; G.scene.add(g); return g;
+  const g=makeCar(q.kind,q.color); assignBrand(g,q.kind,null,parkedBrand(q)); g.position.set(q.x,0,q.z); g.rotation.y=q.ry; G.scene.add(g); return g;
 }
 function enterCar(entry){
   const pl=G.player; let group, len;
@@ -3422,12 +3425,18 @@ function enterCar(entry){
   pl.group.position.x=group.position.x; pl.group.position.z=group.position.z;
   pl.group.rotation.y = G.vehicle.heading; G.camYawTarget = G.vehicle.heading;
   addDriver(G.vehicle);
+  applyCarUpgrades(G.vehicle, group);
+  collectBrand(group);
+  const stolen = entry.type!=='left' && group.userData.variant!=='police';
+  if(group.userData.npcDriver) runDriverAway(group);
+  group.userData.wreck = group.userData.burnt || group.userData.burn ? true : false;
   G.stats.cars++;
-  sfxCarTheft(entry.type!=='left' && !(group.userData.variant==='police'));
+  sfxCarTheft(stolen);
+  if(stolen){ group.userData.stolen=true; startCarAlarm(group, 11); }
   startEngine(G.vehicle);
   if(entry.type==='left') showBanner('🚗 Volviste a tu '+carNameOf(group));
   else showBanner('🚗 ¡Le robaste el '+carNameOf(group)+'!'+(group.userData.variant==='police'?' 🚨':''));
-  if(entry.type!=='left' && Math.random()<.35) addHeat(.35,'robo de auto');
+  if(stolen) addHeat(.45+(carValue(group)>40000?.35:0),'robo de auto · alarma');
   updateCamBtn();
 }
 /* Fran, seated at the wheel: visible through the windows from outside, hands on the wheel from inside. */
@@ -3476,7 +3485,7 @@ function removeDriver(veh){
 function onDismount(){
   const pl=G.player; pl.group.children.forEach(ch=>ch.visible=true);
   const rig = RIG_LIST.find(r=>r.group===pl.group); if(rig){ rig.pose = null; setRiderGear(rig, false); }
-  if(G.vehicle){ stopEngine(); removeDriver(G.vehicle); G.vehicle.v=0; G.vehicle.vx=0; G.vehicle.vz=0; G.vehicle.group.rotation.x=0; G.vehicle.group.rotation.z=0; if(G.vehicle.kind==='car'){ sfxDoor(); stashLeftCar(G.vehicle); } }
+  if(G.vehicle){ stopEngine(); if(G.vehicle.kind==='car' && G.vehicle.fuel!=null) G.vehicle.group.userData.fuel=G.vehicle.fuel; removeDriver(G.vehicle); G.vehicle.v=0; G.vehicle.vx=0; G.vehicle.vz=0; G.vehicle.group.rotation.x=0; G.vehicle.group.rotation.z=0; if(G.vehicle.kind==='car'){ sfxDoor(); stashLeftCar(G.vehicle); } }
   setCockpit(false, true);
   G.camera.fov = 65; G.camera.updateProjectionMatrix(); updateCamBtn();
 }
@@ -3492,7 +3501,7 @@ function applyCockpitVisibility(veh){
 function setCockpit(on, silent){
   const was = !!G.cockpit; G.cockpit = !!on; if(was===G.cockpit && !silent) return;
   applyCockpitVisibility(G.vehicle); updateCamBtn();
-  if(G.camera){ if(G.cockpit){ G.camera.near=.06; } else G.camera.near=.1; G.camera.updateProjectionMatrix(); }
+  if(G.camera){ if(G.cockpit){ G.camera.near=.06; } else G.camera.near=.3; G.camera.updateProjectionMatrix(); }
 }
 function toggleCockpitView(){
   const v=G.vehicle; if(!G.playing || G.menuState!=='none' || !v || !v.mounted || v.kind!=='car') return;
@@ -3568,7 +3577,6 @@ function sfxCarTheft(smash){
   for(let i=0;i<3;i++){ tone(48+i*4,.24,'sawtooth',.1,t+i*.27,62+i*6,380); noiseBurst(.2,.05,0,500,t+i*.27); }
   t+=.84;
   tone(52,.9,'sawtooth',.16,t,38,360); tone(104,.7,'square',.05,t,76,500); noiseBurst(.5,.09,0,420,t,160);
-  if(smash && Math.random()<.4){ for(let i=0;i<6;i++){ tone(i%2?1180:880,.19,'square',.05,.9+i*.2); } }   // alarma que se corta
 }
 /* motor continuo del auto que manejás */
 function startEngine(veh){
@@ -3600,13 +3608,265 @@ function honkHorn(){
   tone(415,.38,'square',.07,0,410,1800); tone(523,.38,'square',.06,0,518,1800);
   G.barrios.forEach(b=>{ if(!b.detailBuilt) return; const p=G.player.group.position; b.pedestrians.forEach(q=>{ const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<22 && q.state!=='down'){ q.state='fleeing'; q.timer=3; const dd=d||1; q.fleeDir={x:(q.group.position.x-p.x)/dd,z:(q.group.position.z-p.z)/dd}; } }); });
 }
+/* ============================================================
+   RONDA 5 · marcas inventadas, daño/fuego en autos, alarma,
+   conductores en el tráfico, esquivar obstáculos y choques
+   ============================================================ */
+const BRANDS = [
+  {id:'dromo',   name:'Dromo',   tier:0, models:{hatch:'Mini-D', van:'Reparto', pickup:'Rancho', sedan:'Ciudadano'}},
+  {id:'solano',  name:'Solano',  tier:0, models:{pickup:'Sol', suv:'Dorado', hatch:'Brisa', sedan:'Pampa'}},
+  {id:'bravia',  name:'Bravia',  tier:0, models:{van:'Ruta 9', sedan:'Vera', hatch:'Nena', bus:'Urbano'}},
+  {id:'kestrel', name:'Kestrel', tier:1, models:{sedan:'Orion', hatch:'Sparrow', suv:'Peregrine'}},
+  {id:'valtor',  name:'Valtor',  tier:1, models:{sedan:'Argos', pickup:'Titán', suv:'Bastión', van:'Cargo V'}},
+  {id:'nordal',  name:'Nordal',  tier:1, models:{suv:'Fjord', sedan:'Vik', van:'Nomad', pickup:'Taiga'}},
+  {id:'zefiro',  name:'Zéfiro',  tier:1, models:{hatch:'Ráfaga', sport:'Ciclón', sedan:'Brisa Sur'}},
+  {id:'tigra',   name:'Tigra',   tier:2, models:{sport:'Zarpa', hatch:'Cachorro', sedan:'Lince', suv:'Pantera'}},
+  {id:'vortex',  name:'Vortex',  tier:2, models:{sport:'Rayo V12', sedan:'Turbina', pickup:'Tornado'}},
+  {id:'cobalto', name:'Cobalto', tier:2, models:{sedan:'Azur', suv:'Océano', luxury:'Marina'}},
+  {id:'lumen',   name:'Lumen',   tier:2, models:{hatch:'Chispa', sedan:'Faro', sport:'Destello'}},
+  {id:'aurelia', name:'Aurelia', tier:3, models:{luxury:'Regina', sport:'Fulgor', sedan:'Cesare', suv:'Imperator'}},
+  {id:'mirage',  name:'Mirage',  tier:3, models:{luxury:'Oasis', sport:'Espejismo'}},
+  {id:'orbis',   name:'Orbis',   tier:3, models:{luxury:'Cónsul', sport:'Meteoro', suv:'Atlas'}},
+];
+const KIND_BASE_PRICE = { hatch:6500, sedan:9000, suv:14000, pickup:13000, van:9500, bus:12000, sport:60000, luxury:85000 };
+const TIER_MULT = [.8, 1, 1.35, 1.9];
+function brandFor(kind, r){
+  r = r||Math.random;
+  const lux = kind==='sport'||kind==='luxury';
+  const opts = BRANDS.filter(b=>b.models[kind] && (!lux || b.tier>=2 || b.id==='zefiro'));
+  const b = opts[Math.floor(r()*opts.length)] || BRANDS[0];
+  return { brand:b.id, model:b.models[kind] || 'Clásico' };
+}
+function brandOf(id){ return BRANDS.find(b=>b.id===id); }
+function carTitle(group){
+  const u=group.userData||{}; if(u.variant==='police') return 'patrullero'; if(u.variant==='taxi') return 'taxi';
+  const b=brandOf(u.brand); return b ? b.name+' '+(u.model||'') : (KIND_NAME[u.kind]||'auto');
+}
+function carValue(group){
+  const u=group.userData||{}, b=brandOf(u.brand), base=(KIND_BASE_PRICE[u.kind]||8000)*TIER_MULT[b?b.tier:1];
+  const up=u.upg||{}, mods=((up.motor||0)+(up.freno||0)+(up.armor||0))*.06;
+  const hpf = Math.max(.15, carHp(group)/carMaxHp(group));
+  return Math.round(base*(1+mods)*(.3+.7*hpf)/10)*10;
+}
+function collectBrand(group){
+  const u=group.userData||{}; if(!u.brand||!G.player) return;
+  const c = G.player.brandsSeen = G.player.brandsSeen || {};
+  const key=u.brand+':'+u.model; const first=!c[u.brand]; const newModel=!c[key];
+  c[u.brand]=(c[u.brand]||0)+1; c[key]=1;
+  if(first){ const n=Object.keys(c).filter(k=>k.indexOf(':')<0).length; showBanner('🏷️ ¡Nueva marca en tu colección: '+brandOf(u.brand).name+'! ('+n+'/'+BRANDS.length+')'); sfxDomination(); }
+  else if(newModel) showBanner('🏷️ Modelo nuevo: '+carTitle(group));
+}
+const _badgeTex = {};
+function badgeTexture(text){
+  if(_badgeTex[text]) return _badgeTex[text];
+  const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d');
+  x.fillStyle='#d9dde3'; x.fillRect(0,0,256,64); x.fillStyle='#14161a'; x.font='bold 34px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text.toUpperCase(),128,34);
+  x.strokeStyle='#8a909a'; x.lineWidth=3; x.strokeRect(2,2,252,60);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return _badgeTex[text]=t;
+}
+function assignBrand(group, kind, r, bm){
+  const u=group.userData; if(u.variant==='police') return;
+  bm = bm || brandFor(kind, r); u.brand=bm.brand; u.model=bm.model; u.kind=kind;
+  const K=CAR_KINDS[kind]; if(!K) return;
+  const map=badgeTexture(brandOf(bm.brand).name+' '+bm.model);
+  if(u.badge){ u.badge.material.map=map; u.badge.material.needsUpdate=true; return; }
+  const yb=(K.pts[0][1]+K.pts[K.pts.length-1][1])/2+.12;
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.46,.115), new THREE.MeshBasicMaterial({map, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
+  pl.position.set(0,yb,-K.L/2-.045); pl.rotation.y=Math.PI; group.add(pl); u.badge=pl;
+}
+function parkedBrand(q){ return q.bm || (q.bm = brandFor(q.kind, makeSeededRandom(hashString(Math.round(q.x)+','+Math.round(q.z))))); }
+
+/* ---------- daño, humo, fuego y explosión de autos ---------- */
+G.burning = G.burning || []; G.alarms = G.alarms || []; G.runners = G.runners || [];
+let _burntMat=null;
+function carMaxHp(g){ const up=g.userData.upg; return 100+((up&&up.armor)||0)*45; }
+function carHp(g){ const u=g.userData; if(u.hp==null) u.hp=carMaxHp(g); return u.hp; }
+function carWorldPos(g, out){ g.getWorldPosition(out); return out; }
+const _cwp = new THREE.Vector3();
+function damageCar(g, dmg, silent){
+  const u=g.userData; if(!g || u.wreck || u.burnt) return;
+  carHp(g); u.hp = Math.max(0, u.hp - dmg);
+  if(!silent){ carWorldPos(g,_cwp); emitFx(_cwp.x,.9,_cwp.z,Math.min(14,4+dmg*.2),0xffd070,4.5,.3,1.5); }
+  if(u.hp<=0) igniteCar(g);
+}
+function igniteCar(g){
+  const u=g.userData; if(u.burn||u.burnt) return;
+  u.wreck=true; u.burn={t:0, fuse:5.5+Math.random()*3.5, fl:[]};
+  for(let i=0;i<3;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:G.glowTex,color:i?0xff7a1a:0xffc850,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); s.scale.setScalar(1.4); s.position.set((i-1)*.35,1.0+i*.15,(i%2?-.6:1.1)); g.add(s); u.burn.fl.push(s); }
+  G.burning.push(g);
+  if(G.vehicle && G.vehicle.group===g && G.vehicle.mounted){ showBanner('🔥 ¡El auto se prende fuego! ¡Bajate YA! (E)'); G.vehicle.sp=Object.assign({},G.vehicle.sp,{maxF:9,accel:4}); }
+  else { carWorldPos(g,_cwp); if(Math.hypot(_cwp.x-G.player.group.position.x,_cwp.z-G.player.group.position.z)<60) showBanner('🔥 ¡Un auto se prendió fuego!'); }
+  const drv=g.userData.npcDriver; if(drv){ runDriverAway(g); }
+}
+function explodeCar(g){
+  const u=g.userData; carWorldPos(g,_cwp); const x=_cwp.x, z=_cwp.z, R=9;
+  u.burnt=true; u.wreck=true;
+  if(u.burn){ u.burn.fl.forEach(s=>{ g.remove(s); s.material.dispose(); }); u.burn.fl=[]; u.burn.t=0; }
+  sfxExplosion(); G.shake=Math.max(G.shake, .6); haptic(60);
+  emitFx(x,1,z,50,0xff8a2a,10,.8,3); emitFx(x,1,z,30,0x333333,6,1.2,2.5); emitFx(x,1.2,z,16,0xffe08a,12,.35,3);
+  const pp=G.player.group.position, pd=Math.hypot(pp.x-x,pp.z-z), inside=G.vehicle&&G.vehicle.mounted&&G.vehicle.group===g;
+  if(inside){ damagePlayer(70); forceDismountFrom(g); }
+  else if(pd<R) damagePlayer(Math.round(40*(1-pd/R)));
+  G.enemies.forEach(en=>{ if(!en.alive) return; const d=Math.hypot(en.group.position.x-x,en.group.position.z-z); if(d<R) damageEnemy(en, 90*(1-d/R*.6)); });
+  G.barrios.forEach(b=>{ if(!b.detailBuilt) return;
+    b.pedestrians.forEach(p=>{ if(p.dead||p.gone||p.state==='down') return; const dd=Math.hypot(p.group.position.x-x,p.group.position.z-z); if(dd<R) hurtPed(p,b,80*(1-dd/R*.5),x,z); });
+    b.traffic.forEach(c=>{ if(c.group===g) return; const dd=Math.hypot(c.group.position.x-x,c.group.position.z-z); if(dd<R+2){ damageCar(c.group, 70*(1-dd/(R+3))+20); c.speed=0; c.panic=3; } });
+  });
+  G.leftCars.forEach(c=>{ if(c.group!==g && c.group.parent){ carWorldPos(c.group,_cwp); if(Math.hypot(_cwp.x-x,_cwp.z-z)<R) damageCar(c.group,60); } });
+  if(!_burntMat) _burntMat=new THREE.MeshStandardMaterial({color:0x151515, roughness:.95, metalness:.1});
+  const paint=g.children[0]; if(paint && paint.isMesh) paint.material=_burntMat;
+  u.burnT=0;
+}
+function forceDismountFrom(g){
+  const veh=G.vehicle; if(!veh||!veh.mounted||veh.group!==g) return;
+  veh.mounted=false; const pl=G.player, h=veh.heading||0;
+  pl.group.position.x=g.position.x+(-Math.cos(h))*3.2; pl.group.position.z=g.position.z+Math.sin(h)*3.2; onDismount();
+}
+function runDriverAway(g){
+  const u=g.userData; const d=u.npcDriver; if(!d) return; u.npcDriver=null;
+  g.remove(d); carWorldPos(g,_cwp);
+  const r=buildCharacterAsset(['vecino','vecina','trabajador'][Math.floor(Math.random()*3)],1);
+  const gr=new THREE.Group(); gr.add(r.model); gr.position.set(_cwp.x+(Math.random()-.5)*3,0,_cwp.z+(Math.random()-.5)*3); G.scene.add(gr); registerRig(gr, r.limbs);
+  const a=Math.random()*6.28; G.runners.push({g:gr,vx:Math.sin(a)*5.2,vz:Math.cos(a)*5.2,t:0,life:7}); gr.rotation.y=Math.atan2(Math.sin(a),Math.cos(a));
+}
+function updateCarFx(dt){
+  const now=G.clock.elapsedTime;
+  for(let i=G.burning.length-1;i>=0;i--){
+    const g=G.burning[i], u=g.userData;
+    if(!g.parent){ G.burning.splice(i,1); continue; }
+    carWorldPos(g,_cwp);
+    if(!u.burnt){
+      u.burn.t+=dt;
+      u.burn.fl.forEach((s,k)=>{ const f=1+Math.sin(now*17+k*2)*.25+Math.random()*.2; s.scale.setScalar((1.3+k*.35)*f*(1+u.burn.t*.05)); s.position.y=1.0+k*.2+Math.random()*.1; });
+      if(Math.random()<dt*22) emitFx(_cwp.x,1.1,_cwp.z,2,0xff7a1a,2.5,.5,3.2);
+      if(Math.random()<dt*10) emitFx(_cwp.x,1.5,_cwp.z,1,0x222222,1.5,1.2,2.6);
+      if(u.burn.t>u.burn.fuse) explodeCar(g);
+    } else {
+      u.burnT=(u.burnT||0)+dt;
+      if(u.burnT<24 && Math.random()<dt*6) emitFx(_cwp.x,.9,_cwp.z,1,0x2a2a2a,1.2,1.4,2.2);
+      if(u.burnT<14 && Math.random()<dt*8) emitFx(_cwp.x,.6,_cwp.z,1,0xff6a1a,1.5,.4,2);
+      if(u.burnT>30){ G.burning.splice(i,1); }
+    }
+  }
+  // humo del capó cuando el auto está muy dañado
+  const v=G.vehicle;
+  if(v && v.mounted && v.kind==='car' && !v.group.userData.burn){
+    const hp=carHp(v.group), mx=carMaxHp(v.group);
+    if(hp/mx<.4 && Math.random()<dt*(hp/mx<.2?16:7)){ carWorldPos(v.group,_cwp); const h=v.heading||0; emitFx(_cwp.x-Math.sin(h)*2.2,1.2,_cwp.z-Math.cos(h)*2.2,1,hp/mx<.2?0x222222:0x8a8a8a,1.2,1,2.2); }
+    if(hp/mx<.25 && !v._warn){ v._warn=true; showBanner('🔧 ¡El auto está muy dañado! Llevalo a un taller'); }
+  }
+  for(let i=G.runners.length-1;i>=0;i--){ const r=G.runners[i]; r.t+=dt; r.g.position.x+=r.vx*dt; r.g.position.z+=r.vz*dt; if(r.t>r.life){ G.scene.remove(r.g); G.runners.splice(i,1); } }
+  // alarmas
+  for(let i=G.alarms.length-1;i>=0;i--){
+    const a=G.alarms[i]; a.t+=dt; a.k-=dt;
+    if(!a.g.parent || a.t>a.dur){ if(a.lamps) a.lamps.forEach(s=>{ a.g.remove(s); s.material.dispose(); }); G.alarms.splice(i,1); continue; }
+    carWorldPos(a.g,_cwp); const d=Math.hypot(_cwp.x-G.player.group.position.x,_cwp.z-G.player.group.position.z);
+    if(a.k<=0){ a.k=.36; a.ph=!a.ph; if(d<90){ const g=Math.max(0,1-d/90)*.9+.1; tone(a.ph?1180:830,.3,'square',.07*g,0,a.ph?1100:780,3200); tone(a.ph?590:415,.3,'sawtooth',.03*g,0,null,2400); } }
+    if(a.lamps) a.lamps.forEach(s=>{ s.visible=a.ph; });
+  }
+}
+function startCarAlarm(g, dur){
+  if(G.alarms.some(a=>a.g===g)) return;
+  const K=CAR_KINDS[g.userData.kind||'sedan'], lamps=[];
+  [[-.7,1],[.7,1],[-.7,-1],[.7,-1]].forEach(([x,s])=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:G.glowTex,color:0xff9a20,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); sp.scale.setScalar(1.1); sp.position.set(x,.75,s*(K.L/2+.1)); g.add(sp); lamps.push(sp); });
+  G.alarms.push({g, t:0, dur:dur||9, k:0, ph:false, lamps});
+}
+function shootCars(origin, dir, range, dmg){
+  // dispara contra autos sueltos (tráfico, ruta, dejados): daño por cercanía al rayo
+  const test=(grp)=>{ if(!grp||!grp.parent||grp.userData.burnt) return; carWorldPos(grp,_cwp); const dx=_cwp.x-origin.x, dz=_cwp.z-origin.z, t=dx*dir.x+dz*dir.z; if(t<1||t>range) return; const lat=Math.abs(-dx*dir.z+dz*dir.x); if(lat<1.5){ damageCar(grp, dmg); sfxImpact('metal'); } };
+  G.barrios.forEach(b=>{ if(b.detailBuilt) b.traffic.forEach(c=>test(c.group)); });
+  (G.routes||[]).forEach(r=>{ if(r.built&&r.traffic) r.traffic.forEach(c=>test(c.group)); });
+  G.leftCars.forEach(c=>test(c.group));
+  if(G.vehicle && !G.vehicle.mounted && G.vehicle.kind==='car') test(G.vehicle.group);
+}
+function carsExplosionDamage(x,z,R,dmg){
+  const t=(grp)=>{ if(!grp||!grp.parent) return; carWorldPos(grp,_cwp); const d=Math.hypot(_cwp.x-x,_cwp.z-z); if(d<R) damageCar(grp, dmg*(1-d/R*.6)); };
+  G.barrios.forEach(b=>{ if(b.detailBuilt) b.traffic.forEach(c=>{ if(!c.moto) t(c.group); }); });
+  (G.routes||[]).forEach(r=>{ if(r.built&&r.traffic) r.traffic.forEach(c=>t(c.group)); });
+  G.leftCars.forEach(c=>t(c.group));
+}
+
+/* ---------- conductores del tráfico ---------- */
+const _drvGeo={};
+function trafficDriver(kind, variant){
+  const key=kind+':'+variant; let geo=_drvGeo[key];
+  const L=carLayout(kind), shirts=[0xc94a4a,0x4a7ac9,0x4aa86a,0xc9a84a,0x8a6ac9,0xd8d8d8,0x3a3a44,0xd88a4a], skins=[0xe3b48e,0xc99a74,0x8d5a3a,0xf0c8a4], hairs=[0x2a1a10,0x5a3a1a,0x111111,0xb89a5a,0x7a7a7a];
+  const r=(a)=>a[Math.floor(Math.random()*a.length)];
+  const shirt=variant===1?0x1f3a8a:r(shirts), skin=r(skins), hair=r(hairs);   // variant 1 = taxista/policía
+  const x=L.xd, sy=L.seatTop, sz=L.seatZ;
+  const parts=[
+    gBox(.4,.52,.24, x,sy+.3,sz+.02, shirt),
+    gEll(.115,.125,.115, x,sy+.74,sz+.04, skin),
+    gEll(.125,.07,.125, x,sy+.8,sz+.02, hair),
+    gTube([x-.19,sy+.5,sz+.03],[x-.1,L.wheelY,L.wheelZ-.04],.045,shirt,6),
+    gTube([x+.19,sy+.5,sz+.03],[x+.1,L.wheelY,L.wheelZ-.04],.045,shirt,6),
+    gEll(.05,.05,.05, x-.1,L.wheelY,L.wheelZ-.05, skin),gEll(.05,.05,.05, x+.1,L.wheelY,L.wheelZ-.05, skin),
+    gBox(.34,.14,.2, x,sy+.02,sz-.04, 0x2a2e3a),
+  ];
+  geo=mergeGeoms(parts);
+  return new THREE.Mesh(geo, zMat('drvmat',()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85})));
+}
+function addTrafficDriver(group, kind){
+  if(kind==='bus' || !CAR_KINDS[kind]) return;
+  try{ const m=trafficDriver(kind, group.userData.variant==='taxi'?1:0); group.add(m); group.userData.npcDriver=m; }catch(e){}
+}
+/* ---------- tipo de auto según el barrio ---------- */
+const LUX_BAG = ['sedan','sedan','suv','suv','luxury','luxury','luxury','sport','sport','hatch'];
+function pickKind(rand, layout){
+  const rich = layout==='residencialAlto' || layout==='financiero';
+  const bag = rich ? LUX_BAG : (rand()<.08 ? ['sport','luxury'] : CAR_KIND_BAG);
+  return bag[Math.floor(rand()*bag.length)];
+}
+/* ---------- choques entre autos del tráfico ---------- */
+function crashSound(x,z,big){
+  const d=Math.hypot(x-G.player.group.position.x,z-G.player.group.position.z); if(d>120) return;
+  const g=Math.max(.08,1-d/120);
+  noiseBurst(.3,.5*g,200,5000,0); tone(90,.25,'sawtooth',.25*g,0,35); noiseBurst(.12,.3*g,2500,9000,.04); if(big) tone(60,.4,'sine',.3*g,0,24);
+  [0,.12,.22].forEach(t=>tone(2200+Math.random()*1800,.06,'sine',.04*g,.12+t));
+}
+function crashCars(a, b, rel){
+  const ga=a.group.position, gb=b.group.position, mx=(ga.x+gb.x)/2, mz=(ga.z+gb.z)/2;
+  emitFx(mx,.8,mz,18,0xffd070,5.5,.35,2); emitFx(mx,1,mz,8,0x666666,2,.8,1.4);
+  crashSound(mx,mz,rel>9); const dmg=18+rel*5;
+  damageCar(a.group, dmg*(.6+Math.random()*.8)); damageCar(b.group, dmg*(.6+Math.random()*.8));
+  a.speed=0; b.speed=0; a.panic=2.5+Math.random()*2; b.panic=2.5+Math.random()*2;
+  if(Math.hypot(mx-G.player.group.position.x,mz-G.player.group.position.z)<70 && Math.random()<.5) setTimeout(()=>{ if(G.soundOn) tone(415,.3,'square',.06,0,410,1800); },250+Math.random()*400);
+}
+const _prevCrash = {t:0};
+function updateTrafficCrashes(dt){
+  _prevCrash.t-=dt; if(_prevCrash.t>0) return; _prevCrash.t=.12;
+  const pp=G.player.group.position;
+  G.barrios.forEach(b=>{
+    if(!b.detailBuilt||b.traffic.length<2) return;
+    if(Math.hypot(pp.x-b.x,pp.z-b.z)>b.size/2+200) return;
+    const cs=b.traffic;
+    for(let i=0;i<cs.length;i++){ const a=cs[i]; if(a.moto||a.group.userData.burnt) continue;
+      for(let j=i+1;j<cs.length;j++){ const c=cs[j]; if(c.moto) continue;
+        const dx=a.group.position.x-c.group.position.x, dz=a.group.position.z-c.group.position.z; if(Math.abs(dx)>7||Math.abs(dz)>7) continue;
+        const lim=(a.len+c.len)*.78; if(dx*dx+dz*dz>lim*lim) continue;
+        const rel=Math.abs(a.speed)+Math.abs(c.speed); if(rel<3.5) continue;
+        if((a._cr||0)>G.clock.elapsedTime || (c._cr||0)>G.clock.elapsedTime) continue;
+        a._cr=c._cr=G.clock.elapsedTime+4; crashCars(a,c,rel);
+      }
+    }
+    // retirar restos lejos del jugador
+    for(let i=cs.length-1;i>=0;i--){ const a=cs[i]; if(a.group.userData.wreck){ a.wreckT=(a.wreckT||0)+.12; if(a.wreckT>120 && Math.hypot(a.group.position.x-pp.x,a.group.position.z-pp.z)>160){ b.detailGroup.remove(a.group); cs.splice(i,1); } } }
+  });
+}
+
+function applyCarUpgrades(veh, group){
+  const u=group.userData, up=u.upg||{}, sp=Object.assign({},veh.sp), m=up.motor||0, f=up.freno||0;
+  sp.maxF*=1+.07*m; sp.accel*=1+.11*m; sp.brake*=1+.12*f; sp.grip=(sp.grip||5.5)+.7*f;
+  if(u.burn||u.burnt){ sp.maxF=9; sp.accel=4; }
+  veh.sp=sp; veh.fuel = u.fuel!=null ? u.fuel : (.55+Math.random()*.4); u.fuel=veh.fuel;
+}
 /* ---------- tráfico en las rutas ---------- */
 function spawnRouteTraffic(route, rand){
   route.traffic = route.traffic || []; const n=route.pts.length, count = 7;
   const pal = CAR_COLORS;
   for(let k=0;k<count;k++){
-    const kind = CAR_KIND_BAG[Math.floor(rand()*CAR_KIND_BAG.length)];
-    const group = makeCar(kind, pal[Math.floor(rand()*pal.length)], false);
+    const kind = pickKind(rand, 'ruta');
+    const group = makeCar(kind, pal[Math.floor(rand()*pal.length)], false); addTrafficDriver(group, kind);
     const dir = k%2?1:-1;
     const car = { group, route, s:(.08+.84*(k+rand()*.6)/count)*(n-1), dir, lane:dir*2.5, speed:0, maxSpeed:11+rand()*8, len:CAR_KINDS[kind].L/2*CAR_SCALE, hitCd:0, kind };
     { const hl = new Float32Array([-.6,.7,CAR_KINDS[kind].L/2+.2, .6,.7,CAR_KINDS[kind].L/2+.2]); const hg=new THREE.BufferGeometry(); hg.setAttribute('position',new THREE.BufferAttribute(hl,3)); const hp=new THREE.Points(hg,G.carGlowMat); hp.frustumCulled=false; group.add(hp);
@@ -3634,6 +3894,7 @@ function updateRouteTraffic(dt){
     r.traffic.forEach(car=>{
       const g=car.group.position, dx=pp.x-g.x, dz=pp.z-g.z;
       if(dx*dx+dz*dz>420*420) return;
+      if(car.group.userData.wreck){ car.speed=0; return; }
       routePosAt(r, car.s, _rp);
       const fx=_rp.tx*car.dir, fz=_rp.tz*car.dir; let stop=false;
       const ahead=(ox,oz,lat)=>{ const ex=ox-g.x, ez=oz-g.z, al=ex*fx+ez*fz; return al>car.len*.4 && al<9+car.speed*.9 && Math.abs(ex*fz-ez*fx)<(lat||2.1); };
@@ -3707,6 +3968,7 @@ function vehicleCrash(veh, impact){
     G.shake = Math.max(G.shake, Math.min(.7, s*.03)); sfxExplosion && s>14 ? beep(90,.18,'sawtooth',.18,40) : beep(150,.1,'square',.1,70);
     const p = G.player.group.position; emitFx(p.x,1,p.z, 10, 0xffd070, 5, .35, 2);
     if(s>17) damagePlayer(Math.round((s-17)*.9));
+    if(veh.kind==='car' && s>5) damageCar(veh.group, s*1.7);
     haptic(25);
   }
   veh.v = -veh.v*(s>9 ? .28 : .1); veh.vx *= -.25; veh.vz *= -.25;
@@ -3782,12 +4044,15 @@ function updateCarDriving(dt){
   const pitch = Math.max(-.045,Math.min(.045, -(veh.accel||0)*.0016)), roll = Math.max(-.06,Math.min(.06, (veh.steerS||0)*Math.min(1,Math.abs(veh.v)/30)*.07));
   g.rotation.x += (pitch - g.rotation.x)*Math.min(1,dt*6); g.rotation.z += (roll - g.rotation.z)*Math.min(1,dt*6);
   if(veh.steerWheel) veh.steerWheel.rotation.z = -(veh.steerS||0)*1.3;
-  if(veh.kind==='car'){ updateCluster(dt); updateEngine(dt); if(veh.fuel!=null) veh.fuel=Math.max(.05,veh.fuel-Math.abs(veh.v||0)*dt*.00004); }
+  if(veh.kind==='car'){ updateCluster(dt); updateEngine(dt); if(veh.fuel!=null){ veh.fuel=Math.max(0,veh.fuel-(.0004+Math.abs(veh.v||0)*.00006)*dt*.5); if(veh.fuel<=.02 && !veh._empty){ veh._empty=true; veh.sp=Object.assign({},veh.sp,{accel:.5,maxF:2}); showBanner('⛽ ¡Sin nafta! Buscá una estación de servicio'); } else if(veh.fuel<.12 && !veh._low){ veh._low=true; showBanner('⛽ Poca nafta · estación de servicio'); } } }
   runOverStuff(dt);
   const moving = Math.abs(veh.v||0)>1;
   G.barrios.forEach(b=>{ if(!b.detailBuilt) return;
     b.pedestrians.forEach(q=>{ const dx=q.group.position.x-p.x,dz=q.group.position.z-p.z; if(q.state!=='down' && Math.hypot(dx,dz)<9 && moving && q.state!=='fleeing'){ const d=Math.hypot(dx,dz)||1; q.fleeDir={x:dx/d,z:dz/d}; q.state='fleeing'; q.timer=4; } });
-    b.traffic.forEach(q=>{ const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<(q.police?4.2:3.6)){ if(q.police && Math.abs(veh.v||0)>4 && !(q._rammed>G.clock.elapsedTime)){ q._rammed=G.clock.elapsedTime+3; vehicleCrash(veh,true); addHeat(1.3,'chocaste con un patrullero'); noiseBurst(.2,.35,300,4000,0); showBanner('💥 ¡Chocaste con la policía! Perdelos de vista'); } q.speed=0; q.panic=2; } });
+    b.traffic.forEach(q=>{ const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<(q.police?4.2:3.6)){ if(q.police && Math.abs(veh.v||0)>4 && !(q._rammed>G.clock.elapsedTime)){ q._rammed=G.clock.elapsedTime+3; vehicleCrash(veh,true); addHeat(1.3,'chocaste con un patrullero'); noiseBurst(.2,.35,300,4000,0); showBanner('💥 ¡Chocaste con la policía! Perdelos de vista'); } 
+      const sv=Math.abs(veh.v||0);
+      if(sv>6 && !(q._hitT>G.clock.elapsedTime)){ q._hitT=G.clock.elapsedTime+2; damageCar(q.group, sv*2.4); vehicleCrash(veh,true); crashSound(q.group.position.x,q.group.position.z,sv>12); if(sv>13) addHeat(.3,'choque'); const ax=q.group.position.x-p.x, az=q.group.position.z-p.z, al=Math.hypot(ax,az)||1; q.group.position.x+=ax/al*1.2; q.group.position.z+=az/al*1.2; }
+      q.speed=0; q.panic=2; } });
   });
 }
 
@@ -4008,7 +4273,7 @@ function routeTexture(){
   for(let i=0;i<300;i++){ const v=44+Math.random()*28|0; x.fillStyle='rgb('+v+','+v+','+(v+4)+')'; x.fillRect(11+Math.random()*74,Math.random()*128,2,2); }
   x.fillStyle='#e9e6d8'; x.fillRect(14,0,3,128); x.fillRect(79,0,3,128);   // edge lines
   x.fillStyle='#e8c94a'; x.fillRect(45,0,2,128); x.fillRect(50,0,2,128);   // double centre line
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; return _routeTex=t;
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return _routeTex=t;
 }
 function buildRoutes(){
   G.routes = []; G.routeShops = []; G.pois = [];
@@ -4476,11 +4741,17 @@ const CAR_KINDS = {
 CAR_KINDS.bus = { L:9.2, W:2.5, wr:.5, wz:[3.0,-2.9],
     pts:[[-4.6,.45],[4.6,.45],[4.62,1.4],[4.45,2.7],[4.1,3.15],[-4.4,3.2],[-4.6,2.9],[-4.6,.9]],
     side:[[3.9,1.55],[3.75,2.8],[-4.3,2.85],[-4.4,1.55]], ws:[[4.45,1.5],[4.12,3.1]], rg:null, pillar:.6, top:3.2 };
+CAR_KINDS.sport = { L:4.3, W:1.9, wr:.34, wz:[1.3,-1.28],
+    pts:[[-2.15,.28],[2.15,.28],[2.17,.55],[1.5,.66],[.85,.72],[.35,1.08],[-.65,1.1],[-1.55,.76],[-2.12,.74],[-2.17,.52]],
+    side:[[.72,.74],[.32,1.04],[-.6,1.06],[-1.35,.78]], ws:[[.8,.72],[.34,1.06]], rg:[[-.62,1.08],[-1.4,.78]], pillar:-.15, top:1.1 };
+CAR_KINDS.luxury = { L:5.2, W:1.92, wr:.36, wz:[1.6,-1.6],
+    pts:[[-2.6,.34],[2.6,.34],[2.62,.76],[1.95,.9],[1.15,.96],[.65,1.46],[-.95,1.48],[-1.75,1.0],[-2.55,.96],[-2.62,.64]],
+    side:[[.98,1.03],[.6,1.4],[-.9,1.42],[-1.62,1.04]], ws:[[1.05,.98],[.62,1.44]], rg:[[-.93,1.46],[-1.78,1.02]], pillar:-.15, top:1.48 };
 /* taller cabins so a real interior fits (seats, dashboard, headroom) */
-(function(){ const F={sedan:1.5,hatch:1.4,suv:1.2,pickup:1.3,van:1.0};
+(function(){ const F={sedan:1.5,hatch:1.4,suv:1.2,pickup:1.3,van:1.0,sport:1.45,luxury:1.4};
   Object.keys(F).forEach(k=>{ const K=CAR_KINDS[k], f=F[k], belt=K.side[0][1], st=q=>{ if(q[1]>belt) q[1]=belt+(q[1]-belt)*f; };
     K.pts.forEach(st); K.side.forEach(st); st(K.ws[0]); st(K.ws[1]); if(K.rg){ st(K.rg[0]); st(K.rg[1]); } K.top = belt+(K.top-belt)*f; }); })();
-const CAR_KIND_BAG = ['sedan','sedan','sedan','sedan','hatch','hatch','hatch','suv','suv','pickup','van'];
+const CAR_KIND_BAG = ['sedan','sedan','sedan','sedan','hatch','hatch','hatch','suv','suv','pickup','van','sedan','hatch'];
 const CAR_COLORS = [0xd9d9dc,0xb8b8bd,0x1b1c20,0x2c3f6b,0x8a1c24,0x2f5d3a,0x6b6f78,0xe8e2d0,0x9b3d1f,0x1d4f7a,0xcfc27a,0x44464c];
 const _carGeo = {};
 function carGeometry(kind){
@@ -4584,6 +4855,8 @@ const INT_STYLE = {
   suv:    { seat:0xb08a5a, acc:0x5a3f22, dash:0x2b2217, dashTop:0x1a140d, panel:0x8c6a42, liner:0xe2d8c2, carpet:0x3b2e20, trim:0xd7b46a, bench:true, wood:true },
   pickup: { seat:0x585a60, acc:0x8a8e96, dash:0x3a3b3f, dashTop:0x2a2b2e, panel:0x62656b, liner:0xaaa498, carpet:0x34353a, trim:0x9aa0a8, bench:false, benchFront:true },
   van:    { seat:0x5a5c62, acc:0x6a6d75, dash:0x3a3b3f, dashTop:0x2a2b2e, panel:0x6c6f78, liner:0xc4c0b4, carpet:0x3a3b3f, trim:0x9aa0a8, bench:false, cargo:true },
+  sport:  { seat:0x1c1d21, acc:0xd23a3a, dash:0x1c1d21, dashTop:0x101114, panel:0x26272c, liner:0x232428, carpet:0x161719, trim:0xd23a3a, bench:true, sport:true },
+  luxury: { seat:0xe6d2b0, acc:0xc9a24a, dash:0x3a2a1a, dashTop:0x2a1d12, panel:0xd8c29a, liner:0xf0e6d0, carpet:0x6a5a44, trim:0xd7b46a, bench:true, wood:true },
   bus:    { seat:0x2e4f8a, acc:0xe8b923, dash:0x25262a, dashTop:0x18191c, panel:0x7a7f88, liner:0xd8d8d0, carpet:0x35363a, trim:0xcfd3d8, bench:false, bus:true },
 };
 const _carLay = {}, _carIntGeo = {};
@@ -4849,6 +5122,7 @@ function makeCar(kind, color, taxi, noSpin, variant){
   { const cab = buildCarCabin(kind, taxi?'taxi':variant); g.add(cab); g.userData.cabin = cab; }
   if(taxi){ const sign=new THREE.Mesh(new THREE.BoxGeometry(.55,.2,.24), new THREE.MeshStandardMaterial({color:0xfff2b0, emissive:0xffd54a, emissiveIntensity:.7})); sign.position.set(0,G3.K.top+.12,0); g.add(sign); }
   g.userData.kind = kind; g.userData.variant = taxi?'taxi':(variant||'');
+  assignBrand(g, kind);
   return g;
 }
 function makeParkedCar(bodyColor){ return makeCar(CAR_KIND_BAG[Math.floor(Math.random()*CAR_KIND_BAG.length)], bodyColor, false, true); }
@@ -5012,11 +5286,11 @@ function onDistrictStreet(barrio, half, x, z, hw, hd){
 let _roadTex=null, _walkTex=null, _dashTex=null, _zebraTex=null, _concreteTex=null;
 function cityTextures(){
   if(_roadTex) return;
-  const mk=(w,h,fn)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; return t; };
+  const mk=(w,h,fn)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.minFilter=THREE.LinearMipmapLinearFilter; return t; };
   _roadTex = mk(64,64,(x,w,h)=>{ x.fillStyle='#35353a'; x.fillRect(0,0,w,h); for(let i=0;i<420;i++){ const v=40+Math.random()*30|0; x.fillStyle='rgb('+v+','+v+','+(v+4)+')'; x.fillRect(Math.random()*w,Math.random()*h,2,2);} });
   _walkTex = mk(64,64,(x,w,h)=>{ x.fillStyle='#8c8a85'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(0,0,0,.22)'; x.lineWidth=2; x.strokeRect(0,0,w,h); for(let i=0;i<180;i++){ const v=130+Math.random()*25|0; x.fillStyle='rgb('+v+','+v+','+(v-4)+')'; x.fillRect(Math.random()*w,Math.random()*h,2,2);} });
   _concreteTex = mk(64,64,(x,w,h)=>{ x.fillStyle='#6f6d69'; x.fillRect(0,0,w,h); for(let i=0;i<300;i++){ const v=95+Math.random()*30|0; x.fillStyle='rgb('+v+','+v+','+(v-3)+')'; x.fillRect(Math.random()*w,Math.random()*h,2,2);} });
-  _dashTex = mk(32,128,(x,w,h)=>{ x.clearRect(0,0,w,h); x.fillStyle='#e9e6d8'; x.fillRect(14,10,4,46); x.fillRect(14,74,4,46); });
+  _dashTex = mk(32,128,(x,w,h)=>{ x.clearRect(0,0,w,h); x.fillStyle='#e9e6d8'; x.fillRect(13,10,6,46); x.fillRect(13,74,6,46); });
   _zebraTex = mk(128,32,(x,w,h)=>{ x.clearRect(0,0,w,h); x.fillStyle='rgba(235,235,225,.92)'; for(let i=0;i<8;i++) x.fillRect(i*16+3,0,9,h); });
 }
 function polyLayer(mat,n){ mat.polygonOffset=true; mat.polygonOffsetFactor=-n; mat.polygonOffsetUnits=-n; return mat; }
@@ -5056,7 +5330,7 @@ function buildDistrictRoads(barrio){
       const a = new THREE.Mesh(swGeo, swMat), b = new THREE.Mesh(asGeo, asMat);
       a.receiveShadow = b.receiveShadow = true;
       if(dir===0){ a.position.set(barrio.x+o,.08,barrio.z); b.position.set(barrio.x+o,.11,barrio.z); }
-      else { a.rotation.y=b.rotation.y=Math.PI/2; a.position.set(barrio.x,.081,barrio.z+o); b.position.set(barrio.x,.111,barrio.z+o); }
+      else { a.rotation.y=b.rotation.y=Math.PI/2; a.position.set(barrio.x,.085,barrio.z+o); b.position.set(barrio.x,.125,barrio.z+o); }
       grp.add(a); grp.add(b);
     }
   });
@@ -5068,10 +5342,10 @@ function buildDistrictRoads(barrio){
   const dash = instancedFrom(dashGeo, dashMat, segs); let si=0;
   for(let a=0;a<N;a++) for(let k=0;k<N-1;k++){
     const mid = (g.offs[k]+g.offs[k+1])/2;
-    setInst(dash,si++, barrio.x+g.offs[a], .14, barrio.z+mid, 1,1,1, 0);
-    setInst(dash,si++, barrio.x+mid, .14, barrio.z+g.offs[a], 1,1,1, Math.PI/2);
+    setInst(dash,si++, barrio.x+g.offs[a], .17, barrio.z+mid, 1,1,1, 0);
+    setInst(dash,si++, barrio.x+mid, .17, barrio.z+g.offs[a], 1,1,1, Math.PI/2);
   }
-  dash.instanceMatrix.needsUpdate = true; grp.add(dash);
+  dash.instanceMatrix.needsUpdate = true; dash.renderOrder=2; grp.add(dash);
   // zebra crossings on all four sides of every intersection
   const zGeo = flatPlane(CITY.roadW-1.2, 2.6, 1, 1);
   const zMat = polyLayer(new THREE.MeshBasicMaterial({map:_zebraTex, transparent:true, depthWrite:false}),6);
@@ -5080,11 +5354,11 @@ function buildDistrictRoads(barrio){
   for(let i=0;i<N;i++) for(let j=0;j<N;j++){
     const X=barrio.x+g.offs[i], Z=barrio.z+g.offs[j];
     [-1,1].forEach(s=>{
-      setInst(zeb,zi++, X, .15, Z+s*c, 1,1,1, 0);          // crosses the north-south road
-      setInst(zeb,zi++, X+s*c, .15, Z, 1,1,1, Math.PI/2);  // crosses the east-west road
+      setInst(zeb,zi++, X, .18, Z+s*c, 1,1,1, 0);          // crosses the north-south road
+      setInst(zeb,zi++, X+s*c, .18, Z, 1,1,1, Math.PI/2);  // crosses the east-west road
     });
   }
-  zeb.instanceMatrix.needsUpdate = true; grp.add(zeb);
+  zeb.instanceMatrix.needsUpdate = true; zeb.renderOrder=3; grp.add(zeb);
 }
 
 /* ---------- lots: houses and apartment blocks filling every city block ---------- */
@@ -5254,7 +5528,7 @@ function buildParkedCars(barrio, rand, identity, placed){
     for(let axis=0; axis<2; axis++) for(let s=-1;s<=1;s+=2){
       for(let p=-g.half+10; p<g.half-8; p+=7.4){
         if(nearX(p) || rand()>0.065) continue;
-        const kind = CAR_KIND_BAG[Math.floor(rand()*CAR_KIND_BAG.length)];
+        const kind = pickKind(rand, barrio.layout);
         const dir = axis===0 ? -s : s; // right-hand traffic: parked in the lane direction
         const x = axis===0 ? o+s*4.55 : p, z = axis===0 ? p : o+s*4.55;
         const ry = axis===0 ? (dir>0?0:Math.PI) : (dir>0?Math.PI/2:-Math.PI/2);
@@ -5295,10 +5569,12 @@ function spawnTraffic(barrio, rand, identity){
   for(let i=0;i<count;i++){
     const ri = roads[Math.floor(rand()*roads.length)], axis = rand()<.5?'z':'x', dir = rand()<.5?1:-1;
     const isMoto = rand()<.14, taxi = !isMoto && (barrio.layout==='comercial'||barrio.layout==='financiero'||barrio.layout==='plaza') && rand()<.25;
-    const kind = CAR_KIND_BAG[Math.floor(rand()*CAR_KIND_BAG.length)];
+    const kind = pickKind(rand, barrio.layout);
     const group = isMoto ? makeMotoModel(pal[Math.floor(rand()*pal.length)]) : makeCar(kind, pal[Math.floor(rand()*pal.length)], taxi);
     const p = (rand()*2-1)*g.half;
-    const car = { group, axis, ri, dir, p, speed:0, maxSpeed:5.5+rand()*4.5, hitCd:0, snap:true, moto:isMoto, kind:isMoto?'moto':kind, len:isMoto?1.1:CAR_KINDS[kind].L/2*CAR_SCALE };
+    const car = { group, axis, ri, dir, p, speed:0, maxSpeed:5.5+rand()*4.5, hitCd:0, snap:true, moto:isMoto, kind:isMoto?'moto':kind, len:isMoto?1.1:CAR_KINDS[kind].L/2*CAR_SCALE, reckless:!isMoto && !taxi && rand()<.09 };
+    if(car.reckless) car.maxSpeed*=1.6;
+    if(!isMoto) addTrafficDriver(group, kind);
     trafficTarget(barrio, car, group.position); group.rotation.y = trafficHeading(car);
     { const hl = new Float32Array(isMoto ? [0,1.0,1.1] : [-.6,.7,car.len+.2, .6,.7,car.len+.2]);
       const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hl,3));
@@ -5329,8 +5605,9 @@ function spawnSpecialTraffic(barrio, rand){
 function trafficHeading(car){ return car.axis==='z' ? (car.dir>0?0:Math.PI) : (car.dir>0?Math.PI/2:-Math.PI/2); }
 function trafficTarget(barrio, car, out){
   const o = districtGrid(barrio).offs[car.ri];
-  if(car.axis==='z'){ out.x = barrio.x+o-car.dir*LANE; out.z = barrio.z+car.p; }
-  else { out.z = barrio.z+o+car.dir*LANE; out.x = barrio.x+car.p; }
+  const bp=(car.bypK||0)*2*LANE;
+  if(car.axis==='z'){ out.x = barrio.x+o-car.dir*LANE+car.dir*bp; out.z = barrio.z+car.p; }
+  else { out.z = barrio.z+o+car.dir*LANE-car.dir*bp; out.x = barrio.x+car.p; }
   out.y = 0;
 }
 const _tgt = new THREE.Vector3();
@@ -5343,6 +5620,7 @@ function updateTraffic(dt){
     const gr = districtGrid(barrio), offs = gr.offs, n = gr.n;
     const cars = barrio.traffic, peds = barrio.pedestrians;
     cars.forEach(car=>{
+      if(car.group.userData.wreck){ car.speed=0; return; }
       const gp = car.group.position;
       const fx = car.axis==='z' ? 0 : car.dir, fz = car.axis==='z' ? car.dir : 0;
       const look = 5.5 + car.speed*1.0 + car.len;
@@ -5351,9 +5629,22 @@ function updateTraffic(dt){
       let stop = byPlayer;
       if(car.panic>0){ car.panic-=dt; stop=true; }
       for(let i=0;i<peds.length && !stop;i++){ const q=peds[i].group.position; stop = blocked(q.x,q.z,1.9); }
-      for(let i=0;i<cars.length && !stop;i++){ if(cars[i]===car) continue; const q=cars[i].group.position; stop = blocked(q.x,q.z,1.7); }
+      let obst = byPlayer;
+      for(let i=0;i<cars.length && !stop;i++){ if(cars[i]===car) continue; const q=cars[i].group.position; if(blocked(q.x,q.z,1.7)){ stop=true; if(cars[i].speed<.6) obst=true; } }
+      for(let i=0;i<G.leftCars.length && !stop;i++){ const lg=G.leftCars[i].group; if(lg.parent && blocked(lg.position.x,lg.position.z,2.1)){ stop=true; obst=true; } }
+      if(car.reckless && !byPlayer && car.panic<=0) stop=false;
+      // obstáculo quieto en el carril (coche parado, choque, tu auto): esperar un poco y bordearlo por el carril contrario si está libre
+      if(stop && obst && car.speed<1.3){
+        car.waitT=(car.waitT||0)+dt;
+        if(car.waitT>1.3 && !(car.bypT>0)){
+          let free=true; for(let i=0;i<cars.length;i++){ const o=cars[i]; if(o===car||o.axis!==car.axis||o.ri!==car.ri||o.dir===car.dir) continue; const al=(o.p-car.p)*car.dir; if(al>-5 && al<28){ free=false; break; } }
+          if(free){ car.bypT=3.4+car.len*.5; car.waitT=0; } else car.waitT=.6;
+        }
+      } else if(!stop) car.waitT=0;
+      if(car.bypT>0) car.bypT-=dt;
+      car.bypK = (car.bypK||0) + ((car.bypT>0?1:0)-(car.bypK||0))*Math.min(1,dt*2.4);
       // traffic lights: stop at the line on red/yellow (unless already too close to stop)
-      if(!stop){
+      if(!stop && !car.reckless){
         const st = signalState(car.axis);
         if(st!=='g'){
           for(let k=0;k<offs.length;k++){
@@ -8266,7 +8557,7 @@ function recruitFriend(recruit){
     if(ally.mesh){ recruit.barrio.detailGroup.remove(ally.mesh); ally.mesh=null; }
     const group = buildHumanoidModel(null, null, 0xffffff, 1, ally.kind);
     spawnFriendCompanion(group, ally.elite ? {hp:150, dmg:16, attackRange:4.5, cooldownMax:.7} : {});
-    showBanner('👥 '+ally.name.toUpperCase()+' se une a Fran');
+    showBanner('👥 '+ally.name.toUpperCase()+' se une a ElFran');
     sfxDomination();
     return;
   }
@@ -8278,7 +8569,7 @@ function recruitFriend(recruit){
   const group = buildHumanoidModel(t.accessory, t.weaponProp, 0xffd700, 1, null, true);
   spawnFriendCompanion(group);
   const bossName = BOSS_DEFS[BOSS_LAIR_DEFS[barrio.id].bossKey].name;
-  showBanner('👥 Un miembro de la banda de '+bossName.toUpperCase()+' se une a Fran');
+  showBanner('👥 Un miembro de la banda de '+bossName.toUpperCase()+' se une a ElFran');
   sfxDomination();
 }
 
@@ -8576,6 +8867,13 @@ function updateWanted(dt){
   if(lvl===0){ G.enemies.slice().forEach(e=>{ if(e.police && e.alive && Math.hypot(e.group.position.x-pp.x,e.group.position.z-pp.z)>90) killSilently(e); }); }
 }
 /* chocar con un patrullero: sube la búsqueda, el patrullero queda dañado y los oficiales se bajan a por vos */
+/* al morir (o al reaparecer) la policía te olvida: se borra la búsqueda, los patrulleros y los oficiales */
+function clearWanted(){
+  const w=WND(); w.heat=0; w.calm=0; w.evadeT=0; w._hadHeat=false; w._evMsg=false; w.spawnT=8;
+  w.units.forEach(u=>{ if(u.group&&u.group.parent) u.group.parent.remove(u.group); }); w.units.length=0;
+  G.enemies.slice().forEach(e=>{ if(e.police && e.alive) killSilently(e); });
+  const hud=document.getElementById('wantedHud'); if(hud){ hud._t=''; hud.innerHTML=''; hud.classList.add('hidden'); }
+}
 function policeRam(u){
   const now=G.clock.elapsedTime; if(u._ramT>now) return; u._ramT=now+1.1;
   const v=G.vehicle; vehicleCrash(v,true); u.speed*=.15;
@@ -9348,7 +9646,7 @@ function endFootball(st, left){
 }
 SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-900, z:900, load:430, income:30, price:7000, desc:'Cancha con partido de los vecinos y tribunas: cobrás entradas y publicidad.',
   kiosk:()=>({x:0,z:FB.W/2+9}),
-  extra(st,a){ const fb=st.fb; a.push({name:'Jugar el partido', desc:'Fran se pone la camiseta azul y juega 3 minutos contra los rojos. Ganás plata por el resultado.', cost:0, label:fb&&fb.active?'En juego':'Jugar', disabled:!fb||fb.active, action:()=>{ closeBiz(); startFootball(st); }}); },
+  extra(st,a){ const fb=st.fb; a.push({name:'Jugar el partido', desc:'ElFran se pone la camiseta azul y juega 3 minutos contra los rojos. Ganás plata por el resultado.', cost:0, label:fb&&fb.active?'En juego':'Jugar', disabled:!fb||fb.active, action:()=>{ closeBiz(); startFootball(st); }}); },
   unbuild(st){ if(st.fb&&st.fb.active) endFootball(st,true); },
   build(g, st, S){
     const pt=pitchTexture(); const pitch=new THREE.Mesh(new THREE.PlaneGeometry(FB.L+8,FB.W+8), new THREE.MeshStandardMaterial({map:pt,roughness:1})); pitch.rotation.x=-Math.PI/2; pitch.position.y=.04; pitch.receiveShadow=true; g.add(pitch);
@@ -9392,7 +9690,7 @@ SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-900, z:900, load:430, inco
    ============================================================ */
 const STORY = [
   { id:'prologo', title:'Prólogo', icon:'🎩', who:'Don Glorioso',
-    intro:['Fran… esta ciudad fue de nuestra familia. Hoy la manda Dante, “el Rey del Barrio”, desde su torre en el Centro.',
+    intro:['ElFran… esta ciudad fue de nuestra familia. Hoy la manda Dante, “el Rey del Barrio”, desde su torre en el Centro.',
            'Cinco distritos, cinco jefes. Si querés recuperar el apellido, vas a tener que ganarte el respeto de la calle… y a vivir de lo tuyo.',
            'Empezás con un palo, $120 y mucho coraje. Yo te voy a ir guiando. ¿Listo?'], goal:null },
   { id:'cuartel', title:'Capítulo 1 · Un hombre de confianza', icon:'🪖', who:'Don Glorioso',
@@ -9428,7 +9726,7 @@ const STORY = [
     goal:{text:'Comprá el Parque de Diversiones', cond:()=>siteState('parque').owned, tgt:()=>siteTarget('parque'), reward:3000, need:()=>SITES.find(d=>d.id==='parque').price+200},
     outro:['Tenemos un castillo y fuegos artificiales. Ahora hay que ir por el trono.'] },
   { id:'rey', title:'Capítulo final · El Rey del Barrio', icon:'👑', who:'Don Glorioso',
-    intro:['Dominá los cuatro distritos y entrá a la Municipalidad del Centro. Dante te espera. Que la calle sepa quién es Fran Glorioso.'],
+    intro:['Dominá los cuatro distritos y entrá a la Municipalidad del Centro. Dante te espera. Que la calle sepa quién es ElFran.'],
     goal:{text:'Dominá los 4 distritos y derrotá a Dante', cond:()=>false, tgt:()=>districtTarget(), reward:0},
     outro:[] },
 ];
@@ -9798,7 +10096,13 @@ function tankFire(dt){
 
 /* forced dismount (death, entering a building, fast travel, reset) */
 function dropRide(){
-  const veh=G.vehicle; if(!veh || !veh.unit) return;
+  const veh=G.vehicle;
+  if(veh && !veh.unit){   // auto o moto propia: bajarse bien (si no, Fran quedaba invisible después de viajar en taxi/metro)
+    if(veh.mounted){ veh.mounted=false; onDismount(); }
+    G.player.group.children.forEach(ch=>ch.visible=true); G.camera.fov=65; G.camera.updateProjectionMatrix();
+    return;
+  }
+  if(!veh || !veh.unit) return;
   const u=veh.unit; u.mounted=false; u.group.rotation.x=0; u.group.rotation.z=0; u.group.position.y=0; veh.mounted=false;
   G.player.group.children.forEach(ch=>ch.visible=true); G.camera.fov=65; G.camera.updateProjectionMatrix();
   G.vehicle=veh.prev||G.motoLeft||veh; G.vehicle.mounted=false;
@@ -10324,7 +10628,7 @@ function renderShop(){
 }
 
 function triggerGameOver(){
-  G.player.dead=true; dropRide();
+  G.player.dead=true; dropRide(); clearWanted();
   G.menuState='gameover';
   sfxDeath();
   const penalty = Math.round(G.player.money*0.2);
@@ -10339,7 +10643,7 @@ function respawnPlayer(){
   pl.dead=false;
   pl.hp = Math.round(pl.maxHp*0.5);
   pl.group.position.set(0,0,6);
-  pl.velY=0; pl.grounded=true;
+  pl.velY=0; pl.grounded=true; clearWanted();
   dropRide(); G.vehicle.mounted = false; // falling off/dying always dismounts
   G.menuState='none';
   document.getElementById('gameOverScreen').classList.add('hidden');
@@ -10377,7 +10681,7 @@ function startGame(){
    need no gesture at all and just start playing immediately. */
 function autoStartGame(){
   startGame();
-  showBanner('FRAN GLORIOSO · Imperio de Barrio');
+  showBanner('ELFRAN · Imperio de Barrio');
   if(!isTouchDevice && !G.locked){
     const lp = document.getElementById('lockPrompt');
     lp.textContent = '🔒 Click para apuntar y disparar';
@@ -10387,7 +10691,7 @@ function autoStartGame(){
 
 /* ---------- fatal error diagnostics (so a failed boot is never a silently dead button) ---------- */
 function showFatalError(err, isRuntimeCrash){
-  console.error('Fran Glorioso - fatal error:', err);
+  console.error('ElFran - fatal error:', err);
   window.__franGloriosoBooted = true; // our own diagnostic is showing; tell the early watchdog to stand down
   let box = document.getElementById('fatalErrorBox');
   if(!box){
@@ -10743,7 +11047,7 @@ const PROP_MODELS = {
 /* streaming + economy tick */
 function updateProps(dt){
   const P=G.phone; if(!G.props) return;
-  if(!P.welcome && G.playing){ P.welcome=true; pmsg('📱','Don Vito','Fran, ya tenés celular. Mirá la Inmobiliaria: casas, deptos, mansiones y quintas. Apretá P.'); }
+  if(!P.welcome && G.playing){ P.welcome=true; pmsg('📱','Don Vito','ElFran, ya tenés celular. Mirá la Inmobiliaria: casas, deptos, mansiones y quintas. Apretá P.'); }
   // streaming
   G._propT=(G._propT||0)-dt;
   if(G._propT<=0){ G._propT=.6; const pp=G.player.group.position;
@@ -10909,7 +11213,7 @@ function newsList(){
   out.push(wl>=2?'🚨 Operativo policial: patrulleros peinan la zona donde se vio a un hombre de campera de cuero.':'🚓 La policía asegura que "el barrio está bajo control"... por ahora.');
   const mk=Object.keys(CROPS).filter(k=>!CROPS[k].ill).sort((a,b)=>cropMk(b)-cropMk(a)); out.push('📈 El mercado paga '+CROPS[mk[0]].n+' al '+Math.round(cropMk(mk[0])*100)+'% del precio base; '+CROPS[mk[mk.length-1]].n+' está barato ('+Math.round(cropMk(mk[mk.length-1])*100)+'%).');
   const st=STOCKS.map(([k])=>[k,G.phone.stocks[k]/STOCKS.find(q=>q[0]===k)[2]]).sort((a,b)=>b[1]-a[1]); out.push('💹 Bolsa: '+st[0][0]+' lidera con '+(((st[0][1]-1)*100)>=0?'+':'')+Math.round((st[0][1]-1)*100)+'%. '+st[st.length-1][0]+' cae '+Math.round((st[st.length-1][1]-1)*100)+'%.');
-  out.push(propsOwned().length?'🏡 "'+propsOwned()[0].name+'" tiene nuevo dueño: un tal Fran. Los vecinos hablan.':'🏘️ Se vende todo tipo de propiedades en las rutas: casas, deptos, mansiones y quintas.');
+  out.push(propsOwned().length?'🏡 "'+propsOwned()[0].name+'" tiene nuevo dueño: un tal ElFran. Los vecinos hablan.':'🏘️ Se vende todo tipo de propiedades en las rutas: casas, deptos, mansiones y quintas.');
   out.push(G.stats.kills>20?'☠️ Aumentan los hechos de violencia: ya van '+G.stats.kills+' bajas en la zona.':'🕊️ Semana sin mayores incidentes... según la versión oficial.');
   out.push('🚖 El taxi sube la bajada de bandera: usá el celular para viajar a cualquier propiedad.');
   return out;
@@ -10960,7 +11264,7 @@ const PH_RENDER={
     return '<div class="calc"><div class="calcD">'+C.d+'</div><div class="calcG">'+keys.map(k=>'<button class="calcK'+('÷×−+='.indexOf(k)>=0?' op':'')+(k==='0'?' z':'')+'" data-a="cal" data-p="'+k+'">'+k+'</button>').join('')+'</div></div>'; },
   mot(){ const v=G.vehicle, pp=G.player.group.position, dist=Math.hypot(pp.x-v.group.position.x,pp.z-v.group.position.z); return '<div class="pcard center"><div class="pbig">🏍️</div><div class="pdim">'+(v.mounted?'La estás manejando.':(v.kind==='car'?'No tenés moto cerca.':'Está a '+navDistText(dist)+'.'))+'</div>'+pbtn('callmoto','📞 Llamar a mi moto','','','gold',v.mounted||v.kind==='car')+pbtn('gpsmoto','📍 GPS a la moto','','','',v.mounted)+'</div>'; },
   arm(){ return '<p class="pdim">Armas, munición, botiquines y mejoras. Se paga con tu billetera.</p>'+pbtn('shop','🔫 Abrir la tienda','','','gold'); },
-  cfg(){ return '<div class="pcard">'+pbtn('savegame','💾 Guardar partida')+pbtn('pause','⏸️ Menú de pausa')+'</div><p class="pdim">Fran Glorioso: Imperio de Barrio · tecla P abre/cierra el celular.</p>'; },
+  cfg(){ return '<div class="pcard">'+pbtn('savegame','💾 Guardar partida')+pbtn('pause','⏸️ Menú de pausa')+'</div><p class="pdim">ElFran: Imperio de Barrio · tecla P abre/cierra el celular.</p>'; },
 };
 function calPress(k){
   const C=PH.cal; const num=()=>parseFloat(C.d.replace(',','.'));
@@ -11233,7 +11537,7 @@ function animate(){
       updateAllies(dt);
       updatePedestrians(dt);
       G.signalTime = (G.signalTime||0)+dt; updateSignals();
-      updateTraffic(dt); updateRouteTraffic(dt);
+      updateTraffic(dt); updateRouteTraffic(dt); updateCarFx(dt); updateTrafficCrashes(dt);
       updateFeatures(dt);
       updateRouteStreaming(dt); updateMission(dt);
       updateRigs(dt); updateCarWheels(dt);
