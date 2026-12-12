@@ -3448,7 +3448,14 @@ function addDriver(veh){
     const skin=zMat('skin',()=>new THREE.MeshStandardMaterial({color:0xe3b48e,roughness:.7})), sleeve=zMat('sleeve',()=>new THREE.MeshStandardMaterial({color:0x1b1b22,roughness:.85}));
     const hands=[], big = kind==='bus'?2.1:.82;
     [-1,1].forEach(s=>{
-      const h=new THREE.Mesh(new THREE.BoxGeometry(.062,.07,.085), skin); h.position.set(s*.158*big,.07*big,.0); h.rotation.z=-s*.5; cab.userData.spin.add(h); hands.push(h);
+      const h=new THREE.Group();
+      const palm=new THREE.Mesh(new THREE.SphereGeometry(.036,14,10), skin); palm.scale.set(1.05,.8,1.25); h.add(palm);
+      const back=new THREE.Mesh(new THREE.SphereGeometry(.03,12,8), skin); back.scale.set(1.1,.6,1.2); back.position.set(0,.012,.004); h.add(back);
+      for(let f=0;f<4;f++){ const fl=.03-Math.abs(f-1.5)*.002, fg=new THREE.Mesh(new THREE.CapsuleGeometry(.0085,fl,4,8), skin); fg.rotation.z=Math.PI/2; fg.position.set(-s*.03,-.004,-.039+f*.0265); h.add(fg);   // dedos enroscados al aro
+        const tip=new THREE.Mesh(new THREE.CapsuleGeometry(.0078,.016,4,8), skin); tip.position.set(-s*.052,-.018,-.039+f*.0265); tip.rotation.z=s*.9; h.add(tip); }
+      const th=new THREE.Mesh(new THREE.CapsuleGeometry(.0098,.026,4,8), skin); th.position.set(-s*.012,.026,-.045); th.rotation.set(.6,0,-s*.5); h.add(th);                  // pulgar
+      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.0235,.027,.03,12), sleeve); cuff.rotation.x=Math.PI/2; cuff.position.set(s*.012,0,.05); h.add(cuff);
+      h.position.set(s*.158*big,.07*big,.0); h.rotation.z=-s*.5; h.scale.setScalar(1.15); cab.userData.spin.add(h); hands.push(h);
       const arm=new THREE.Mesh(new THREE.CylinderGeometry(.032,.04,.5,8), sleeve); arm.position.set(s*(.2+.06*big),-.2*big-.05,-.36); arm.rotation.set(1.18,0,-s*.12); cab.userData.tilt.add(arm); hands.push(arm);
     });
     veh.hands=hands; hands.forEach(c=>c.visible=!!G.cockpit);
