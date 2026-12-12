@@ -670,6 +670,12 @@ body.in-car #carBtns button{display:flex;}
   <div id="crosshair"><div id="crosshairDot"></div></div>
   <div id="banner"></div>
   <div id="hint"></div>
+  <div id="vehHud" class="hidden" style="position:absolute;left:50%;bottom:92px;transform:translateX(-50%);min-width:240px;padding:7px 12px;border-radius:12px;background:rgba(12,14,20,.72);border:1px solid rgba(255,255,255,.14);color:#e8eef6;font:600 12px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.06em;pointer-events:none;text-align:center">
+    <div id="vhName" style="font-size:13px;margin-bottom:5px"></div>
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center"><span id="vhKmh" style="font-size:20px;min-width:62px;text-align:right">0</span><span style="opacity:.6">km/h</span>
+      <div style="flex:1"><div style="height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden;margin-bottom:3px"><div id="vhHp" style="height:100%;width:100%;background:#e8514a"></div></div><div style="height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden"><div id="vhFuel" style="height:100%;width:100%;background:#f2b134"></div></div></div></div>
+    <div style="display:flex;justify-content:space-between;opacity:.65;font-size:10px;margin-top:3px"><span>INTEGRIDAD</span><span>NAFTA</span></div>
+  </div>
   <div id="wantedHud" class="hidden" style="position:absolute;right:30px;top:196px;font-size:1.5rem;letter-spacing:3px;color:#ffd23d;text-shadow:0 0 10px #e63946,0 0 3px #000;pointer-events:none;"></div>
   <div id="dialogueBox"></div>
   <div id="comboText"></div>
@@ -1318,7 +1324,7 @@ function createPlayer(){
   group.position.set(0,0,10);
 
   return {
-    group, weaponHolder:holder, shownWeapon:'palo',
+    group, model, weaponHolder:holder, shownWeapon:'palo',
     hp:100, maxHp:100, dmgMult:1,
     money:120, power:0,
     velY:0, grounded:true,
@@ -2111,6 +2117,9 @@ const BUILDING_TYPES = {
   estacionamiento: {name:'Estacionamiento',  archetype:'medium', income:3,  color:0x555560, furn:'industrial'},
   centroComercial: {name:'Centro Comercial', archetype:'huge',   income:30, color:0xffb84d, furn:'shop'},
   cafeteria:       {name:'Cafetería',        archetype:'small',  income:3,  color:0x8a6238, furn:'dine'},
+  ropa:            {name:'Tienda de Ropa',   archetype:'small',  income:6,  color:0xc23a6e, furn:'shop'},
+  pizzeria:        {name:'Pizzería',         archetype:'small',  income:4,  color:0xe8622a, furn:'dine'},
+  heladeria:       {name:'Heladería',        archetype:'small',  income:3,  color:0xf2a6c8, furn:'dine'},
   gasolinera:      {name:'Estación de Servicio', archetype:'small', income:5, color:0xd63d3d, furn:'industrial'},
   cine:            {name:'Cine',             archetype:'large',  income:15, color:0x9a2ea8, furn:'shop'},
   farmacia:        {name:'Farmacia',         archetype:'small',  income:4,  color:0x3ddc84, furn:'shop'},
@@ -2137,11 +2146,11 @@ const BUILDING_TYPES = {
 // — so it's deliberately absent from these random-draw pools.)
 const DISTRICT_BUILDING_POOL = {
   plaza:            ['tienda','restaurante','oficina','cafeteria'], // home district: decorative only, never conquerable
-  residencialAlto:  ['casa','departamento','cafeteria','restaurante','gimnasio','oficina','banco','escuela'],
+  residencialAlto:  ['casa','departamento','cafeteria','restaurante','gimnasio','oficina','banco','escuela','ropa','heladeria'],
   industrial:       ['galpon','fabrica','taller','estacionamiento','gasolinera','casa'],
-  comercial:        ['tienda','supermercado','hotel','restaurante','cine','centroComercial','estacionamiento','oficina','torreCorporativa','centroDatos'],
-  residencialMedio: ['casa','escuela','tienda','farmacia','panaderia','centroComunitario'],
-  financiero:       ['banco','oficina','hotel','centroComercial','restaurante','comisaria'],
+  comercial:        ['tienda','supermercado','hotel','restaurante','cine','centroComercial','estacionamiento','oficina','torreCorporativa','centroDatos','ropa','pizzeria','heladeria'],
+  residencialMedio: ['casa','escuela','tienda','farmacia','panaderia','centroComunitario','ropa','pizzeria','heladeria'],
+  financiero:       ['banco','oficina','hotel','centroComercial','restaurante','comisaria','ropa'],
 };
 // Guaranteed per-type minimums from the district design brief's building
 // counts (§1.2/2.2/3.2/4.2/5.2) — force-placed FIRST in generateDistrictBuildings,
@@ -2155,11 +2164,11 @@ const DISTRICT_BUILDING_POOL = {
 // slot by name and theme. Each district's total (minimums + boss lair) lands
 // within 1 of the brief's explorable-building count.
 const DISTRICT_BUILDING_MINIMUMS = {
-  residencialAlto:  [ {type:'escuela',count:1}, {type:'gasolinera',count:1}, {type:'supermercado',count:1}, {type:'panaderia',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:1}, {type:'gimnasio',count:1}, {type:'cafeteria',count:1}, {type:'casa',count:14} ], // single-count landmarks first, while space is still open — casa:14 (the flexible, numerous type) goes last to soak up whatever's left. 22 + clubSocialNorte lair = 23 (brief: 24)
-  industrial:       [ {type:'tienda',count:1}, {type:'cafeteria',count:1}, {type:'gimnasio',count:1}, {type:'restaurante',count:1}, {type:'farmacia',count:1}, {type:'taller',count:2}, {type:'gasolinera',count:1}, {type:'casa',count:9}, {type:'galpon',count:5}, {type:'fabrica',count:1} ], // 15 + fabricaAbandonada lair = 16 (brief: 17)
-  comercial:        [ {type:'supermercado',count:2}, {type:'cafeteria',count:2}, {type:'restaurante',count:2}, {type:'gimnasio',count:1}, {type:'hotel',count:1}, {type:'cine',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:2}, {type:'casa',count:6}, {type:'torreCorporativa',count:3}, {type:'centroDatos',count:1} ], // 10 + centroTecnologico lair = 11 (brief: 10)
-  residencialMedio: [ {type:'panaderia',count:2}, {type:'cafeteria',count:1}, {type:'restaurante',count:1}, {type:'gasolinera',count:1}, {type:'gimnasio',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:2}, {type:'casa',count:10}, {type:'taller',count:3} ], // 13 + depositoFerroviario lair = 14 (brief: 15)
-  financiero:       [ {type:'cafeteria',count:2}, {type:'restaurante',count:2}, {type:'farmacia',count:1}, {type:'gimnasio',count:1}, {type:'tienda',count:1}, {type:'supermercado',count:1}, {type:'hotel',count:1}, {type:'banco',count:1}, {type:'comisaria',count:1}, {type:'torreCorporativa',count:4} ], // 6 + municipalidad (Dante's lair) = 7 (brief: 8)
+  residencialAlto:  [ {type:'ropa',count:1}, {type:'heladeria',count:1}, {type:'escuela',count:1}, {type:'gasolinera',count:1}, {type:'supermercado',count:1}, {type:'panaderia',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:1}, {type:'gimnasio',count:1}, {type:'cafeteria',count:1}, {type:'casa',count:14} ], // single-count landmarks first, while space is still open — casa:14 (the flexible, numerous type) goes last to soak up whatever's left. 22 + clubSocialNorte lair = 23 (brief: 24)
+  industrial:       [ {type:'pizzeria',count:1}, {type:'tienda',count:1}, {type:'cafeteria',count:1}, {type:'gimnasio',count:1}, {type:'restaurante',count:1}, {type:'farmacia',count:1}, {type:'taller',count:2}, {type:'gasolinera',count:1}, {type:'casa',count:9}, {type:'galpon',count:5}, {type:'fabrica',count:1} ], // 15 + fabricaAbandonada lair = 16 (brief: 17)
+  comercial:        [ {type:'ropa',count:2}, {type:'pizzeria',count:1}, {type:'heladeria',count:1}, {type:'supermercado',count:2}, {type:'cafeteria',count:2}, {type:'restaurante',count:2}, {type:'gimnasio',count:1}, {type:'hotel',count:1}, {type:'cine',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:2}, {type:'casa',count:6}, {type:'torreCorporativa',count:3}, {type:'centroDatos',count:1} ], // 10 + centroTecnologico lair = 11 (brief: 10)
+  residencialMedio: [ {type:'ropa',count:1}, {type:'pizzeria',count:1}, {type:'panaderia',count:2}, {type:'cafeteria',count:1}, {type:'restaurante',count:1}, {type:'gasolinera',count:1}, {type:'gimnasio',count:1}, {type:'farmacia',count:1}, {type:'tienda',count:2}, {type:'casa',count:10}, {type:'taller',count:3} ], // 13 + depositoFerroviario lair = 14 (brief: 15)
+  financiero:       [ {type:'ropa',count:2}, {type:'cafeteria',count:2}, {type:'restaurante',count:2}, {type:'farmacia',count:1}, {type:'gimnasio',count:1}, {type:'tienda',count:1}, {type:'supermercado',count:1}, {type:'hotel',count:1}, {type:'banco',count:1}, {type:'comisaria',count:1}, {type:'torreCorporativa',count:4} ], // 6 + municipalidad (Dante's lair) = 7 (brief: 8)
 };
 const FURNITURE_SETS = {
   home:       ['bed','sofa','table','shelf'],
@@ -3284,10 +3293,11 @@ function featureSpeed(len, dt){
   if(pl.stamina==null){ pl.stamina=100; pl.regenDelay=0; pl.dashT=0; pl.dashCd=0; pl.iframe=0; }
   const wantRun = (G.input.run || len>0.85) && len>0.1;
   if(pl.stamina<=0) pl.exhausted=true; else if(pl.stamina>28) pl.exhausted=false;
-  const running = wantRun && !pl.exhausted;
-  if(running){ pl.stamina = Math.max(0, pl.stamina-13*dt); pl.regenDelay=.9; }
-  else { pl.regenDelay-=dt; if(pl.regenDelay<=0) pl.stamina = Math.min(100, pl.stamina+(len>.1?16:30)*dt); }
-  return (running ? 7.6 : 4.6)*(1+(pl.speedLevel||0)*.08) + (pl.dashT>0 ? 15 : 0);
+  const running = wantRun && !pl.exhausted; fitState(); const stMax=fitStaminaMax(pl); pl._runFlag=running; pl._moveFlag=len>.1; if(pl.stamina>stMax) pl.stamina=stMax;
+  const buff = pl.buffT>0;
+  if(running){ pl.stamina = Math.max(0, pl.stamina-(buff?7:13)*dt); pl.regenDelay=.9; }
+  else { pl.regenDelay-=dt; if(pl.regenDelay<=0) pl.stamina = Math.min(stMax, pl.stamina+(len>.1?16:30)*dt*(1+pl.fit*.006)*(pl.fed<20?.6:1)*(buff?1.8:1)); }
+  return (running ? 7.6 : 4.6)*(1+(pl.speedLevel||0)*.08)*fitSpeedMult(pl)*(buff?1.1:1) + (pl.dashT>0 ? 15 : 0);
 }
 function tryDash(){
   const pl=G.player; if(G.playing&&G.menuState==='none'&&G.vehicle.mounted&&G.vehicle.unit){ G.vehicle.diveT=.6; return; }
@@ -3855,11 +3865,136 @@ function updateTrafficCrashes(dt){
 }
 
 function applyCarUpgrades(veh, group){
-  const u=group.userData, up=u.upg||{}, sp=Object.assign({},veh.sp), m=up.motor||0, f=up.freno||0;
+  const u=group.userData, up=u.upg||{}, sp=Object.assign({},VEH_SPECS.car,CAR_PERF[veh.ckind]||{}), m=up.motor||0, f=up.freno||0;
   sp.maxF*=1+.07*m; sp.accel*=1+.11*m; sp.brake*=1+.12*f; sp.grip=(sp.grip||5.5)+.7*f;
   if(u.burn||u.burnt){ sp.maxF=9; sp.accel=4; }
   veh.sp=sp; veh.fuel = u.fuel!=null ? u.fuel : (.55+Math.random()*.4); u.fuel=veh.fuel;
 }
+/* ============================================================
+   VIDA: comida, peso, estado físico y ropa
+   ============================================================ */
+const FOODS = {
+  burger:{n:'Hamburguesa completa',e:'🍔',c:14,fed:30,hp:14,w:1.6,d:'Rica, pesada y engorda.'},
+  pizza:{n:'Pizza grande',e:'🍕',c:18,fed:34,hp:12,w:2,d:'Para compartir (o no).'},
+  fries:{n:'Papas fritas',e:'🍟',c:8,fed:14,hp:4,w:1,d:'Crocantes y grasosas.'},
+  soda:{n:'Gaseosa',e:'🥤',c:4,fed:4,hp:0,w:.5,st:30,d:'Te da un envión de energía.'},
+  salad:{n:'Ensalada completa',e:'🥗',c:11,fed:20,hp:22,w:-.4,fit:.6,d:'Liviana: ayuda a bajar de peso.'},
+  chicken:{n:'Pollo con arroz',e:'🍗',c:15,fed:26,hp:18,w:.2,fit:.9,d:'Proteína: te pone en forma.'},
+  shake:{n:'Licuado proteico',e:'🥛',c:10,fed:10,hp:8,w:.2,fit:1.2,st:50,d:'Más masa muscular y energía.'},
+  cake:{n:'Porción de torta',e:'🍰',c:9,fed:10,hp:6,w:1.4,d:'Pura azúcar.'},
+  medialunas:{n:'Medialunas (x3)',e:'🥐',c:7,fed:14,hp:6,w:.8,d:'Clásicas de panadería.'},
+  coffee:{n:'Café doble',e:'☕',c:4,fed:2,hp:0,w:0,buff:45,d:'Energía extra por 45 s.'},
+  fruit:{n:'Fruta fresca',e:'🍎',c:3,fed:8,hp:6,w:-.2,fit:.2,d:'Sana y liviana.'},
+  bar:{n:'Barra de cereal',e:'🍫',c:5,fed:8,hp:3,w:.3,st:25,d:'Un snack rápido.'},
+  energy:{n:'Energizante',e:'⚡',c:10,fed:2,hp:0,w:.2,buff:60,d:'Resistencia al máximo por 60 s.'},
+  vit:{n:'Vitaminas y suplementos',e:'💊',c:25,fed:0,hp:30,w:0,fit:1.5,d:'Mejoran tu estado físico.'},
+  bread:{n:'Pan casero',e:'🍞',c:5,fed:12,hp:3,w:.5,d:'Recién horneado.'},
+  popcorn:{n:'Pochoclos + gaseosa',e:'🍿',c:12,fed:12,hp:0,w:1.1,d:'Para la función.'},
+  sandwich:{n:'Sándwich de milanesa',e:'🥪',c:12,fed:26,hp:12,w:1.3,d:'Completo, con de todo.'},
+  icecream:{n:'Helado (2 bochas)',e:'🍦',c:8,fed:8,hp:2,w:.9,d:'Dulce de leche, claro.'},
+};
+const MENUS = { restaurante:['burger','pizza','chicken','salad','cake','soda'], cafeteria:['coffee','medialunas','cake','shake','sandwich'], panaderia:['medialunas','bread','cake','coffee'],
+  supermercado:['fruit','soda','fries','bar','energy','shake','salad'], tienda:['soda','bar','fries','energy','fruit'], farmacia:['vit','bar','shake','fruit'],
+  gasolinera:['energy','coffee','fries','burger','soda'], hotel:['chicken','salad','coffee','cake'], cine:['popcorn','soda','icecream'], pizzeria:['pizza','soda','fries','cake'],
+  heladeria:['icecream','shake','cake'], centroComercial:['burger','pizza','icecream','salad','energy'], gimnasio:['shake','bar','chicken','vit','energy'] };
+function fitState(){ const pl=G.player; if(pl.weight==null){ pl.weight=74; pl.fit=6; pl.fed=70; pl.buffT=0; } return pl; }
+function fitStaminaMax(pl){ pl=pl||fitState(); return Math.max(60, 100 + pl.fit*.5 - Math.max(0,pl.weight-95)*.6 - (pl.fed<15?12:0)); }
+function fitSpeedMult(pl){ pl=pl||fitState(); return Math.max(.8, 1 - Math.max(0,pl.weight-92)*.0035 - Math.max(0,50-pl.weight)*.004 + pl.fit*.0008); }
+function bodyBand(w){ return w<58?'flaco':w<70?'delgado':w<86?'normal':w<105?'robusto':w<130?'gordo':'obeso'; }
+function applyBodyShape(){
+  const pl=fitState(); if(!pl.model) return;
+  const k=Math.max(.9,Math.min(1.6, 1+(pl.weight-74)*.0085)), kz=Math.max(.92,Math.min(1.55, 1+(pl.weight-74)*.0075)), fitW=1+Math.min(.06,pl.fit*.0006);
+  pl.model.scale.set(k*fitW, 1, kz); pl._shape=pl.weight;
+}
+function eatFood(id){
+  const f=FOODS[id], pl=fitState(); if(!f) return;
+  const over=Math.max(0, pl.fed+f.fed-100);
+  pl.fed=Math.min(100,pl.fed+f.fed); pl.weight=Math.max(46,Math.min(170,pl.weight+f.w*(1+over/25)));
+  pl.fit=Math.min(100,pl.fit+(f.fit||0)); pl.hp=Math.min(pl.maxHp,pl.hp+f.hp);
+  if(f.st) pl.stamina=Math.min(fitStaminaMax(pl),(pl.stamina||0)+f.st); if(f.buff) pl.buffT=Math.max(pl.buffT||0,f.buff);
+  G.stats.eaten=(G.stats.eaten||0)+1; sfxMoney(); applyBodyShape();
+  showBanner(f.e+' '+f.n+(f.w>0?' · +'+f.w.toFixed(1)+' kg':f.w<0?' · '+f.w.toFixed(1)+' kg':'')+(over>8?' · ¡Estás lleno!':'')+(f.hp?' · +'+f.hp+' ❤':''));
+}
+let _fitMsgT=0;
+function updateFit(dt){
+  const pl=fitState(); if(pl.dead) return; const run=!!pl._runFlag, mv=!!pl._moveFlag; pl._runFlag=false; pl._moveFlag=false;
+  pl.fed=Math.max(0, pl.fed - dt*(run?.2:.085));
+  if(pl.fed>72) pl.weight=Math.min(170,pl.weight+dt*.0022); else if(pl.fed<22) pl.weight=Math.max(46,pl.weight-dt*.0016);
+  if(run){ pl.weight=Math.max(46,pl.weight-dt*.0045); pl.fit=Math.min(100,pl.fit+dt*.012); } else if(mv){ pl.weight=Math.max(46,pl.weight-dt*.0007); pl.fit=Math.min(100,pl.fit+dt*.002); }
+  if(pl.buffT>0) pl.buffT-=dt;
+  _fitMsgT-=dt; if(pl.fed<18 && _fitMsgT<=0){ _fitMsgT=90; showBanner('🍽️ Tenés hambre: comé algo (tu resistencia baja)'); }
+  if(Math.abs((pl._shape||0)-pl.weight)>.4) applyBodyShape();
+}
+function menuActions(type){
+  return (MENUS[type]||[]).map(id=>{ const f=FOODS[id]; return {name:f.e+' '+f.n, desc:f.d+' ('+(f.w>0?'+':'')+f.w+' kg)', cost:f.c, label:'Comer', action:()=>eatFood(id)}; });
+}
+/* ---------- ropa ---------- */
+const OUTFITS = {
+  top:[ {id:'camRoja',n:'Remera roja',c:0xc0302c,p:35}, {id:'camBlanca',n:'Remera blanca',c:0xf0f0f0,p:30}, {id:'camNegra',n:'Remera negra',c:0x1c1c20,p:35},
+        {id:'campCuero',n:'Campera de cuero',c:0x1a1714,p:260,sl:1}, {id:'sacoGris',n:'Saco gris con corbata',c:0x6b7078,p:420,sl:1,tie:1}, {id:'trajeNegro',n:'Traje negro de capo',c:0x121216,p:900,sl:1,tie:2},
+        {id:'hawaiana',n:'Camisa hawaiana',c:0x1fa88a,p:70,sl:0}, {id:'buzoAzul',n:'Buzo azul',c:0x1d4f9a,p:85,sl:1} ],
+  bottom:[ {id:'jean',n:'Jean azul',c:0x2f4a78,p:60}, {id:'negro',n:'Pantalón negro',c:0x17171b,p:70}, {id:'beige',n:'Chino beige',c:0xb59f78,p:75}, {id:'traje',n:'Pantalón de traje',c:0x2a2a30,p:210}, {id:'rojo',n:'Jogging rojo',c:0xa8242b,p:55} ],
+  head:[ {id:'gorra',n:'Gorra roja',c:0xc0302c,p:30}, {id:'gorraNegra',n:'Gorra negra',c:0x1c1c20,p:30}, {id:'fedora',n:'Sombrero fedora',c:0x2a2622,p:150}, {id:'bandana',n:'Bandana',c:0xd23a2a,p:20}, {id:'galera',n:'Galera de lujo',c:0x111114,p:320} ],
+  face:[ {id:'lentes',n:'Lentes oscuros',c:0x0b0b0e,p:80}, {id:'lentesOro',n:'Lentes aviador dorados',c:0xd4a82a,p:240} ],
+  neck:[ {id:'cadena',n:'Cadena de oro',c:0xffcf3a,p:300}, {id:'cadenaGorda',n:'Cadenón de oro macizo',c:0xffc61a,p:900} ],
+};
+const OUTFIT_SLOTS = [['top','👕 Parte de arriba'],['bottom','👖 Pantalón'],['head','🧢 Cabeza'],['face','🕶️ Cara'],['neck','📿 Cuello']];
+const _outfitParts=[];
+function clearOutfitParts(){ _outfitParts.forEach(m=>{ if(m.parent) m.parent.remove(m); if(m.geometry) m.geometry.dispose(); if(m.material) m.material.dispose(); }); _outfitParts.length=0; }
+function applyOutfit(){
+  clearOutfitParts(); const pl=fitState(); const o=pl.outfit||{}; const rig=RIG_LIST.find(r=>r.group===pl.group); if(!rig||!pl.model) return;
+  const L=rig.limbs, mod=pl.model; const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m||0});
+  const add=(par,geo,mat,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); par.add(m); _outfitParts.push(m); return m; };
+  const find=(slot)=>o[slot]&&OUTFITS[slot].find(q=>q.id===o[slot]);
+  const top=find('top'), bot=find('bottom'), head=find('head'), face=find('face'), neck=find('neck');
+  if(top){ add(mod,new THREE.BoxGeometry(.5,.46,.31),M(top.c),0,.76,0);
+    if(top.sl){ [L.armL,L.armR].forEach(a=>{ add(a,new THREE.CylinderGeometry(.155,.14,.5,12),M(top.c),0,-.1,0); }); }
+    else [L.armL,L.armR].forEach(a=>add(a,new THREE.CylinderGeometry(.158,.15,.2,12),M(top.c),0,.12,0));
+    if(top.tie){ add(mod,new THREE.BoxGeometry(.07,.3,.02),M(top.tie===2?0xc0302c:0x1d4f9a),0,.74,.165); add(mod,new THREE.BoxGeometry(.2,.1,.02),M(0xf4f4f6),0,.92,.16); } }
+  if(bot){ [L.legL,L.legR].forEach(l=>add(l,new THREE.CylinderGeometry(.115,.1,.5,10),M(bot.c),0,-.27,0)); add(mod,new THREE.BoxGeometry(.46,.16,.3),M(bot.c),0,.56,0); }
+  if(head){ const hy=1.56;
+    if(head.id==='fedora'||head.id==='galera'){ const tall=head.id==='galera'; add(mod,new THREE.CylinderGeometry(tall?.2:.17,tall?.2:.2,tall?.3:.16,16),M(head.c,.6),0,hy+(tall?.2:.1),0); add(mod,new THREE.CylinderGeometry(.34,.34,.025,20),M(head.c,.6),0,hy+.02,0); add(mod,new THREE.CylinderGeometry(tall?.205:.205,tall?.205:.205,.045,16),M(0xd23a2a),0,hy+.07,0); }
+    else if(head.id==='bandana'){ add(mod,new THREE.CylinderGeometry(.285,.285,.1,18),M(head.c),0,hy+.04,0); add(mod,new THREE.BoxGeometry(.1,.1,.03),M(head.c),0,hy+.02,-.28); }
+    else { add(mod,new THREE.SphereGeometry(.275,18,10,0,Math.PI*2,0,Math.PI/2),M(head.c),0,hy,0); add(mod,new THREE.BoxGeometry(.3,.025,.2),M(head.c),0,hy+.01,.3); } }
+  if(face){ const ld=face.id==='lentesOro'; add(mod,new THREE.BoxGeometry(.13,.07,.02),M(0x0b0b0e,.2,.4),-.09,1.36,.285); add(mod,new THREE.BoxGeometry(.13,.07,.02),M(0x0b0b0e,.2,.4),.09,1.36,.285); add(mod,new THREE.BoxGeometry(.36,.015,.015),M(ld?0xd4a82a:0x0b0b0e,.3,.6),0,1.375,.285); }
+  if(neck){ const big=neck.id==='cadenaGorda'; const t=add(mod,new THREE.TorusGeometry(.2,big?.035:.018,8,20),M(neck.c,.25,.9),0,.97,.07); t.rotation.x=Math.PI/2-.35; }
+}
+function setOutfit(slot,id){ const pl=fitState(); pl.outfit=pl.outfit||{}; pl.outfit[slot]=id; applyOutfit(); }
+function ropaActions(){
+  const pl=fitState(), acts=[]; pl.owned=pl.owned||{};
+  OUTFIT_SLOTS.forEach(([slot,lab])=>{
+    OUTFITS[slot].forEach(it=>{ const own=pl.owned[slot+':'+it.id], on=pl.outfit&&pl.outfit[slot]===it.id;
+      acts.push({name:lab.split(' ')[0]+' '+it.n, desc:on?'Lo tenés puesto.':own?'Ya lo compraste: ponértelo gratis.':'Prendas de la boutique.', cost:own?0:it.p, label:on?'Sacarse':(own?'Ponerse':'Comprar y usar'),
+        action:()=>{ if(on){ setOutfit(slot,null); } else { pl.owned[slot+':'+it.id]=1; setOutfit(slot,it.id); showBanner('✨ Te ves de primera con '+it.n.toLowerCase()); } saveGame(true); }}); });
+  });
+  acts.push({name:'🧼 Volver a tu ropa de siempre', desc:'Te sacás todo lo que llevás puesto.', cost:0, label:'Sacarse todo', action:()=>{ pl.outfit={}; applyOutfit(); saveGame(true); }});
+  return acts;
+}
+/* ---------- servicios por tipo de local ---------- */
+function bizServiceActions(b){
+  const t=b.type, acts=[];
+  if(t==='ropa') return ropaActions();
+  if(t==='gasolinera') acts.push(...carServiceActions({fuel:true,repair:true,cheap:true}));
+  if(t==='taller') acts.push(...carServiceActions({repair:true,tune:true,paint:true,fuel:true}));
+  if(MENUS[t]) acts.push(...menuActions(t));
+  if(t==='gimnasio') acts.push({name:'🏋️ Entrenar con pesas', desc:'Bajás ~1 kg y subís tu estado físico (energía máxima).', cost:30, label:'Entrenar', action:()=>{ const pl=fitState(); pl.weight=Math.max(46,pl.weight-1.1); pl.fit=Math.min(100,pl.fit+3.5); pl.fed=Math.max(0,pl.fed-12); applyBodyShape(); showBanner('💪 Entrenaste: estado físico '+Math.round(pl.fit)+'/100 · '+pl.weight.toFixed(1)+' kg'); }});
+  return acts;
+}
+/* ---------- colección de marcas (app del celu) ---------- */
+function brandCollectionHtml(){
+  const c=(G.player.brandsSeen||{}), got=BRANDS.filter(b=>c[b.id]).length;
+  let h='<div class="pcard"><div class="prow sp"><b>🏷️ Marcas conseguidas</b><b>'+got+' / '+BRANDS.length+'</b></div>'+phBar(got/BRANDS.length,'#ff9f0a')+'<div class="pdim">Robá o comprá autos de cada marca para completar la colección.</div></div>';
+  BRANDS.forEach(b=>{ const own=c[b.id], ms=Object.keys(b.models), have=ms.filter(k=>c[b.id+':'+b.models[k]]).length;
+    h+='<div class="pcard"><div class="prow sp"><b>'+(own?'':'🔒 ')+b.name+'</b><span class="ptier" style="background:'+['#7f8c8d','#2e86de','#8e44ad','#d4a82a'][b.tier]+'">'+['ECONÓMICA','MEDIA','PREMIUM','LUJO'][b.tier]+'</span></div><div class="pdim">'+ms.map(k=>(c[b.id+':'+b.models[k]]?'✔ ':'▫ ')+b.models[k]).join(' · ')+'</div>'+phBar(have/ms.length,'#34c759')+'</div>'; });
+  return h;
+}
+function healthHtml(){
+  const pl=fitState(); const band=bodyBand(pl.weight);
+  return '<div class="pcard center"><div class="pbig">'+pl.weight.toFixed(1)+' kg</div><div class="pdim">Contextura: <b>'+band+'</b></div></div>'
+   +'<div class="pcard">'+cardRow('🍽️ Saciedad',Math.round(pl.fed)+'%')+phBar(pl.fed/100,pl.fed<20?'#ff3b30':'#34c759')+cardRow('💪 Estado físico',Math.round(pl.fit)+'/100')+phBar(pl.fit/100,'#0a84ff')+cardRow('⚡ Energía máxima',Math.round(fitStaminaMax(pl)))+cardRow('🏃 Velocidad',Math.round(fitSpeedMult(pl)*100)+'%')+'</div>'
+   +'<p class="pdim">Corré y entrená para bajar de peso y ganar energía. Las hamburguesas, pizzas y tortas engordan (y te frenan); ensaladas, pollo y licuados proteicos te ponen en forma.</p>';
+}
+
 /* ---------- tráfico en las rutas ---------- */
 function spawnRouteTraffic(route, rand){
   route.traffic = route.traffic || []; const n=route.pts.length, count = 7;
@@ -4116,7 +4251,7 @@ function drawMinimap(){
 }
 function updateFeatureHUD(dt){
   const pl=G.player;
-  const st=document.getElementById('stFill'); if(st && pl.stamina!=null){ st.style.width=pl.stamina+'%'; st.parentNode.classList.toggle('tired', !!pl.exhausted); }
+  const st=document.getElementById('stFill'); if(st && pl.stamina!=null){ st.style.width=Math.min(100,pl.stamina/fitStaminaMax(pl)*100)+'%'; st.parentNode.classList.toggle('tired', !!pl.exhausted); }
   const mb=document.getElementById('medBadge'); if(mb) mb.textContent = pl.medkits||0;
   const gb=document.getElementById('grenBadge'); if(gb) gb.textContent = pl.grenades||0;
   const mk=document.getElementById('medBtn'); if(mk) mk.classList.toggle('locked', !(pl.medkits>0));
@@ -4161,6 +4296,13 @@ const ACHIEVEMENTS = [
   {id:'walk',   name:'Caminante (2 km)', test:()=>G.stats.distance>=2000},
   {id:'dist1',  name:'Dominador de un barrio', test:()=>G.barrios.some(b=>!b.home&&b.owned)},
   {id:'pick',   name:'Recolector (15 ítems)', test:()=>G.stats.pickups>=15},
+  {id:'brand5', name:'Coleccionista (5 marcas)', test:()=>Object.keys(G.player.brandsSeen||{}).filter(k=>k.indexOf(':')<0).length>=5},
+  {id:'brand10',name:'Garaje de ensueño (10 marcas)', test:()=>Object.keys(G.player.brandsSeen||{}).filter(k=>k.indexOf(':')<0).length>=10},
+  {id:'brandAll',name:'Todas las marcas', test:()=>Object.keys(G.player.brandsSeen||{}).filter(k=>k.indexOf(':')<0).length>=BRANDS.length},
+  {id:'sell1',  name:'Primer auto vendido', test:()=>(G.stats.carsSold||0)>=1},
+  {id:'fit60',  name:'En forma (estado 60)', test:()=>(G.player.fit||0)>=60},
+  {id:'fat110', name:'Pancho (110 kg)', test:()=>(G.player.weight||0)>=110},
+  {id:'luxury', name:'Dueño de un auto de lujo', test:()=>(G.player.garage||[]).some(c=>c.kind==='luxury')},
 ];
 function achState(){ try{ return JSON.parse(localStorage.getItem('fg_ach')||'{}'); }catch(e){ return {}; } }
 function checkAchievements(){
@@ -4207,7 +4349,7 @@ function saveGame(silent){
       weapons:Object.keys(pl.weapons).reduce((o,k)=>{ const w=pl.weapons[k]; o[k]={owned:w.owned,mag:w.mag,reserve:w.reserve}; return o; },{}),
       pois:(G.pois||[]).reduce((o,p)=>{ o[p.id]=p.state==='active'?'idle':p.state; return o; },{}),
       barrios:G.barrios.filter(b=>!b.home).map(b=>({id:b.id, owned:b.owned, disc:b.discovered, ctl:b.controlled, stash:b.stash?!!b.stash.collected:false, bl:b.buildings?b.buildings.filter(x=>x.owned).map(x=>x.id):(b._savedOwned||[]), lv:b.buildings?b.buildings.filter(x=>x.owned&&(x.level||1)>1).map(x=>[x.id,x.level]):(b._savedLevels||[]), zc:b.zones?b.zones.filter(z=>z.state==='done').map(z=>z.id):(b._savedZones||[])})),
-      props:G.props||{}, phone:G.phone||null,
+      props:G.props||{}, phone:G.phone||null, life:{w:pl.weight,f:pl.fit,fed:pl.fed,o:pl.outfit||{},ow:pl.owned||{}}, brands:pl.brandsSeen||{}, garage:pl.garage||[],
       sites:SITES.map(d=>{ const st=siteState(d.id); return [d.id, d.bldKey&&st.bld ? !!st.bld.owned : !!st.owned, d.bldKey&&st.bld ? (st.bld.level||1) : st.level]; }) };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
     if(!silent) showBanner('💾 Partida guardada');
@@ -4225,6 +4367,7 @@ function applySave(){
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
   if(d.pois) (G.pois||[]).forEach(p=>{ if(d.pois[p.id]) p.state=d.pois[p.id]; });
   if(d.props) G.props=d.props; if(d.phone) G.phone=Object.assign(phoneDefaults(),d.phone);
+  if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage;
   (d.sites||[]).forEach(([id,own,lv])=>{ const df=SITES.find(q=>q.id===id); if(!df) return; const st=siteState(id); if(df.bldKey){ st.bld=st.bld||{id:'site_'+id, type:id==='gimnasio'?'gimnasio':'gimnasio', w:22,d:18,floors:1,siteBuilding:true,barrio:null,enemiesRemaining:0,x:df.x,z:df.z,doorTrigger:{x:df.x,z:df.z+10.3}}; st.bld.owned=own; st.bld.level=lv; } else { st.owned=own; st.level=lv; } });
   (d.barrios||[]).forEach(s=>{
     const b=G.barrios.find(x=>x.id===s.id); if(!b) return;
@@ -5121,7 +5264,7 @@ function makeCar(kind, color, taxi, noSpin, variant){
   g.add(new THREE.Mesh(G3.lamps, _carLampMat));
   { const cab = buildCarCabin(kind, taxi?'taxi':variant); g.add(cab); g.userData.cabin = cab; }
   if(taxi){ const sign=new THREE.Mesh(new THREE.BoxGeometry(.55,.2,.24), new THREE.MeshStandardMaterial({color:0xfff2b0, emissive:0xffd54a, emissiveIntensity:.7})); sign.position.set(0,G3.K.top+.12,0); g.add(sign); }
-  g.userData.kind = kind; g.userData.variant = taxi?'taxi':(variant||'');
+  g.userData.kind = kind; g.userData.variant = taxi?'taxi':(variant||''); g.userData.paintMesh = paint;
   assignBrand(g, kind);
   return g;
 }
@@ -7014,6 +7157,11 @@ function decorUnique(building, rooms, st, g, room, cx, zB, rw, rd, accent){
   else if(t==='hotel'){ B(4,1.1,.9,cx,0,zB+1.2,0x6a4a2a); B(4.4,.1,1.1,cx,1.1,zB+1.2,0xffd700); for(let i=0;i<2;i++){ B(2,.5,.9,x0+1.4,0,zB+5+i*1.6,0x8a2a3a); B(2,.6,.2,x0+1.4,.5,zB+4.6+i*1.6,0x8a2a3a); } C(.1,2.2,cx,1.9,zB+5,0xffd700,6); for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; C(.05,.8,cx+Math.cos(a)*.7,3.2,zB+5+Math.sin(a)*.7,0xfff0b0,5); } B(1.6,.12,1,x1-1.2,.7,zB+7,0xcfcfd4); B(.1,.9,.1,x1-1.9,0,zB+7.4,0xcfcfd4); }
   else if(t==='cine'){ B(rw-3,3.5,.2,cx,1.2,zB+.25,0xeaf2ff,{e:.7}); for(let r=0;r<5;r++) for(let k=0;k<7;k++) B(.55,.5,.55,cx-3.6+k*1.2,.0+r*.18,zB+4.2+r*1.3,[0x8a1a2a,0x6a1220][r%2]); B(2.4,1,.7,x1-1.4,0,zB+rd-2,0xe63946); }
   else if(t==='centroComercial'){ C(2.4,.5,cx,0,zB+6,0x9a9aa2,20); C(2,.3,cx,.5,zB+6,0x3a9ad8,20); C(.3,1.4,cx,.5,zB+6,0xffd23d,8); for(let i=0;i<3;i++) B(1.8,2.2,1.4,x0+1.2+i*2.6,0,zB+9.4,[0xe63946,0x3ddc84,0x3d8bff][i]); B(2,.5,.7,x1-1.4,0,zB+6,0x8a5a2a); }
+  else if(t==='ropa'){ for(let i=0;i<3;i++){ B(.1,1.9,.1,x0+1.2+i*2.2,0,zB+7.2,0xc9c9d0); B(1.6,.06,.06,x0+1.2+i*2.2,1.8,zB+7.2,0xc9c9d0); for(let k=0;k<6;k++) B(.05,.9,.4,x0+.6+i*2.2+k*.22,.8,zB+7.2,[0xe63946,0x3d8bff,0x1c1c20,0xf2f2f2,0x3ddc84,0xffd23d][(k+i)%6]); }
+    for(let i=0;i<3;i++){ const mx=x1-1.2-i*1.6; C(.22,1.1,mx,.1,zB+3.6,0xe8d8c4,8); B(.5,.62,.3,mx,.7,zB+3.6,[0x1c1c20,0xc0302c,0x6b7078][i]); B(.2,.2,.2,mx,1.5,zB+3.6,0xe8d8c4); }
+    B(1.2,2,.1,x1-.7,0,zB+8.8,0xbfe8ff,{}); B(rw-3,.9,.9,cx,0,zB+5.6,0x2a2a30); for(let k=0;k<5;k++) B(.5,.15,.6,x0+1.4+k*.9,.9,zB+5.6,[0xff5aa8,0x3d8bff,0xffd23d,0x3ddc84,0xf2f2f2][k]); }
+  else if(t==='pizzeria'){ for(let i=0;i<5;i++) table(x0+2+(i%3)*3.2, zB+5.2+Math.floor(i/3)*3.4, [0xe63946,0xffffff][i%2]); B(2.2,1.3,1.6,x1-1.6,0,zB+1.3,0x8a3a1a); B(1.4,.7,.2,x1-1.6,.4,zB+2.15,0x1a0a04,{e:.9}); B(3.2,1,.7,cx-2.5,0,zB+1.1,0x6a4a2a); }
+  else if(t==='heladeria'){ B(rw-3,1.1,.9,cx,0,zB+1.4,0xf2f2f2); for(let i=0;i<6;i++) C(.22,.25,cx-2.5+i*1,1.1,zB+1.4,[0xff9ad0,0xf2e6b0,0x7a4a2a,0x7ad0a0,0xffd23d,0xffffff][i],10); for(let i=0;i<3;i++) table(cx-3+i*3, zB+5.4, 0xffd0e4); }
   else if(t==='tienda'){ B(.9,2,.7,x1-1,0,zB+1.5,0xbfe8ff,{}); for(let i=0;i<2;i++) aisle(x0+1.8+i*2.4,zB+7,4.5,0x7a6a58); }
 }
 
@@ -7412,7 +7560,7 @@ function updateInteractionHint(){
       hint.classList.add('show');
     } else if(dk && !G.robbery && Math.hypot(pp.x-dk.x, pp.z-dk.z) < 2.8){
       G.nearDesk = dk.building;
-      hint.textContent = key+(dk.building.owned ? ' para administrar tu negocio 💼' : ' para el mostrador: robar o comprar 💰');
+      hint.textContent = key+(dk.building.owned ? ' para administrar tu negocio 💼' : ' para el mostrador: servicios, robar o comprar 💰');
       hint.classList.add('show');
     } else {
       hint.classList.remove('show');
@@ -7466,7 +7614,7 @@ function updateInteractionHint(){
   const propN = findNearbyProp();
   if(propN){ G.nearProp=propN; const own=pst(propN.id).own; hint.textContent = key+' para '+(own?'administrar ':'ver ')+propN.name+' '+PKIND_ICON[propN.kind]+(own?'':' · '+fmt$(propN.price)); hint.classList.add('show'); return; }
   const siteN = findNearbySite();
-  if(siteN){ G.nearSite=siteN; const ss=siteState(siteN.id); hint.textContent = key+' para '+(ss.owned?'administrar ':'ver ')+siteN.name+' 🏟️'; hint.classList.add('show'); return; }
+  if(siteN){ G.nearSite=siteN; const ss=siteState(siteN.id); hint.textContent = key+' para '+(siteN.hint?siteN.hint():((ss.owned?'administrar ':'ver ')+siteN.name+' 🏟️')); hint.classList.add('show'); return; }
   const polV = findNearbyPoliceVehicle();
   if(polV){ G.nearPolice=polV; hint.textContent = key+(polV.kind==='car' ? ' para robar el patrullero 🚓' : ' para robar la moto policial 🏍️'); hint.classList.add('show'); return; }
   const zn = findNearbyZone();
@@ -8278,6 +8426,7 @@ function performAttack(){
         damageEnemy(en, w.dmg*pl.dmgMult, hits[0].point);
         hitAny=true;
       }
+      if(!hits.length && !pedBest){ const hl=Math.hypot(dir.x,dir.z)||1; shootCars(origin,{x:dir.x/hl,z:dir.z/hl},w.range,w.dmg*pl.dmgMult*.9); }
       spawnTracer(origin, endPt);
       rayHitBarrels(origin, dir, w.range);
     }
@@ -9151,6 +9300,7 @@ function findNearbySite(){
 }
 function openSitePanel(def){
   const st=siteState(def.id);
+  if(def.service){ def.service(st); return; }
   if(def.locked){ const msg=def.locked(st); if(msg){ showBanner('🔒 '+msg); return; } }
   openPanel({ title:def.name.toUpperCase(), sub: st.owned ? ('NIVEL '+st.level+' · TUYO') : 'EN VENTA',
     info:()=>'Plata: <b>$'+G.player.money+'</b> · '+(st.owned ? 'Renta: <b>$'+siteIncome(def)+'/s</b>' : 'Renta potencial: <b>$'+def.income+'/s</b>')+(def.infoExtra?'<br>'+def.infoExtra(st):''),
@@ -10184,6 +10334,160 @@ SITES.push({ id:'aeropuerto', name:'Aeropuerto Internacional', x:900, z:-900, lo
   unbuild(st){ G.rideUnits.filter(u=>u.site==='aeropuerto'&&!u.mounted).forEach(u=>G.scene.remove(u.group)); unregisterSiteRides('aeropuerto'); } });
 
 /* ---- military base ---- */
+/* ============================================================
+   CENTRO AUTOMOTOR: concesionaria, desarmadero, mecánico y surtidores
+   ============================================================ */
+function serviceCar(){
+  const pp=G.player.group.position; let ref={x:pp.x,z:pp.z};
+  if(G.interior && G.interior.active && G.interior.outdoorReturnPos) ref=G.interior.outdoorReturnPos;
+  const v=G.vehicle;
+  if(v && v.kind==='car' && v.group && v.group.parent && v.mounted) return v.group;
+  let best=null, bd=48;
+  const consider=g=>{ if(!g||!g.parent) return; const d=Math.hypot(g.position.x-ref.x,g.position.z-ref.z); if(d<bd){ bd=d; best=g; } };
+  if(v && v.kind==='car') consider(v.group);
+  G.leftCars.forEach(c=>consider(c.group));
+  return best;
+}
+function reapplyCarUpgrades(g){
+  const v=G.vehicle; if(v && v.group===g && v.kind==='car'){ g.userData.fuel=v.fuel; applyCarUpgrades(v,g); }
+}
+function paintCar(g,color){ const p=g.userData.paintMesh; if(!p) return; p.material=carPaintMaterial(color); g.userData.color=color; }
+const PAINT_JOBS = [['Negro mate',0x1b1c20],['Blanco perla',0xe8e8ec],['Rojo carmesí',0xb0121f],['Azul cobalto',0x1d4f9a],['Verde bosque',0x1f6a3a],['Naranja neón',0xff6a1a],['Dorado',0xd4a82a],['Violeta',0x6a2fa0]];
+function carServiceActions(opts){
+  const g=serviceCar(), acts=[];
+  if(!g){ acts.push({name:'No hay auto cerca',desc:'Traé un auto (a menos de 45 m) para usar el servicio.',cost:0,label:'—',disabled:true,action:()=>{}}); return acts; }
+  const u=g.userData, name=carTitle(g), hp=carHp(g), mx=carMaxHp(g), burnt=!!(u.burnt||u.burn);
+  const tier=(brandOf(u.brand)||{tier:1}).tier, mult=[.8,1,1.4,2][tier];
+  if(opts.repair){
+    const miss=Math.max(0,Math.ceil(mx-hp)), cost=burnt?0:Math.round(miss*(opts.cheap?2.4:4)*mult/5)*5;
+    acts.push({name:'🔧 Reparar chapa y motor', desc:name+': '+Math.round(hp)+'/'+mx+' de integridad.'+(burnt?' Está quemado: no tiene arreglo.':miss<1?' Está impecable.':''), cost, label:'Reparar', disabled:burnt||miss<1,
+      action:()=>{ u.hp=mx; showBanner('🔧 '+name+' reparado'); sfxMoney(); }});
+  }
+  if(opts.fuel){
+    const v=G.vehicle, cur = (v&&v.group===g&&v.fuel!=null)?v.fuel:(u.fuel!=null?u.fuel:.6), miss=1-cur, cost=Math.round(miss*60*(opts.cheap?1:1.2));
+    acts.push({name:'⛽ Cargar nafta', desc:name+': tanque al '+Math.round(cur*100)+'%.'+(miss<.04?' Está lleno.':''), cost, label:'Llenar', disabled:miss<.04,
+      action:()=>{ u.fuel=1; if(v&&v.group===g) v.fuel=1; showBanner('⛽ Tanque lleno'); }});
+  }
+  if(opts.tune){
+    [['motor','🏎️ Motor','Más velocidad máxima y aceleración'],['freno','🛑 Frenos y gomas','Frena y agarra mejor'],['armor','🛡️ Blindaje','+45 de integridad por nivel; aguanta más choques y balas']].forEach(([k,lab,d])=>{
+      const up=u.upg=u.upg||{}, lvl=up[k]||0;
+      acts.push({name:lab+' nivel '+(lvl+1), desc:d+'. Ahora: nivel '+lvl+'/3.', cost:lvl>=3?0:Math.round(900*(lvl+1)*(lvl+1)*mult/10)*10, label:lvl>=3?'Máximo':'Instalar', disabled:lvl>=3,
+        action:()=>{ up[k]=lvl+1; if(k==='armor') u.hp=carMaxHp(g); reapplyCarUpgrades(g); showBanner('✅ '+lab+' nivel '+up[k]+' en tu '+name); }});
+    });
+  }
+  if(opts.paint){
+    PAINT_JOBS.forEach(([n,c])=>{ acts.push({name:'🎨 Pintura '+n.toLowerCase(), desc:'Repintado completo de '+name+'.', cost:350, label:'Pintar', action:()=>{ paintCar(g,c); showBanner('🎨 '+name+' pintado de '+n.toLowerCase()); }}); });
+  }
+  return acts;
+}
+/* ---- desarmadero: vender autos ---- */
+function sellCarActions(){
+  const g=serviceCar(), acts=[];
+  if(!g){ acts.push({name:'No hay auto para vender',desc:'Traé el auto hasta el desarmadero (a menos de 45 m).',cost:0,label:'—',disabled:true,action:()=>{}}); return acts; }
+  const u=g.userData, pct=u.stolen?.55:(u.owned?.75:.6), burnt=!!(u.burnt||u.burn), pay=Math.round(carValue(g)*pct*(burnt?.25:1)/10)*10;
+  acts.push({name:'💰 Vender '+carTitle(g), desc:(u.stolen?'Auto robado: el desarmador paga el '+Math.round(pct*100)+'% sin preguntar de dónde salió. ':'Te pagan el '+Math.round(pct*100)+'% del valor. ')+(burnt?'(Está quemado: pagan chatarra.)':'Valor de mercado $'+carValue(g)), cost:0, label:'Vender por $'+pay,
+    action:()=>{
+      const v=G.vehicle;
+      if(v && v.group===g){
+        const alt=G.motoLeft||G.parkedMoto; if(!alt || alt===v){ showBanner('No podés vender tu único vehículo'); return; }
+        if(v.mounted){ v.mounted=false; onDismount(); }
+        G.vehicle=alt; G.vehicle.mounted=false; G.motoLeft=null;
+      }
+      const i=G.leftCars.findIndex(c=>c.group===g); if(i>=0) G.leftCars.splice(i,1);
+      const bi=G.burning.indexOf(g); if(bi>=0) G.burning.splice(bi,1);
+      if(g.parent) g.parent.remove(g);
+      G.player.money+=pay; G.stats.carsSold=(G.stats.carsSold||0)+1; G.stats.carMoney=(G.stats.carMoney||0)+pay;
+      sfxMoney(); showBanner('💰 Vendiste el '+carTitle(g)+' por $'+pay); saveGame(true);
+    }});
+  return acts;
+}
+/* ---- concesionaria: stock de marcas inventadas ---- */
+const DEALER_STOCK = [
+  {kind:'hatch', b:'dromo', col:0xe8e2d0}, {kind:'suv', b:'solano', col:0x2f5d3a}, {kind:'sedan', b:'kestrel', col:0x1d4f7a}, {kind:'pickup', b:'valtor', col:0x8a1c24},
+  {kind:'sport', b:'tigra', col:0xff6a1a}, {kind:'sport', b:'vortex', col:0x1b1c20}, {kind:'luxury', b:'aurelia', col:0xd4a82a}, {kind:'luxury', b:'orbis', col:0xe8e8ec},
+];
+function autoDealerPrice(s){ const b=brandOf(s.b); return Math.round((KIND_BASE_PRICE[s.kind]*TIER_MULT[b.tier]*1.15)/100)*100; }
+function dealerActions(){
+  return DEALER_STOCK.map(s=>{ const b=brandOf(s.b), model=b.models[s.kind]||'Clásico', price=autoDealerPrice(s);
+    return {name:'🚗 '+b.name+' '+model, desc:(KIND_NAME[s.kind]||s.kind)+' · marca '+['económica','media','premium','de lujo'][b.tier]+'. Sale con tanque lleno.', cost:price, label:'Comprar',
+      action:()=>buyDealerCar(s)}; });
+}
+function buyDealerCar(s){
+  const def=SITES.find(d=>d.id==='automotor'), pp=G.player.group.position, b=brandOf(s.b);
+  const g=makeCar(s.kind,s.col); assignBrand(g,s.kind,null,{brand:s.b,model:b.models[s.kind]||'Clásico'});
+  g.userData.owned=true; g.userData.fuel=1; g.userData.color=s.col;
+  g.position.set(pp.x+5, 0, pp.z+4); g.rotation.y=0; G.scene.add(g);
+  stashLeftCar({kind:'car',group:g,len:CAR_KINDS[s.kind].L*CAR_SCALE*.9});
+  collectBrand(g); G.player.garage=G.player.garage||[]; G.player.garage.push({kind:s.kind,b:s.b,col:s.col});
+  showBanner('🔑 ¡Es tuyo! '+carTitle(g)+' te espera a unos pasos'); sfxDomination(); saveGame(true);
+}
+function fitSign(grp, text, accent, x,y,z, w, ry){
+  const c=document.createElement('canvas'); c.width=1024; c.height=256; const q=c.getContext('2d');
+  q.fillStyle='#0b0b10'; q.fillRect(0,0,1024,256); q.strokeStyle=accent; q.lineWidth=10; q.strokeRect(8,8,1008,240);
+  let fs=150; q.font='bold '+fs+'px Impact, "Arial Narrow", sans-serif'; while(q.measureText(text).width>940 && fs>30){ fs-=6; q.font='bold '+fs+'px Impact, "Arial Narrow", sans-serif'; }
+  q.fillStyle=accent; q.textAlign='center'; q.textBaseline='middle'; q.fillText(text,512,134);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w||4.6,(w||4.6)/4), new THREE.MeshBasicMaterial({map:t, side:THREE.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; grp.add(m); return m;
+}
+/* ---- sitio ---- */
+SITES.push({ id:'automotor', name:'Centro Automotor ElFran', x:-640, z:-330, load:420, income:0, price:0, noOwn:true,
+  desc:'Concesionaria, desarmadero, mecánico y surtidores.',
+  spots:[ {x:0,z:-30, id:'conc', label:'ver la concesionaria 🚘'}, {x:-48,z:30, id:'desar', label:'vender autos (desarmadero) 💰'}, {x:48,z:30, id:'taller', label:'usar el mecánico 🔧'}, {x:0,z:38, id:'nafta', label:'cargar nafta ⛽'} ],
+  kiosk(){ const pp=G.player.group.position, d=SITES.find(x=>x.id==='automotor'); let b=d.spots[0], bd=1e9; d.spots.forEach(s=>{ const k=Math.hypot(pp.x-(d.x+s.x),pp.z-(d.z+s.z)); if(k<bd){ bd=k; b=s; } }); return b; },
+  hint(){ return this.kiosk().label; },
+  service(st){
+    const spot=this.kiosk();
+    const title={conc:'CONCESIONARIA ELFRAN',desar:'DESARMADERO',taller:'MECÁNICO ELFRAN',nafta:'ESTACIÓN DE SERVICIO'}[spot.id];
+    const acts={conc:()=>dealerActions(), desar:()=>sellCarActions(), taller:()=>carServiceActions({repair:true,tune:true,paint:true,fuel:true}), nafta:()=>carServiceActions({fuel:true,repair:true,cheap:true})}[spot.id];
+    openPanel({ title, sub:spot.id==='conc'?'Autos 0 km de marcas únicas':'', info:()=>'Plata: <b>$'+G.player.money+'</b>'+(spot.id!=='conc'&&serviceCar()?' · Auto: <b>'+carTitle(serviceCar())+'</b>':''), actions:acts });
+  },
+  build(g, st, S){
+    const def=SITES.find(d=>d.id==='automotor');
+    S.box(170,.1,130,0,-.1,0,0x3a3c42); S.box(166,.02,2,0,0,10,0xe8e2d0); S.box(.3,.02,110,-84,0,0,0xffd23d); S.box(.3,.02,110,84,0,0,0xffd23d);
+    for(let x=-70;x<=70;x+=7) S.box(.25,.02,5,x,0,-8,0xffffff);
+    // ----- showroom
+    S.box(80,.5,22,0,0,-48,0xe8e8ee); S.box(80,.6,.5,0,6.2,-37,0x20242c); S.box(80,.4,22,0,6.8,-48,0x2a2e38); S.box(80,6,.5,0,.5,-59,0xf0f0f4,true); S.box(.5,6,22,-40,.5,-48,0xf0f0f4,true); S.box(.5,6,22,40,.5,-48,0xf0f0f4,true);
+    S.box(80,5.7,.25,0,.5,-37,0xbfe8ff,false,{t:1});
+    fitSign(g,'CONCESIONARIA ELFRAN','#ffd23d',0,8.1,-36.6,18); fitSign(g,'AUTOS 0 KM · MARCAS ÚNICAS','#7ad0ff',0,6.55,-36.6,12);
+    DEALER_STOCK.forEach((s,i)=>{
+      const x=-31.5+i*9, car=makeCar(s.kind,s.col,false,true); assignBrand(car,s.kind,null,{brand:s.b,model:brandOf(s.b).models[s.kind]||'Clásico'});
+      S.cyl(3.4,.4,x,.5,-48,0x2a2e38,28); const pod=new THREE.Group(); pod.position.set(x,.9,-48); pod.add(car); g.add(pod); car.rotation.y=Math.PI*.15;
+      st.anim.push((t)=>{ pod.rotation.y=Math.sin(t*.4+i)*.5+Math.PI*.6; });
+      const b=brandOf(s.b); fitSign(g,b.name+' '+(b.models[s.kind]||''), ['#9aa4b2','#7ad0ff','#ffd23d','#ff7ad0'][b.tier], x,3.7,-37.2,7.2); fitSign(g,'$'+autoDealerPrice(s).toLocaleString('es-AR'),'#8aff6a', x,2.6,-37.2,5);
+      const lt=new THREE.PointLight(0xfff4dd,.6,12,2); lt.position.set(x,5.4,-48); g.add(lt);
+    });
+    pilotNpc(g,'organizador',0x2a2e38,-6,-31,st); pilotNpc(g,'organizador',0x6a2fa0,8,-31,st);
+    // ----- desarmadero
+    const yx=-62, yz=34;
+    S.box(46,3,.4,yx,0,yz+14,0x6a5a48,true); S.box(46,3,.4,yx,0,yz-14,0x6a5a48,true); S.box(.4,3,28,yx-23,0,yz,0x6a5a48,true); S.box(.4,3,10,yx+23,0,yz-9,0x6a5a48,true); S.box(.4,3,10,yx+23,0,yz+9,0x6a5a48,true);
+    fitSign(g,'DESARMADERO','#ff9a3d',yx+10,3.9,yz+14.3,9,0); fitSign(g,'COMPRAMOS TU AUTO · SIN PREGUNTAS','#ffffff',yx-8,3.4,yz+14.3,9,0);
+    const wr=makeSeededRandom(777);
+    for(let i=0;i<9;i++){ const kinds=['sedan','hatch','suv','pickup','van']; const w=makeCar(kinds[i%5],[0x6a4a3a,0x4a4a52,0x5a3a2a,0x3a3a40][i%4],false,true); const col=i%3, row=Math.floor(i/3);
+      w.position.set(yx-14+col*10+(wr()-.5)*2, (i>5?1.9:0)+.0, yz-6+row*0+((i%3)-1)*4-5+ (i>2&&i<6?8:0)); w.rotation.y=(wr()-.5)*1.2+(i%2?Math.PI:0); w.rotation.z=(i>5?(wr()-.5)*.25:0);
+      w.traverse(o=>{ if(o.isMesh && o.material && o.material.color && o.material.metalness!==undefined && o.material.clearcoat!==undefined) o.material=o.material.clone(), o.material.color.multiplyScalar(.55); }); g.add(w); }
+    S.cyl(.5,13,yx+16,0,yz-6,0xe8b923,8); S.box(.7,.7,14,yx+9,13,yz-6,0xe8b923); S.cyl(.12,6,yx+3,7,yz-6,0x222222,6); const mag=S.cyl(1.5,.8,yx+3,5.6,yz-6,0x333338,16);
+    for(let i=0;i<10;i++) S.cyl(.5,.35,yx+14+(i%2)*.3,i*.35,yz+8,0x161618,12);
+    // ----- mecánico
+    const tx=62, tz=34;
+    S.box(36,.4,18,tx,0,tz,0x888890); S.box(36,6,.5,tx,.4,tz-9,0xc86a2a,true); S.box(.5,6,18,tx-18,.4,tz,0xc86a2a,true); S.box(.5,6,18,tx+18,.4,tz,0xc86a2a,true); S.box(37,.6,19,tx,6.4,tz,0x3a3a42);
+    S.box(36,4.4,.3,tx,1.5,tz+9,0x2a2a30,false,{t:1}); fitSign(g,'MECÁNICO ELFRAN','#ff9a3d',tx,7.7,tz+9.3,12); fitSign(g,'MOTOR · FRENOS · BLINDAJE · PINTURA','#ffffff',tx,5.3,tz+9.35,9);
+    [-8,8].forEach((dx,i)=>{ S.box(.5,3,.5,tx+dx-2.6,.4,tz-2,0xe63946); S.box(.5,3,.5,tx+dx+2.6,.4,tz-2,0xe63946); S.box(6,.4,3.4,tx+dx,2.1,tz-2,0xb8b8c0);
+      const car=makeCar(i?'suv':'sedan',[0x3a6ad8,0xd9d9dc][i],false,true); car.position.set(tx+dx,2.6,tz-2); car.rotation.y=Math.PI/2; g.add(car); });
+    S.box(30,2,.4,tx,.8,tz-8.5,0x7a5a3a); for(let i=0;i<10;i++) S.box(.12,.7,.1,tx-12+i*2.6,1.6+(i%2)*.3,tz-8.2,0xcfcfd4); for(let i=0;i<5;i++) S.cyl(.55,.45,tx+14,i*.45,tz+3,0x161618,12);
+    const spark=new THREE.PointLight(0xff9a3a,1.1,14,2); spark.position.set(tx-8,3,tz+1); g.add(spark); st.anim.push((t)=>{ spark.intensity=.5+Math.abs(Math.sin(t*23))*(Math.random()<.5?1.6:.2); });
+    pilotNpc(g,'trabajador',0xff8a2a,tx-4,tz+3,st); pilotNpc(g,'trabajador',0x2a6ad8,tx+7,tz+4,st);
+    // ----- surtidores
+    const px=0, pz=46;
+    [[-12,-4],[12,-4],[-12,4],[12,4]].forEach(([dx,dz])=>S.cyl(.4,6,px+dx,0,pz+dz,0xdddddd,8)); S.box(28,.8,10,px,6,pz,0xd63d3d); S.box(28.4,.3,10.4,px,6.8,pz,0xffffff);
+    fitSign(g,'ESTACIÓN DE SERVICIO','#ffffff',px,5.4,pz+5.2,10); fitSign(g,'NAFTA · REPARACIÓN RÁPIDA','#ffd23d',px,5.4,pz-5.2,10,Math.PI);
+    [-9,-3,3,9].forEach((x,i)=>{ S.box(.9,2.2,.6,px+x,0,pz,0xe63946,true); S.box(.7,.6,.64,px+x,1.5,pz,0x222a33); S.box(.5,.25,.66,px+x,1.55,pz,i%2?0x3dff8a:0xffd23d,false,{e:.8}); S.cyl(.12,1.6,px+x+.55,.3,pz,0x222222,6); });
+    const sl=new THREE.PointLight(0xfff0cc,1,24,2); sl.position.set(px,5,pz); g.add(sl);
+    // quioscos (carteles E)
+    def.spots.forEach(s=>{ S.box(1.4,1.2,.8,s.x,0,s.z,0x2a2e38,true); S.box(1.2,.5,.1,s.x,1.25,s.z+.45,0x3dff8a,false,{e:.9}); const pl=new THREE.PointLight(0x3dff8a,.7,6,2); pl.position.set(s.x,2.2,s.z); g.add(pl); });
+    // alrededor: cerco y luminarias
+    for(let x=-77;x<=77;x+=14){ S.cyl(.14,7,x,0,60,0x666670,6); S.sph(.35,x,7.2,60,0xfff0b0,{e:1}); }
+  } });
+
 SITES.push({ id:'base', name:'Base Militar', x:1250, z:1150, load:560, income:45, price:24000,
   desc:'Base conquistada: tanques, helicópteros y jets son tuyos. Mejorala para cobrar más.',
   locked:(st)=> st.owned ? null : 'La base está ocupada por soldados. Eliminá a los guardias para conquistarla ('+((st.guards||[]).filter(e=>e.alive).length)+' restantes).',
@@ -10304,7 +10608,7 @@ function closeBiz(){
 }
 function fmtCool(sec){ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
 function bizActions(b){
-  const pl=G.player, t=BUILDING_TYPES[b.type], acts=[];
+  const pl=G.player, t=BUILDING_TYPES[b.type], acts=bizServiceActions(b);
   if(!b.owned){
     const cool = b.robbedAt!=null ? 300-(G.clock.elapsedTime-b.robbedAt) : 0;
     acts.push({name:'Robar la caja', desc: cool>0 ? 'La caja está vacía. Volvé en '+fmtCool(cool)+'.' : 'Te llevás ~$'+bizLoot(b)+'. Suena la alarma y los guardias te atacan mientras vaciás la caja.', cost:0, label:'Robar', disabled:cool>0,
@@ -10409,6 +10713,7 @@ const BUSINESS_PROFILE = {
   centroComercial:{kind:'shop',label:'SHOPPING',accent:'#ffb84d'},
   panaderia:{kind:'food',label:'PANADERÍA',accent:'#ffcf6a'}, cafeteria:{kind:'food',label:'CAFÉ',accent:'#d8a070'}, restaurante:{kind:'food',label:'RESTAURANTE',accent:'#ff7a45'},
   banco:{kind:'bank',label:'BANCO',accent:'#ffd700'},
+  ropa:{kind:'shop',label:'BOUTIQUE',accent:'#ff5aa8'}, pizzeria:{kind:'food',label:'PIZZERÍA',accent:'#ff7a45'}, heladeria:{kind:'food',label:'HELADERÍA',accent:'#ff9ad0'},
   gimnasio:{kind:'service',label:'GIMNASIO',accent:'#ff4a5a'}, taller:{kind:'service',label:'TALLER',accent:'#ff9a3d'}, hotel:{kind:'service',label:'HOTEL',accent:'#e8c46a'}, cine:{kind:'service',label:'CINE',accent:'#c06bff'},
 };
 const BIZ_MULT = [1, 1.7, 2.6];
@@ -10464,6 +10769,16 @@ function rankFor(power){
   return r;
 }
 
+function updateVehHud(){
+  const el=document.getElementById('vehHud'); if(!el) return;
+  const v=G.vehicle, on = v && v.kind==='car' && v.mounted && v.group && !(G.interior&&G.interior.active);
+  el.classList.toggle('hidden', !on); if(!on) return;
+  const g=v.group, hp=carHp(g)/carMaxHp(g);
+  document.getElementById('vhName').textContent = carTitle(g).toUpperCase()+(g.userData.burn?' · 🔥':'');
+  document.getElementById('vhKmh').textContent = Math.round(Math.abs(v.v||0)*3.6*1.35);
+  document.getElementById('vhHp').style.width = Math.max(0,hp*100)+'%';
+  const f=v.fuel!=null?v.fuel:.6; const fe=document.getElementById('vhFuel'); fe.style.width=Math.max(0,f*100)+'%'; fe.style.background = f<.15?'#ff3b30':'#f2b134';
+}
 function updateHUD(){
   const pl=G.player;
   document.getElementById('hpFill').style.width = Math.max(0,pl.hp/pl.maxHp*100)+'%';
@@ -11179,7 +11494,7 @@ const PH_APPS=[
   {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
   {id:'ban',e:'🏦',n:'Banco',c:'#5e5ce6'}, {id:'dea',e:'🕵️',n:'Dealer',c:'#8e44ad'}, {id:'mer',e:'🥕',n:'Mercado',c:'#e67e22'}, {id:'bol',e:'📈',n:'Bolsa',c:'#16a085'},
   {id:'tax',e:'🚕',n:'Taxi',c:'#f1c40f'}, {id:'new',e:'📰',n:'Noticias',c:'#7f8c8d'}, {id:'lin',e:'🔦',n:'Linterna',c:'#34495e'}, {id:'clm',e:'🌤️',n:'Clima',c:'#2e86de'},
-  {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
+  {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'sal',e:'💪',n:'Salud',c:'#e84393'}, {id:'mar',e:'🏷️',n:'Marcas',c:'#ff9f0a'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
 ];
 const PH={app:null, iv:null, cal:{d:'0',acc:null,op:null,fresh:true}};
 let _uiInit=false;
@@ -11264,6 +11579,8 @@ const PH_RENDER={
     return '<div class="calc"><div class="calcD">'+C.d+'</div><div class="calcG">'+keys.map(k=>'<button class="calcK'+('÷×−+='.indexOf(k)>=0?' op':'')+(k==='0'?' z':'')+'" data-a="cal" data-p="'+k+'">'+k+'</button>').join('')+'</div></div>'; },
   mot(){ const v=G.vehicle, pp=G.player.group.position, dist=Math.hypot(pp.x-v.group.position.x,pp.z-v.group.position.z); return '<div class="pcard center"><div class="pbig">🏍️</div><div class="pdim">'+(v.mounted?'La estás manejando.':(v.kind==='car'?'No tenés moto cerca.':'Está a '+navDistText(dist)+'.'))+'</div>'+pbtn('callmoto','📞 Llamar a mi moto','','','gold',v.mounted||v.kind==='car')+pbtn('gpsmoto','📍 GPS a la moto','','','',v.mounted)+'</div>'; },
   arm(){ return '<p class="pdim">Armas, munición, botiquines y mejoras. Se paga con tu billetera.</p>'+pbtn('shop','🔫 Abrir la tienda','','','gold'); },
+  sal(){ return healthHtml(); },
+  mar(){ return brandCollectionHtml(); },
   cfg(){ return '<div class="pcard">'+pbtn('savegame','💾 Guardar partida')+pbtn('pause','⏸️ Menú de pausa')+'</div><p class="pdim">ElFran: Imperio de Barrio · tecla P abre/cierra el celular.</p>'; },
 };
 function calPress(k){
@@ -11537,7 +11854,7 @@ function animate(){
       updateAllies(dt);
       updatePedestrians(dt);
       G.signalTime = (G.signalTime||0)+dt; updateSignals();
-      updateTraffic(dt); updateRouteTraffic(dt); updateCarFx(dt); updateTrafficCrashes(dt);
+      updateTraffic(dt); updateRouteTraffic(dt); updateCarFx(dt); updateTrafficCrashes(dt); updateVehHud(); updateFit(dt);
       updateFeatures(dt);
       updateRouteStreaming(dt); updateMission(dt);
       updateRigs(dt); updateCarWheels(dt);
