@@ -722,6 +722,7 @@ body.in-car #carBtns button{display:flex;}
           <label class="opt">Gráficos <select id="optQuality"><option value="auto">Automático</option><option value="low">Bajo</option><option value="medium">Medio</option><option value="high">Alto</option></select></label>
           <label class="opt">Dificultad <select id="optDiff"><option value="easy">Fácil</option><option value="normal">Normal</option><option value="hard">Difícil</option></select></label>
           <label class="opt">Invertir eje Y <input id="optInvert" type="checkbox"></label>
+          <label class="opt">Fran gira hacia donde camina (se le ve la cara) <input id="optFaceMove" type="checkbox"></label>
           <label class="opt">Mostrar FPS <input id="optFps" type="checkbox"></label>
           <label class="opt">Vibración <input id="optHaptics" type="checkbox"></label>
           <label class="opt">🎮 Jugar con mando <input id="optGamepad" type="checkbox"></label>
@@ -737,6 +738,7 @@ body.in-car #carBtns button{display:flex;}
           <div><b>WASD</b> moverte &nbsp; <b>Shift</b> correr &nbsp; <b>Espacio</b> saltar</div>
           <div><b>Click</b> atacar &nbsp; <b>1-4</b> arma &nbsp; <b>R</b> recargar &nbsp; <b>B</b> tienda</div>
           <div><b>M</b> mapa / viaje rápido &nbsp; <b>E</b> moto, estaciones y hablar</div>
+          <div><b>C</b> cámara de frente / atrás &nbsp; <b>Rueda</b> zoom &nbsp; <b>N</b> música</div>
         </div>
       </div>
     </div>
@@ -1016,6 +1018,8 @@ const CAMERA_CONFIG = {
   // camera is allowed to get when a wall pushes it in (collision).
   distance: 7.5,
   minDistance: 1.4,
+  maxZoom: 16,
+  minZoom: 3.2,
 };
 // Pitch limits converted once to radians for use in the update loop.
 const CAMERA_PITCH_MIN = CAMERA_CONFIG.pitchMinDeg * Math.PI / 180;
@@ -3138,7 +3142,7 @@ const _fc = new THREE.Color();
 function haptic(ms){ try{ if(navigator.vibrate && G.settings && G.settings.haptics) navigator.vibrate(ms); }catch(e){} try{ if(typeof gpRumble==='function' && GP.on) gpRumble(Math.min(1,ms/40),Math.min(1,ms/60),Math.max(60,ms*3)); }catch(e){} }
 
 function loadSettings(){
-  const d = { sens:1, volume:.8, quality:'auto', difficulty:'normal', invertY:false, fps:false, haptics:true, gamepad:true, autoFull:true, gpSens:1 };
+  const d = { sens:1, volume:.8, quality:'auto', difficulty:'normal', invertY:false, fps:false, haptics:true, gamepad:true, autoFull:true, gpSens:1, faceMove:true };
   try{ Object.assign(d, JSON.parse(localStorage.getItem('fg_settings')||'{}')); }catch(e){}
   G.settings = d;
 }
@@ -7013,10 +7017,70 @@ function instantiateBuildingMesh(b){
   sign.position.set(b.x, 2.7, b.z+b.d/2+0.08);
   b.barrio.detailGroup.add(sign);
   b.mesh = bMesh; b.roofMesh = roof; b.doorMesh = door; b.signMesh = sign;
+  try{ addStorefront(b, col); }catch(e){ console.error('storefront',e); }
   if(b.owned) addEmblem(b);
 
   b.barrio.buildingAABBs.push({minX:b.x-b.w/2-.4, maxX:b.x+b.w/2+.4, minZ:b.z-b.d/2-.4, maxZ:b.z+b.d/2+.4, building:b});
   b.barrio.buildingMeshes.push(bMesh);
+}
+
+/* ---------- frente de local: vidrieras, toldo a rayas, puerta vidriada, cartel con nombre, escalón, macetas y detalles por rubro ---------- */
+const STORE_NAMES = {
+  tienda:['Almacén Don Pepe','Kiosco 24 hs','Despensa La Esquina','Autoservicio Lucy'], supermercado:['Súper Barrio','Hiper Rincón','Mercado Central','Súper Los Álamos'],
+  farmacia:['Farmacia del Pueblo','Farmacia Salud+','Farmacia Sol'], panaderia:['Panadería La Espiga','Panificadora Don Luis','Panadería El Trigal'],
+  cafeteria:['Café Tortoni Sur','Café del Puerto','Café La Esquina','Cafetería Aroma'], restaurante:['Parrilla Don Julio','Restó El Fogón','Cantina Italia','Restaurante La Estancia'],
+  banco:['Banco del Plata','Banco Nación Sur','Banco Pampa'], ropa:['Boutique Aurora','Moda Elegante','Indumentaria Bruno','Estilo Urbano'],
+  pizzeria:['Pizzería Napoli','Pizza Güerrín','Pizzería La Cuadra'], heladeria:['Heladería Frigor','Helados Del Sur','Heladería Dulce'],
+  gimnasio:['Gym Titán','Gimnasio Fuerza','Power Fit'], taller:['Taller Mecánico Rossi','Gomería El Rayo','Taller Hermanos Díaz'], hotel:['Hotel Plaza','Hotel Gran Sur','Hotel Imperial'],
+  cine:['Cine Metropol','Cine Rex'], centroComercial:['Shopping Plaza','Paseo Comercial'], gasolinera:['Servicentro Ruta 9'], estacionamiento:['Playa Estacionamiento']
+};
+const _backMats={};
+function storeBackMat(kind){ if(_backMats[kind]) return _backMats[kind];
+  const c=document.createElement('canvas'); c.width=128; c.height=96; const q=c.getContext('2d'); const g=q.createLinearGradient(0,0,0,96); g.addColorStop(0,kind==='door'?'#6a5a44':'#d8b886'); g.addColorStop(1,kind==='door'?'#3a3228':'#8a6a44'); q.fillStyle=g; q.fillRect(0,0,128,96);
+  if(kind!=='door'){ q.fillStyle='rgba(60,40,24,.7)'; for(let i=0;i<3;i++) q.fillRect(0,22+i*26,128,4); const cols=kind==='food'?['#e8d6a8','#c8884a','#f2e2c0']:kind==='bank'?['#9aa4b4','#c8d0dc']:['#d24a4a','#4a8ad2','#e8c84a','#4aa86a','#c84ac8']; for(let r=0;r<3;r++) for(let i=0;i<9;i++){ q.fillStyle=cols[(i+r*2)%cols.length]; q.fillRect(5+i*13.5,8+r*26,9,12+((i*7+r)%3)*2); } }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return _backMats[kind]=new THREE.MeshBasicMaterial({map:t, color:0xcfcfcf}); }
+let _glassMat=null, _neonTex={};
+function storeGlassMat(){ return _glassMat || (_glassMat=new THREE.MeshStandardMaterial({color:0x9fd8ee, roughness:.08, metalness:.5, transparent:true, opacity:.5, emissive:0x1c3a4a, emissiveIntensity:.5})); }
+function neonSignMesh(text, c1){
+  const k=text+c1; let t=_neonTex[k];
+  if(!t){ const c=document.createElement('canvas'); c.width=256; c.height=96; const q=c.getContext('2d'); q.fillStyle='rgba(8,8,12,.85)'; q.fillRect(0,0,256,96); q.strokeStyle=c1; q.lineWidth=6; q.shadowColor=c1; q.shadowBlur=14; q.strokeRect(8,8,240,80); q.fillStyle=c1; q.font='bold 46px Impact, Arial'; q.textAlign='center'; q.textBaseline='middle'; q.fillText(text,128,50); t=_neonTex[k]=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; }
+  return new THREE.Mesh(new THREE.PlaneGeometry(.9,.34), new THREE.MeshBasicMaterial({map:t}));
+}
+function addStorefront(b, col){
+  const prof = BUSINESS_PROFILE[b.type]; if(!prof || b.isBossLair) return;
+  const grp=b.barrio.detailGroup, W=b.w, kind=prof.kind, r=makeSeededRandom(hashString(b.id+'_store'));
+  const names=STORE_NAMES[b.type]||[BUILDING_TYPES[b.type].name], name=names[Math.floor(r()*names.length)];
+  const acc = new THREE.Color(col), accHex='#'+acc.getHexString(), dark = acc.clone().multiplyScalar(.45).getHex();
+  const stripeA = acc.getHex(), stripeB = 0xf4f1e8;
+  const parts=[]; const frameC = kind==='bank'?0xc8b070:0x2c2f36;
+  const dw = Math.min(W*.3, 3.2), wx = .8+.55+dw/2, side = (W/2-(.8+.55+dw)) > .25;
+  // marco + vidrio de la puerta, escalón y felpudo
+  parts.push(gBox(2.05,2.6,.16,0,1.3,.04,frameC), gBox(2.8,.16,1.3,0,.08,.7,0xb9b6ae), gBox(1.3,.04,.7,0,.18,.95,0x3a3a40));
+  // vidrieras con zócalo, marco y alféizar
+  if(side) [-1,1].forEach(sx=>{ const x=sx*wx; parts.push(gBox(dw+.3,2.15,.16,x,1.72,.05,frameC), gBox(dw+.3,.62,.2,x,.4,.07,dark), gBox(dw+.55,.12,.42,x,.7,.2,0xd8d4c8), gBox(.07,2.0,.2,x,1.72,.1,frameC)); });
+  // toldo a rayas inclinado con volado
+  const aw = Math.min(W*.94, 11), n = Math.max(6, Math.round(aw/.7)/2*2|0), sw = aw/n;
+  for(let i=0;i<n;i++){ const x=-aw/2+sw*(i+.5), c=(i%2)?stripeB:stripeA; parts.push(gBoxR(sw,.1,1.55,x,2.98,.8,c,.26,0), gBox(sw,.3,.05,x,2.62,1.5,c)); }
+  parts.push(gBox(.08,.08,1.5,-aw/2,2.98,.8,0x333333), gBox(.08,.08,1.5,aw/2,2.98,.8,0x333333));
+  // macetas con arbustos
+  [-1,1].forEach(sx=>{ const x=sx*1.75; parts.push(gBox(.55,.5,.55,x,.25,1.0,0x7a4a30), gBox(.5,.5,.5,x,.75,1.0,0x3f8a3f), gBox(.3,.3,.3,x+.05,1.1,1.0,0x5aaa4a)); });
+  // detalles por rubro
+  if(kind==='food'){ const x=(side?wx:1.9)*(r()<.5?-1:1)*1.0; parts.push(gBox(.85,1.1,.09,x,.65,1.9,0x23282b), gBox(.7,.8,.02,x,.7,1.96,0xf0eddc), gBox(.08,.9,.08,x-.3,.45,1.9,0x23282b), gBox(.08,.9,.08,x+.3,.45,1.9,0x23282b));
+    const tx=-x*.9; parts.push(gBox(.7,.05,.7,tx,.8,2.3,0xe8e2d0), gBox(.06,.8,.06,tx,.4,2.3,0x444444), gBox(.3,.05,.3,tx-.6,.5,2.3,0x8a3a2a), gBox(.3,.05,.3,tx+.6,.5,2.3,0x8a3a2a)); }
+  else if(kind==='shop' && b.type!=='ropa'){ [0xd23a3a,0xe8b02a,0x4aa84a].forEach((c,i)=>{ const x=(side?-wx:-1.9)+(i-1)*.62; parts.push(gBox(.55,.4,.45,x,.2,1.7,0x9a7a4a), gBox(.5,.12,.4,x,.46,1.7,c)); }); }
+  else if(kind==='bank'){ [-1,1].forEach(sx=>parts.push(gBox(.4,3.4,.4,sx*(W/2-.5),1.7,.45,0xe8e2d4), gBox(.55,.2,.55,sx*(W/2-.5),3.45,.45,0xcdbf9a))); }
+  else if(kind==='service'){ parts.push(gBox(.9,1.3,.5,(side?wx:1.9),.65,1.6,0x3a5a8a), gBox(.9,.2,.5,(side?wx:1.9),1.4,1.6,0xe8e8e8)); }
+  const geo = mergeGeoms(parts); const m=new THREE.Mesh(geo,_vcMat()); m.position.set(b.x,0,b.z+b.d/2); m.castShadow=true; grp.add(m);
+  // vidrio (puerta + vidrieras)
+  const gm=storeGlassMat(); const gl=[]; const door=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),gm); door.position.set(b.x,1.2,b.z+b.d/2+.14); grp.add(door);
+  if(side) [-1,1].forEach(sx=>{ const bk=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),storeBackMat(kind)); bk.position.set(b.x+sx*wx,1.72,b.z+b.d/2+.125); grp.add(bk);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),gm); p.position.set(b.x+sx*wx,1.72,b.z+b.d/2+.15); grp.add(p); });
+  { const bk=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),storeBackMat('door')); bk.position.set(b.x,1.2,b.z+b.d/2+.125); grp.add(bk); }
+  // carteles: nombre grande arriba, cartel luminoso ABIERTO y cartel de esquina perpendicular
+  fitSign(grp, name.toUpperCase(), accHex, b.x, 3.62, b.z+b.d/2+.16, Math.min(W*.72,5.2), 0);
+  const neon=neonSignMesh('ABIERTO', kind==='food'?'#ff4a4a':'#4ad0ff'); neon.position.set(b.x+(side?wx:1.7), 2.3, b.z+b.d/2+.2); grp.add(neon);
+  const blade=fitSign(grp, (BUSINESS_PROFILE[b.type].label||'').slice(0,12), accHex, b.x+W/2+.08, 3.2, b.z+b.d/2-1.1, 1.8, Math.PI/2); blade.position.y=3.3;
+  if(b.signMesh) b.signMesh.visible=false;
 }
 
 function makeBuildingSign(text, color){
@@ -8137,6 +8201,7 @@ function setupInput(){
       case 'KeyN': if(G.music){ G.music.on=!G.music.on; const mb=document.getElementById('musicBtn'); if(mb) mb.textContent=G.music.on?'🎵 Música: ON':'🔇 Música: OFF'; } break;
       case 'KeyP': togglePhone(); break;
       case 'KeyV': toggleCockpitView(); break;
+      case 'KeyC': if(!G.vehicle.mounted){ G.camYawTarget += Math.PI; showBanner('🎥 Cámara girada 180° (C otra vez para volver)'); } break;
       case 'KeyX': honkHorn(); break;
       case 'KeyE': tryInteract(); break;
       case 'KeyQ': tryDash(); break;
@@ -8154,6 +8219,7 @@ function setupInput(){
       case 'Space': G.input.jump=false; break;
     }
   });
+  window.addEventListener('wheel', e=>{ if(G.menuState!=='none' || cockpitActive()) return; G.camDist = Math.max(CAMERA_CONFIG.minZoom, Math.min(CAMERA_CONFIG.maxZoom, G.camDist*(e.deltaY>0?1.1:.91))); }, {passive:true});
   // --- Mouse-look: rotates the 3rd-person camera around the player ---
   // Normal path (Pointer Lock engaged): the OS hides/captures the cursor and
   // every raw mouse-delta rotates the camera, exactly like a typical FPS/TPS.
@@ -8489,7 +8555,18 @@ function updatePlayer(dt){
     }
   }
 
-  pl.group.rotation.y = (G.vehicle.mounted && !G.interior.active && G.vehicle.heading!=null) ? G.vehicle.heading : yaw;
+  if(G.vehicle.mounted && !G.interior.active && G.vehicle.heading!=null){ pl.group.rotation.y = G.vehicle.heading; pl.faceYaw = G.vehicle.heading; }
+  else if(G.settings && G.settings.faceMove===false){ pl.group.rotation.y = yaw; pl.faceYaw = yaw; }
+  else {
+    // estilo aventura: Fran gira hacia donde camina (así se le ve la cara); al atacar mira hacia donde apunta la cámara
+    if(G.input.mouseDown) pl.aimT = .8; else if(pl.aimT>0) pl.aimT -= dt;
+    if(pl.faceYaw===undefined) pl.faceYaw = yaw;
+    let target = null;
+    if(pl.aimT>0 || pl.reloading) target = yaw;
+    else if(len>.05) target = Math.atan2(-mx,-mz);
+    if(target!==null){ let d = ((target-pl.faceYaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI; pl.faceYaw += d*Math.min(1,dt*(pl.aimT>0?24:14)); }
+    pl.group.rotation.y = pl.faceYaw;
+  }
 
   // regen
   if(performance.now()-pl.lastHitTime>5000 && pl.hp<pl.maxHp && !pl.dead){
@@ -11148,9 +11225,9 @@ function updateHUD(){
 function setupOptions(){
   const S = G.settings, $ = id=>document.getElementById(id);
   $('optSens').value = S.sens; $('optVol').value = S.volume; $('optQuality').value = S.quality; $('optDiff').value = S.difficulty;
-  $('optInvert').checked = S.invertY; $('optFps').checked = S.fps; $('optHaptics').checked = S.haptics; $('optGamepad').checked = S.gamepad!==false; $('optAutoFull').checked = S.autoFull!==false; $('optGpSens').value = S.gpSens||1;
-  const upd = ()=>{ S.sens=+$('optSens').value; S.volume=+$('optVol').value; S.difficulty=$('optDiff').value; S.invertY=$('optInvert').checked; S.fps=$('optFps').checked; S.haptics=$('optHaptics').checked; S.gamepad=$('optGamepad').checked; S.autoFull=$('optAutoFull').checked; S.gpSens=+$('optGpSens').value; applySettingsToGame(); saveSettings(); };
-  ['optSens','optVol','optDiff','optInvert','optFps','optHaptics','optGamepad','optAutoFull','optGpSens'].forEach(id=> $(id).addEventListener('input', upd));
+  $('optInvert').checked = S.invertY; $('optFaceMove').checked = S.faceMove!==false; $('optFps').checked = S.fps; $('optHaptics').checked = S.haptics; $('optGamepad').checked = S.gamepad!==false; $('optAutoFull').checked = S.autoFull!==false; $('optGpSens').value = S.gpSens||1;
+  const upd = ()=>{ S.sens=+$('optSens').value; S.volume=+$('optVol').value; S.difficulty=$('optDiff').value; S.invertY=$('optInvert').checked; S.faceMove=$('optFaceMove').checked; S.fps=$('optFps').checked; S.haptics=$('optHaptics').checked; S.gamepad=$('optGamepad').checked; S.autoFull=$('optAutoFull').checked; S.gpSens=+$('optGpSens').value; applySettingsToGame(); saveSettings(); };
+  ['optSens','optVol','optDiff','optInvert','optFaceMove','optFps','optHaptics','optGamepad','optAutoFull','optGpSens'].forEach(id=> $(id).addEventListener('input', upd));
   $('optQuality').addEventListener('change', ()=>{ S.quality=$('optQuality').value; applyQuality(S.quality); saveSettings(); });
   bindTap($('saveBtn'), ()=>saveGame(false));
   bindTap($('fullBtn'), toggleFull);
