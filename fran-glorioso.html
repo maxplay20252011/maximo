@@ -917,7 +917,7 @@ const RANKS = [
 // minimap and the city fast-travel map. Districts got ~2.6x bigger (see
 // BARRIO_DEFS below), so this grew to match — everything derives from these
 // two numbers, nothing about map scale is hardcoded elsewhere.
-const MAP_HALF = 3500;
+const MAP_HALF = 4200;
 // How far the player must be from a barrio's building/prop content before it
 // gets torn down again, vs. how close before it gets (re)built — see
 // updateWorldStreaming(). The gap between the two avoids rebuilding/tearing
@@ -931,13 +931,21 @@ const STREAM_UNLOAD_RADIUS = 520;
 // every district gets a metro entrance ("la red de subte conecta toda la
 // ciudad") and a bus stop, home additionally gets the taxi stand hub.
 const BARRIO_DEFS = [
-  {id:'home',    name:'Barrio Glorioso', x:0,    z:0,    size:480, color:0xffd700, home:true,  owned:true,  thugs:0, boss:null,   layout:'plaza',          transit:['metro','bus','taxi']},
-  {id:'norte',   name:'Barrio Norte',    x:0,    z:-1320, size:760, color:0x3d8bff, home:false, owned:false, thugs:14, boss:'mini',  layout:'residencialAlto',transit:['metro','bus']},
-  {id:'sur',     name:'Barrio Sur',      x:0,    z:1320,  size:760, color:0x3ddc84, home:false, owned:false, thugs:14, boss:'mini',  layout:'industrial',     transit:['metro','bus']},
-  {id:'este',    name:'Barrio Este',     x:1320,  z:0,    size:760, color:0xff8c3d, home:false, owned:false, thugs:14, boss:'mini',  layout:'comercial',      transit:['metro','bus']},
-  {id:'oeste',   name:'Barrio Oeste',    x:-1320, z:0,    size:760, color:0xd63dff, home:false, owned:false, thugs:14, boss:'mini',  layout:'residencialMedio',transit:['metro','bus']},
-  {id:'central', name:'Barrio Central',  x:0,    z:-2840, size:880, color:0xe63946, home:false, owned:false, thugs:20, boss:'final', layout:'financiero',     transit:['metro','bus']}
+  {id:'home',    name:'Barrio Glorioso', x:0,    z:0,    size:580, color:0xffd700, home:true,  owned:true,  thugs:0, boss:null,   layout:'plaza',          transit:['metro','bus','taxi']},
+  {id:'norte',   name:'Barrio Norte',    x:0,    z:-1500, size:960, color:0x3d8bff, home:false, owned:false, thugs:18, boss:'mini',  layout:'residencialAlto',transit:['metro','bus']},
+  {id:'sur',     name:'Barrio Sur',      x:0,    z:1500,  size:960, color:0x3ddc84, home:false, owned:false, thugs:18, boss:'mini',  layout:'industrial',     transit:['metro','bus']},
+  {id:'este',    name:'Barrio Este',     x:1500,  z:0,    size:960, color:0xff8c3d, home:false, owned:false, thugs:18, boss:'mini',  layout:'comercial',      transit:['metro','bus']},
+  {id:'oeste',   name:'Barrio Oeste',    x:-1500, z:0,    size:960, color:0xd63dff, home:false, owned:false, thugs:18, boss:'mini',  layout:'residencialMedio',transit:['metro','bus']},
+  // nuevos distritos exteriores: cada uno cuelga de un distrito anterior por una ruta propia
+  {id:'puerto',  name:'Barrio Puerto',   x:3050,  z:0,    size:920, color:0x19c3c3, home:false, owned:false, thugs:18, boss:'mini',  layout:'industrial',     transit:['metro','bus'], via:'este'},
+  {id:'colinas', name:'Barrio Colinas',  x:-3050, z:0,    size:920, color:0xb5e61d, home:false, owned:false, thugs:18, boss:'mini',  layout:'residencialAlto',transit:['metro','bus'], via:'oeste'},
+  {id:'costa',   name:'Barrio Costanera',x:0,    z:3050,  size:920, color:0xff5e8a, home:false, owned:false, thugs:18, boss:'mini',  layout:'comercial',      transit:['metro','bus'], via:'sur'},
+  {id:'mirador', name:'Barrio Mirador',  x:2700,  z:-2400, size:900, color:0xa07cff, home:false, owned:false, thugs:18, boss:'mini',  layout:'financiero',     transit:['metro','bus'], via:'este'},
+  {id:'central', name:'Barrio Central',  x:0,    z:-3100, size:1040, color:0xe63946, home:false, owned:false, thugs:24, boss:'final', layout:'financiero',     transit:['metro','bus']}
 ];
+
+// enlaces entre distritos (avenida recta + ruta sinuosa): el hub, el eje norte→central y un enlace por cada distrito exterior (`via`)
+const ROUTE_DEFS = [['home','norte'],['home','sur'],['home','este'],['home','oeste'],['norte','central']].concat(BARRIO_DEFS.filter(b=>b.via).map(b=>[b.via,b.id]));
 
 // 1. "ElFran comienza con un palo de madera" — palo is the only
 // weapon owned from the start; everything else is a shop purchase.
@@ -1428,6 +1436,10 @@ const BOSS_DEFS = {
   nico:  {name:'Nico "El Toro"',           barrioId:'sur',    outfit:0x1a1a1a, accessory:'none',      weaponProp:'pipe',      atkStyle:'melee',  hp:340, dmg:20, speed:4.2, detect:16, attackRange:3.4,  cooldown:1.1, moneyMin:420, moneyMax:420, powerReward:45,  scale:1.45},
   tomi:  {name:'Tomi "El Hacker"',         barrioId:'este',   outfit:0x0e0e14, accessory:'ledVisor',  weaponProp:'droneRig',  atkStyle:'ranged', hp:220, dmg:14, speed:4.0, detect:22, attackRange:16,   cooldown:.7,  moneyMin:440, moneyMax:440, powerReward:50,  scale:1.2},
   lauti: {name:'Lauti "El Vaquero"',       barrioId:'oeste',  outfit:0x6b4226, accessory:'hat',       weaponProp:'woodBat',   atkStyle:'charge', hp:300, dmg:18, speed:5.6, detect:18, attackRange:3.0,  cooldown:1.0, moneyMin:460, moneyMax:460, powerReward:55,  scale:1.35},
+  rocco: {name:'Rocco "El Capitán"',       barrioId:'puerto',  outfit:0x1f4d5c, accessory:'hat',       weaponProp:'pipe',      atkStyle:'charge', hp:380, dmg:21, speed:5.2, detect:18, attackRange:3.2,  cooldown:1.0, moneyMin:480, moneyMax:480, powerReward:58,  scale:1.4},
+  viole: {name:'Viole "La Reina de las Colinas"', barrioId:'colinas', outfit:0x5a2a6e, accessory:'hairSwoop', weaponProp:'goldBat', atkStyle:'melee', hp:330, dmg:19, speed:5.4, detect:18, attackRange:3.2, cooldown:.85, moneyMin:500, moneyMax:500, powerReward:60, scale:1.3},
+  mateo: {name:'Mateo "El Contrabandista"', barrioId:'costa',   outfit:0x7a1d3a, accessory:'slickHair', weaponProp:'pistolGold',atkStyle:'ranged', hp:300, dmg:16, speed:4.6, detect:24, attackRange:18,   cooldown:.65, moneyMin:520, moneyMax:520, powerReward:62,  scale:1.25},
+  bruno: {name:'Bruno "El Ingeniero"',     barrioId:'mirador', outfit:0x2a2a4a, accessory:'ledVisor',  weaponProp:'droneRig',  atkStyle:'ranged', hp:360, dmg:18, speed:4.2, detect:26, attackRange:18,   cooldown:.6,  moneyMin:540, moneyMax:540, powerReward:66,  scale:1.35},
   dante: {name:'Dante "El Rey del Barrio"',barrioId:'central',outfit:0x14141a, accessory:'slickHair', weaponProp:'pistolGold',atkStyle:'ranged', hp:650, dmg:24, speed:4.8, detect:26, attackRange:20,   cooldown:.55, moneyMin:1200,moneyMax:1200,powerReward:150, scale:1.5},
 };
 // The signature "Edificio Final" per district — forced into
@@ -1438,6 +1450,10 @@ const BOSS_LAIR_DEFS = {
   sur:     {bossKey:'nico',  type:'fabricaAbandonada'},
   este:    {bossKey:'tomi',  type:'centroTecnologico'},
   oeste:   {bossKey:'lauti', type:'depositoFerroviario'},
+  puerto:  {bossKey:'rocco', type:'astilleroPuerto'},
+  colinas: {bossKey:'viole', type:'casonaColinas'},
+  costa:   {bossKey:'mateo', type:'casinoCostanera'},
+  mirador: {bossKey:'bruno', type:'torreMirador'},
   central: {bossKey:'dante', type:'municipalidad'},
 };
 // Each district's hidden alijo (stash) — 4 candidate spots (angle factor
@@ -2145,6 +2161,10 @@ const BUILDING_TYPES = {
   fabricaAbandonada:   {name:'Fábrica Abandonada',    archetype:'huge',  income:50, color:0x33302c, furn:'industrial'},
   centroTecnologico:   {name:'Centro Tecnológico',    archetype:'large', income:48, color:0x1a1a2e, furn:'office'},
   depositoFerroviario: {name:'Depósito Ferroviario',  archetype:'huge',  income:50, color:0x4a3020, furn:'industrial'},
+  astilleroPuerto:     {name:'Astillero del Puerto',  archetype:'huge',  income:52, color:0x1c4a58, furn:'industrial'},
+  casonaColinas:       {name:'Casona de las Colinas', archetype:'large', income:50, color:0x5a3a6a, furn:'gym'},
+  casinoCostanera:     {name:'Casino Costanera',      archetype:'large', income:54, color:0x7a1d3a, furn:'office'},
+  torreMirador:        {name:'Torre del Mirador',     archetype:'large', income:56, color:0x2a2a4a, furn:'office'},
 };
 // Which building types can appear in each district identity — matches the
 // district's own theme (see DISTRICT_IDENTITY) and the brief's per-barrio list.
@@ -2213,7 +2233,7 @@ function makeAvenueTexture(){
    flat geometry, essentially free. */
 function buildAvenues(){
   const AVENUE_WIDTH = 16;
-  const pairs = [['home','norte'],['home','sur'],['home','este'],['home','oeste'],['norte','central']];
+  const pairs = ROUTE_DEFS;
   pairs.forEach(([aId,bId])=>{
     const a = BARRIO_DEFS.find(d=>d.id===aId), b = BARRIO_DEFS.find(d=>d.id===bId);
     const dx=b.x-a.x, dz=b.z-a.z;
@@ -4497,7 +4517,6 @@ function resetFeatures(){
    forests, and points of interest with special missions
    ============================================================ */
 const ROUTE_W = 16;
-const ROUTE_DEFS = [['home','norte'],['home','sur'],['home','este'],['home','oeste'],['norte','central']];
 const _wGeo = {};
 let _routeTex = null;
 function routeTexture(){
@@ -4515,11 +4534,11 @@ function buildRoutes(){
   G.routes = []; G.routeShops = []; G.pois = [];
   ROUTE_DEFS.forEach(([ia,ib],ri)=>{
     const A=G.barrios.find(b=>b.id===ia), B=G.barrios.find(b=>b.id===ib);
-    const dx=B.x-A.x, dz=B.z-A.z, axisX = Math.abs(dx)>Math.abs(dz), sgn = axisX?Math.sign(dx):Math.sign(dz);
-    const dir = axisX ? new THREE.Vector3(sgn,0,0) : new THREE.Vector3(0,0,sgn), perp = new THREE.Vector3(-dir.z,0,dir.x);
-    const gA=districtGrid(A), gB=districtGrid(B);
-    const S = new THREE.Vector3(A.x+dir.x*(gA.half+CITY.edge+1), .1, A.z+dir.z*(gA.half+CITY.edge+1));
-    const E = new THREE.Vector3(B.x-dir.x*(gB.half+CITY.edge+1), .1, B.z-dir.z*(gB.half+CITY.edge+1));
+    // dirección libre (diagonal o eje): sale del borde del cuadrado de A y entra por el borde del cuadrado de B
+    const dx=B.x-A.x, dz=B.z-A.z, dl=Math.hypot(dx,dz), dir=new THREE.Vector3(dx/dl,0,dz/dl), perp = new THREE.Vector3(-dir.z,0,dir.x), dm=Math.max(Math.abs(dir.x),Math.abs(dir.z));
+    const gA=districtGrid(A), gB=districtGrid(B), tA=(gA.half+CITY.edge+1)/dm, tB=(gB.half+CITY.edge+1)/dm;
+    const S = new THREE.Vector3(A.x+dir.x*tA, .1, A.z+dir.z*tA);
+    const E = new THREE.Vector3(B.x-dir.x*tB, .1, B.z-dir.z*tB);
     const rnd = makeSeededRandom(hashString('route'+ri)), L = S.distanceTo(E);
     const pts = [S, S.clone().addScaledVector(dir,80)];
     let sign = rnd()<.5?1:-1;
@@ -7545,7 +7564,7 @@ function isLairLocked(building){
 
 function enterBuilding(building){
   if(isLairLocked(building)){
-    showBanner('🔒 Necesitás dominar los otros 4 distritos antes de enfrentar a Dante');
+    showBanner('🔒 Necesitás dominar los otros '+(G.barrios.length-2)+' distritos antes de enfrentar a Dante');
     return;
   }
   const pl = G.player;
@@ -7752,7 +7771,7 @@ function createMonorail(){
   // Two boarding platforms that double as fast-travel points, near home and
   // near the final barrio, so the monorail is a functional transit option
   // and not just scenery.
-  [{x:14, z:-16, barrioId:'home'}, {x:14, z:-2840-16, barrioId:'central'}].forEach(spot=>{
+  [{x:14, z:-16, barrioId:'home'}, {x:14, z:-3100-16, barrioId:'central'}].forEach(spot=>{
     const platform = new THREE.Group();
     const deck = new THREE.Mesh(new THREE.BoxGeometry(6,.4,3), new THREE.MeshStandardMaterial({color:0x3a3a40, roughness:.8}));
     deck.position.y = RAIL_HEIGHT-2.2; deck.castShadow=true; platform.add(deck);
@@ -7869,7 +7888,7 @@ function updateInteractionHint(){
   if(door){
     const info = BUILDING_TYPES[door.type];
     if(isLairLocked(door)){
-      hint.textContent = '🔒 '+info.name+' — dominá los otros 4 distritos primero';
+      hint.textContent = '🔒 '+info.name+' — dominá los otros '+(G.barrios.length-2)+' distritos primero';
       hint.classList.add('show');
       return;
     }
@@ -7959,7 +7978,7 @@ function collectStash(stash){
 /* ---------- City map: mark a place + route guidance ---------- */
 const CM = { cx:0, cz:0, zoom:1, drag:null, hover:null, raf:0, bg:null };
 const CM_N = 720;
-function cmScale(){ return (CM_N/(MAP_HALF*1.5))*CM.zoom; }
+function cmScale(){ return (CM_N/(MAP_HALF*1.95))*CM.zoom; }
 function cmToWorld(px,py){ const s=cmScale(); return {x:CM.cx+(px-CM_N/2)/s, z:CM.cz+(py-CM_N/2)/s}; }
 function cmToPx(x,z){ const s=cmScale(); return [CM_N/2+(x-CM.cx)*s, CM_N/2+(z-CM.cz)*s]; }
 function barrioAt(x,z){ return G.barrios.find(b=>Math.abs(x-b.x)<=b.size/2 && Math.abs(z-b.z)<=b.size/2)||null; }
@@ -8108,7 +8127,7 @@ function renderCityMap(){
 function openCityMap(){
   if(!G.playing || (G.menuState!=='none' && G.menuState!=='map')) return;
   G.menuState = 'map';
-  const pp=G.player.group.position; CM.cx=G.waypoint?(pp.x+G.waypoint.x)/2:0; CM.cz=G.waypoint?(pp.z+G.waypoint.z)/2:-850; CM.zoom=1;
+  const pp=G.player.group.position; CM.cx=G.waypoint?(pp.x+G.waypoint.x)/2:0; CM.cz=G.waypoint?(pp.z+G.waypoint.z)/2:-60; CM.zoom=G.waypoint?1.2:1;
   renderCityMap();
   document.getElementById('cityMapScreen').classList.remove('hidden');
   if(G.locked) document.exitPointerLock();
@@ -9596,6 +9615,7 @@ function updateSites(dt){
     const st=siteState(def.id), d=Math.hypot(pp.x-def.x,pp.z-def.z);
     if(tick){ if(!st.built && d<def.load){ if(buildSlot()) buildSite(def,st); } else if(st.built && d>def.load+280) unbuildSite(def,st); }
     if(st.built){ const t=G.clock.elapsedTime; st.anim.forEach(f=>f(t,dt)); if(def.update) def.update(st,dt,d); }
+    if(st.built && def.why && !st.whyShown && d<90){ st.whyShown=true; toast('📍 '+def.name+': '+def.why); }
   });
 }
 function findNearbySite(){
@@ -9608,7 +9628,7 @@ function openSitePanel(def){
   if(def.service){ def.service(st); return; }
   if(def.locked){ const msg=def.locked(st); if(msg){ showBanner('🔒 '+msg); return; } }
   openPanel({ title:def.name.toUpperCase(), sub: st.owned ? ('NIVEL '+st.level+' · TUYO') : 'EN VENTA',
-    info:()=>'Plata: <b>$'+G.player.money+'</b> · '+(st.owned ? 'Renta: <b>$'+siteIncome(def)+'/s</b>' : 'Renta potencial: <b>$'+def.income+'/s</b>')+(def.infoExtra?'<br>'+def.infoExtra(st):''),
+    info:()=>'Plata: <b>$'+G.player.money+'</b> · '+(st.owned ? 'Renta: <b>$'+siteIncome(def)+'/s</b>' : 'Renta potencial: <b>$'+def.income+'/s</b>')+(def.infoExtra?'<br>'+def.infoExtra(st):'')+(def.why?'<br><small>📍 '+def.why+'</small>':''),
     actions:()=>{
       const a=[];
       if(!st.owned) a.push({name:'Comprar '+def.name, desc:def.desc, cost:def.price, label:'Comprar', action:()=>{ st.owned=true; st.level=1; showBanner('🏆 ¡Compraste '+def.name+'! +$'+def.income+'/s'); sfxDomination(); if(def.onBuy) def.onBuy(st); saveGame(true); }});
@@ -9727,7 +9747,7 @@ function updateTraining(dt){
     G.stats.workouts=(G.stats.workouts||0)+1; saveGame(true);
   }
 }
-SITES.push({ id:'gimnasio', name:'Gimnasio Glorioso', x:-480, z:480, load:360, bldKey:true, income:6, price:1080, desc:'', 
+SITES.push({ id:'gimnasio', name:'Gimnasio Glorioso', x:-480, z:480, why:"Pegado al Barrio Glorioso: el gimnasio vive de los vecinos del hub y queda a minutos a pie de casa.", paved:false, load:360, bldKey:true, income:6, price:1080, desc:'', 
   build(g, st, S){
     const W=22,D=18,H=7;
     st.bld = st.bld || { id:'site_gym', type:'gimnasio', w:W, d:D, floors:1, siteBuilding:true, owned:false, level:1, barrio:null, enemiesRemaining:0, x:this.x, z:this.z, doorTrigger:{x:this.x, z:this.z+D/2+1.3} };
@@ -9939,7 +9959,7 @@ function parkCharacters(S, g, st){
   add('soldado',1,0x6ad0ff,60,-52,null,false);
   ['organizador','guardabosques','guardabosques'].forEach((id,i)=>add(id,1,i?0xff7a3a:null,-6+i*6,124,null,false));
 }
-SITES.push({ id:'parque', name:'Parque de Diversiones', x:720, z:720, load:470, income:90, price:18000,
+SITES.push({ id:'parque', name:'Parque de Diversiones', x:1050, z:1050, why:"Entre el Barrio Este (comercial) y el Sur: terreno llano y amplio, cerca de los comercios que traen familias y turistas.", paved:true, load:470, income:90, price:18000,
   desc:'Un parque estilo cuento de hadas: castillo, calle principal, 5 zonas temáticas, 20 atracciones, tren, desfile y fuegos artificiales. Es el negocio que más rinde.',
   kiosk:()=>({x:0,z:132}),
   infoExtra:()=>'Atracciones: <b>20</b> · 5 zonas · desfile y fuegos artificiales',
@@ -10099,7 +10119,7 @@ function endFootball(st, left){
   const w=F.score[0]-F.score[1]; const prize = w>0 ? 300+w*60 : (w===0?80:20);
   pl.money+=prize; showBanner((w>0?'🏆 ¡Ganaste ':(w===0?'🤝 Empate ':'Perdiste '))+F.score[0]+'-'+F.score[1]+' · +$'+prize); sfxDomination(); G.stats.matches=(G.stats.matches||0)+1; saveGame(true);
 }
-SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-900, z:900, load:430, income:30, price:7000, desc:'Cancha con partido de los vecinos y tribunas: cobrás entradas y publicidad.',
+SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-1000, z:1000, why:"Entre el Oeste y el Sur, barrios obreros de donde sale la hinchada; ahí sobra espacio para tribunas y estacionamiento.", paved:true, load:430, income:30, price:7000, desc:'Cancha con partido de los vecinos y tribunas: cobrás entradas y publicidad.',
   kiosk:()=>({x:0,z:FB.W/2+9}),
   extra(st,a){ const fb=st.fb; a.push({name:'Jugar el partido', desc:'ElFran se pone la camiseta azul y juega 3 minutos contra los rojos. Ganás plata por el resultado.', cost:0, label:fb&&fb.active?'En juego':'Jugar', disabled:!fb||fb.active, action:()=>{ closeBiz(); startFootball(st); }}); },
   unbuild(st){ if(st.fb&&st.fb.active) endFootball(st,true); },
@@ -10146,7 +10166,7 @@ SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-900, z:900, load:430, inco
 const STORY = [
   { id:'prologo', title:'Prólogo', icon:'🎩', who:'Don Glorioso',
     intro:['ElFran… esta ciudad fue de nuestra familia. Hoy la manda Dante, “el Rey del Barrio”, desde su torre en el Centro.',
-           'Cinco distritos, cinco jefes. Si querés recuperar el apellido, vas a tener que ganarte el respeto de la calle… y a vivir de lo tuyo.',
+           'Nueve distritos, nueve jefes. Si querés recuperar el apellido, vas a tener que ganarte el respeto de la calle… y a vivir de lo tuyo.',
            'Empezás con un palo, $120 y mucho coraje. Yo te voy a ir guiando. ¿Listo?'], goal:null },
   { id:'cuartel', title:'Capítulo 1 · Un hombre de confianza', icon:'🪖', who:'Don Glorioso',
     intro:['Solo no vas a llegar lejos. En tu barrio hay un Cuartel (la carpa con bandera azul). Pagá y reclutá a tu primer soldado.'],
@@ -10181,8 +10201,8 @@ const STORY = [
     goal:{text:'Comprá el Parque de Diversiones', cond:()=>siteState('parque').owned, tgt:()=>siteTarget('parque'), reward:3000, need:()=>SITES.find(d=>d.id==='parque').price+200},
     outro:['Tenemos un castillo y fuegos artificiales. Ahora hay que ir por el trono.'] },
   { id:'rey', title:'Capítulo final · El Rey del Barrio', icon:'👑', who:'Don Glorioso',
-    intro:['Dominá los cuatro distritos y entrá a la Municipalidad del Centro. Dante te espera. Que la calle sepa quién es ElFran.'],
-    goal:{text:'Dominá los 4 distritos y derrotá a Dante', cond:()=>false, tgt:()=>districtTarget(), reward:0},
+    intro:['Dominá los ocho distritos y entrá a la Municipalidad del Centro. Dante te espera. Que la calle sepa quién es ElFran.'],
+    goal:{text:'Dominá los 8 distritos y derrotá a Dante', cond:()=>false, tgt:()=>districtTarget(), reward:0},
     outro:[] },
 ];
 function zoneTarget(kind){
@@ -10577,7 +10597,7 @@ function hangar(S,x,z,w,d,h,c){ S.box(w,h,d,x,0,z,c,true); S.box(w+1,.7,d+1,x,h,
 function pilotNpc(g, id, tint, x, z, st){ const b=buildCharacterAsset(id,1); if(tint) b.model.traverse(o=>{ if(o.isMesh) o.material=tintedMaterial(o.material,tint); }); const gr=new THREE.Group(); gr.add(b.model); gr.position.set(x,0,z); g.add(gr); registerRig(gr,b.limbs); st.npcs.push({g:gr,tx:x,tz:z,t:3+Math.random()*4,sp:.8,stay:true}); return gr; }
 
 /* ---- aerodrome ---- */
-SITES.push({ id:'aerodromo', name:'Aeródromo Glorioso', x:-760, z:-760, load:560, income:25, price:9000,
+SITES.push({ id:'aerodromo', name:'Aeródromo Glorioso', x:-1150, z:-1200, why:"Pista corta en el noroeste: terreno llano, lejos de las torres altas y de las zonas residenciales por el ruido.", paved:true, load:560, income:25, price:9000,
   desc:'Pista, hangares y avionetas. Podés volar los aviones aunque no lo compres; comprarlo te da renta por alquiler de hangares.',
   kiosk:()=>({x:0,z:34}),
   unbuild(st){ const def=SITES.find(d=>d.id==='aerodromo'); G.rideUnits.filter(u=>u.site==='aerodromo'&&!u.mounted).forEach(u=>G.scene.remove(u.group)); unregisterSiteRides('aerodromo'); },
@@ -10615,7 +10635,7 @@ function airlinerPath(t){
   if(s<A+L){ const u=(s-A)/L; return {x:lerp(560,-560,u), y, z:-2*R, hx:-1, hz:0, pitch:0, roll:0, vis:true}; }
   const f=(s-A-L)/A, ph=f*Math.PI; return {x:-560-R*Math.sin(ph), y, z:-R-R*Math.cos(ph), hx:-Math.cos(ph), hz:Math.sin(ph), pitch:0, roll:bank(f), vis:true};
 }
-SITES.push({ id:'aeropuerto', name:'Aeropuerto Internacional', x:900, z:-900, load:700, income:70, price:30000,
+SITES.push({ id:'aeropuerto', name:'Aeropuerto Internacional', x:1250, z:-1500, why:"Afueras del noreste, sobre terreno llano y enorme: el ruido de los aviones queda lejos de los barrios y está sobre la ruta al Mirador.", paved:true, load:700, income:70, price:30000,
   desc:'Terminal, torre y aviones comerciales que despegan y aterrizan todo el día. Cobrás tasas de embarque y estacionamiento.',
   kiosk:()=>({x:0,z:82}),
   build(g, st, S){
@@ -10740,7 +10760,7 @@ function fitSign(grp, text, accent, x,y,z, w, ry){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w||4.6,(w||4.6)/4), new THREE.MeshBasicMaterial({map:t, side:THREE.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; grp.add(m); return m;
 }
 /* ---- sitio ---- */
-SITES.push({ id:'automotor', name:'Centro Automotor ElFran', x:-640, z:-330, load:420, income:0, price:0, noOwn:true,
+SITES.push({ id:'automotor', name:'Centro Automotor ElFran', x:-640, z:-330, why:"Entre el hub y el Barrio Oeste: sale directo a las rutas, así los autos robados llegan desde cualquier distrito.", paved:true, load:420, income:0, price:0, noOwn:true,
   desc:'Concesionaria, desarmadero, mecánico y surtidores.',
   spots:[ {x:0,z:-30, id:'conc', label:'ver la concesionaria 🚘'}, {x:-48,z:30, id:'desar', label:'vender autos (desarmadero) 💰'}, {x:48,z:30, id:'taller', label:'usar el mecánico 🔧'}, {x:0,z:38, id:'nafta', label:'cargar nafta ⛽'} ],
   kiosk(){ const pp=G.player.group.position, d=SITES.find(x=>x.id==='automotor'); let b=d.spots[0], bd=1e9; d.spots.forEach(s=>{ const k=Math.hypot(pp.x-(d.x+s.x),pp.z-(d.z+s.z)); if(k<bd){ bd=k; b=s; } }); return b; },
@@ -10875,13 +10895,13 @@ function dirtTexture(){
   q.fillStyle='rgba(60,40,22,.45)'; q.fillRect(34,0,12,128); q.fillRect(82,0,12,128); q.fillStyle='rgba(120,150,70,.35)'; q.fillRect(0,0,10,128); q.fillRect(118,0,10,128);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return _dirtTex=t;
 }
-function dirtRibbon(g, pts, width, y){
+function dirtRibbon(g, pts, width, y, tex){
   const n=pts.length; if(n<2) return null; const pos=new Float32Array(n*6), uv=new Float32Array(n*4), idx=[]; let dist=0;
   for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)]; let tx=b.x-a.x, tz=b.z-a.z; const l=Math.hypot(tx,tz)||1; tx/=l; tz/=l; const nx=-tz, nz=tx, p=pts[i];
     if(i) dist+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);
     pos.set([p.x-nx*width/2,y,p.z-nz*width/2,p.x+nx*width/2,y,p.z+nz*width/2],i*6); uv.set([0,dist/8,1,dist/8],i*4); if(i<n-1){ const k=i*2; idx.push(k,k+1,k+2,k+1,k+3,k+2); } }
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const mat=new THREE.MeshStandardMaterial({map:dirtTexture(),roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const mat=new THREE.MeshStandardMaterial({map:tex||dirtTexture(),roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const m=new THREE.Mesh(geo,mat); m.receiveShadow=true; m.frustumCulled=false; m.renderOrder=1; g.add(m); return m;
 }
 function addSitePath(def, g){
@@ -10890,17 +10910,18 @@ function addSitePath(def, g){
   const cx=def.x+(k.x||0)*0, cz=def.z;
   (G.routes||[]).forEach(r=>{ for(let i=0;i<r.pts.length;i+=3){ const p=r.pts[i], d=Math.hypot(p.x-cx,p.z-cz); if(d<bd){ bd=d; best={x:p.x,z:p.z}; } } });
   G.barrios.forEach(b=>{ const h=b.size/2, qx=Math.max(b.x-h,Math.min(b.x+h,cx)), qz=Math.max(b.z-h,Math.min(b.z+h,cz)), d=Math.hypot(qx-cx,qz-cz); if(d<bd){ bd=d; best={x:qx,z:qz}; } });
-  if(!best || bd<60 || bd>1300) return;
+  if(!best || bd<60 || bd>1900) return;
   const sx=0, sz=(k.z||0)+8;   // sale del cartel/kiosco del lugar (local)
   const ex=best.x-def.x, ez=best.z-def.z, mx=(sx+ex)/2, mz=(sz+ez)/2, L=Math.hypot(ex-sx,ez-sz)||1, px=-(ez-sz)/L, pz=(ex-sx)/L, bend=Math.min(60,L*.12)*((hashString(def.id)%2)?1:-1);
   const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(sx,0,sz),new THREE.Vector3(mx+px*bend,0,mz+pz*bend),new THREE.Vector3(ex,0,ez));
   const pts=curve.getPoints(Math.max(8,Math.round(L/9))).map(v=>({x:v.x,z:v.z}));
-  dirtRibbon(g,pts,6.5,.07); def._path=pts;
+  if(def.paved) dirtRibbon(g,pts,12,.08,routeTexture()); else dirtRibbon(g,pts,6.5,.07);
+  def._path=pts;
 }
 /* ---- parque off-road ---- */
 const OFFROAD_CIRCUIT=(()=>{ const ctl=[]; for(let k=0;k<12;k++){ const a=k/12*Math.PI*2, r=82+26*Math.sin(3*a+1)+14*Math.cos(5*a); ctl.push(new THREE.Vector3(r*Math.cos(a)*1.35, 0, -135+r*Math.sin(a))); }
   const c=new THREE.CatmullRomCurve3(ctl,true,'catmullrom',.5); return c.getSpacedPoints(120).map(v=>({x:v.x,z:v.z})); })();
-SITES.push({ id:'offroad', name:'Parque Off-Road ElFran', x:680, z:-330, load:420, income:0, price:0, noOwn:true,
+SITES.push({ id:'offroad', name:'Parque Off-Road ElFran', x:680, z:-330, why:"Descampado de tierra suelta entre el hub y el Barrio Este: no molesta a nadie y se llega por la ruta.", paved:false, load:420, income:0, price:0, noOwn:true,
   desc:'Cuatriciclos, circuito de tierra y contrarreloj.',
   circuit:OFFROAD_CIRCUIT,
   kiosk:()=>({x:0,z:-7}), hint:()=>'alquilar un cuatriciclo 🛞',
@@ -10931,7 +10952,7 @@ SITES.push({ id:'offroad', name:'Parque Off-Road ElFran', x:680, z:-330, load:42
     siteVisitors(g,def,st,10,{x:30,z:30},['vecino','vecina','trabajador'],null); st.npcs.forEach(n=>{ n.g.position.z+=-60; n.tz=n.g.position.z; });
   } });
 
-SITES.push({ id:'base', name:'Base Militar', x:1250, z:1150, load:560, income:45, price:24000,
+SITES.push({ id:'base', name:'Base Militar', x:2100, z:2100, why:"Esquina sudeste, aislada: lejos de la población civil, con perímetro vigilado y una sola entrada por camino.", paved:true, load:560, income:45, price:24000,
   desc:'Base conquistada: tanques, helicópteros y jets son tuyos. Mejorala para cobrar más.',
   locked:(st)=> st.owned ? null : 'La base está ocupada por soldados. Eliminá a los guardias para conquistarla ('+((st.guards||[]).filter(e=>e.alive).length)+' restantes).',
   kiosk:()=>({x:0,z:112}),
@@ -10969,7 +10990,7 @@ SITES.push({ id:'base', name:'Base Militar', x:1250, z:1150, load:560, income:45
   jeepCleanup(st){} });
 
 /* ---- the swamp: drug lab, conquer and upgrade ---- */
-SITES.push({ id:'pantano', name:'Pantano del Fondo', x:-1250, z:1200, load:560, income:35, price:12000,
+SITES.push({ id:'pantano', name:'Pantano del Fondo', x:-2000, z:2150, why:"Tierras bajas del sudoeste: terreno inundable que nadie quiso urbanizar, ideal para esconderse y contrabandear.", paved:false, load:560, income:35, price:12000,
   desc:'Un laboratorio clandestino escondido en el pantano. Cada mejora suma cocineros, equipos y producción.',
   locked:(st)=> st.owned ? null : 'El pantano está controlado por la banda de los pantaneros. Eliminá a los guardias ('+((st.guards||[]).filter(e=>e.alive).length)+' restantes).',
   kiosk:()=>({x:0,z:42}),
