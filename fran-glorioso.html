@@ -1584,6 +1584,18 @@ function assetMaterial(key, asset){
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   m = new THREE.MeshStandardMaterial({map:tex, roughness:.9, metalness:0, side:THREE.DoubleSide});
   if(key.charAt(0)==='c'){ m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = .22; } // keeps the painted colors readable in shade and at night
+  if(key.charAt(0)==='c'){
+    // Side walls of the relief mesh sample the dark painted outline at the silhouette edge (black seams down arms/torso from the side):
+    // on lateral faces sample a little inward instead.
+    m.onBeforeCompile = sh=>{
+      sh.vertexShader = sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vONorm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvONorm = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vONorm;')
+        .replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 uvs = vMapUv; float sdw = smoothstep(.4,.8,abs(vONorm.x)); uvs.x += sdw*SIDE_SGN*sign(vONorm.x)*.018; vec4 sampledDiffuseColor = texture2D( map, uvs ); diffuseColor *= sampledDiffuseColor;\n#endif')
+        .replace('#include <emissivemap_fragment>','#ifdef USE_EMISSIVEMAP\n { vec2 uve = vEmissiveMapUv; float sde = smoothstep(.4,.8,abs(vONorm.x)); uve.x += sde*SIDE_SGN*sign(vONorm.x)*.018; totalEmissiveRadiance *= texture2D( emissiveMap, uve ).rgb; }\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vONorm;','varying vec3 vONorm;\n#define SIDE_SGN '+(window.__SIDE_SGN||-1.0).toFixed(1));
+    };
+    m.customProgramCacheKey = ()=>'charside'+(window.__SIDE_SGN||-1);
+  }
   assetMatCache.set(key, m);
   return m;
 }
@@ -2816,6 +2828,7 @@ function updateDayNight(dt, force){
     rm.geometry.attributes.position.needsUpdate = true;
   }
   updateAmbience(dt, night, rain);
+  updateVehicleEnv(night, rain);
   updateAmbientLife(dt, night, rain);
 }
 
@@ -4069,6 +4082,11 @@ function carGeometry(kind){
   trim.push(gBox(W-.1,.12,L-.2, 0,.3,0,0x0e0e10));
   trim.push(gBox(W+.04,.2,.14, 0,.42,L/2+.02,0x1d1d20));
   trim.push(gBox(W+.04,.2,.14, 0,.42,-L/2-.02,0x1d1d20));
+  trim.push(gBox(W+.05,.055,.15, 0,.5,L/2+.025,0xcdd2d8)); trim.push(gBox(W+.05,.055,.15, 0,.5,-L/2-.025,0xcdd2d8));   // chrome bumper bars
+  [-1,1].forEach(sx=>{
+    trim.push(gBox(.014,.028,L*.8, sx*(W/2+.016),belt-.03,0,0xd6dade));                 // chrome beltline strip
+    trim.push(gBox(.014,.02,L*.8, sx*(W/2+.014),.56,0,0xb4bac0));                       // sill strip
+  });
   const fy = K.pts[2][1]-.17, tz = L/2;
   [-1,1].forEach(sx=>{
     // headlight: chrome housing + bright lens + DRL strip; taillight cluster with brake bar
@@ -4113,14 +4131,28 @@ function carGeometry(kind){
   if(K.bed) trim.push(gBox(W-.3,.05,2.0, 0,K.pts[8][1]+.01,-1.5,0x18181a));
   return _carGeo[kind] = { paint:mergeGeoms(paint), glass:mergeGeoms(glass), trim:mergeGeoms(trim), trimNW:mergeGeoms(trim.filter(q=>!wheelSet.has(q))), wheels:wheelDefs, lamps:mergeGeoms(lamps), K };
 }
+/* Sky/street reflection map for vehicles, aircraft and glass: makes paint, chrome and windows actually shine. */
+const ENV_MATS=[]; let _envTex=null;
+function vehicleEnvTex(){
+  if(_envTex) return _envTex;
+  const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
+  const sky=x.createLinearGradient(0,0,0,128); sky.addColorStop(0,'#3d79d4'); sky.addColorStop(.6,'#9cc4ee'); sky.addColorStop(1,'#e8f1fa'); x.fillStyle=sky; x.fillRect(0,0,512,128);
+  const gnd=x.createLinearGradient(0,128,0,256); gnd.addColorStop(0,'#6d6a64'); gnd.addColorStop(1,'#2a2b2f'); x.fillStyle=gnd; x.fillRect(0,128,512,128);
+  const sun=x.createRadialGradient(130,40,2,130,40,46); sun.addColorStop(0,'rgba(255,250,225,1)'); sun.addColorStop(.3,'rgba(255,236,190,.7)'); sun.addColorStop(1,'rgba(255,236,190,0)'); x.fillStyle=sun; x.fillRect(0,0,512,128);
+  x.fillStyle='rgba(255,255,255,.75)'; [[300,52,70,10],[400,70,54,8],[40,60,60,9]].forEach(q=>x.fillRect(q[0],q[1],q[2],q[3]));   // soft-box streaks
+  x.fillStyle='rgba(20,22,26,.55)'; for(let i=0;i<22;i++){ const bx=Math.random()*512, bw=14+Math.random()*28, bh=10+Math.random()*34; x.fillRect(bx,128-bh,bw,bh); }  // skyline silhouettes
+  const t=new THREE.CanvasTexture(c); t.mapping=THREE.EquirectangularReflectionMapping; t.colorSpace=THREE.SRGBColorSpace; return _envTex=t;
+}
+function vehEnv(mat,k){ mat.envMap=vehicleEnvTex(); mat.envMapIntensity=k||1; mat.userData.envK=k||1; ENV_MATS.push(mat); return mat; }
+function updateVehicleEnv(night,rain){ const f=(.12+.88*(1-night))*(1-rain*.45); ENV_MATS.forEach(m=>{ m.envMapIntensity=m.userData.envK*f; }); }
 const _paintMats = {};
-function carPaintMaterial(color){ return _paintMats[color] || (_paintMats[color] = new THREE.MeshStandardMaterial({color, roughness:.32, metalness:.55})); }
+function carPaintMaterial(color){ return _paintMats[color] || (_paintMats[color] = vehEnv(new THREE.MeshPhysicalMaterial({color, roughness:.28, metalness:.62, clearcoat:1, clearcoatRoughness:.06}),1.15)); }
 let _carGlassMat=null, _carTrimMat=null, _carWhiteMat=null, _carLampMat=null;
 function carSharedMaterials(){
   if(!_carGlassMat){
-    _carGlassMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.08, metalness:.6, transparent:true, opacity:.34, depthWrite:false});
-    _carTrimMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.7, metalness:.15});
-    _carWhiteMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.32, metalness:.55});
+    _carGlassMat = vehEnv(new THREE.MeshStandardMaterial({vertexColors:true, roughness:.05, metalness:.75, transparent:true, opacity:.42, depthWrite:false}),1.5);
+    _carTrimMat = vehEnv(new THREE.MeshStandardMaterial({vertexColors:true, roughness:.5, metalness:.4}),.9);
+    _carWhiteMat = vehEnv(new THREE.MeshStandardMaterial({color:0xffffff, roughness:.32, metalness:.55}),1);
     _carLampMat = new THREE.MeshBasicMaterial({vertexColors:true});
   }
 }
@@ -4176,15 +4208,19 @@ function gEll(rx,ry,rz,x,y,z,color,rotX){
 function motoGeometry(){
   if(_motoGeo) return _motoGeo;
   const paint=[], trim=[], lamps=[], R=.43, FZ=.95, RZ=-.9;
-  // wheels: fat tyre, alloy rim with spokes, brake disc
+  // wheels: separate pivot geometry (spins in-game): fat tyre, alloy rim, spokes, brake disc
+  const wheels=[];
   [FZ,RZ].forEach((z,wi)=>{
-    const t=new THREE.TorusGeometry(R-.08,.09,10,24); t.rotateY(Math.PI/2); t.translate(0,R,z); trim.push({geo:t,color:0x131314});
-    trim.push(gCylX(R-.13,.1,20,0,R,z,0xc6ccd2));
-    trim.push(gCylX(R-.2,.115,20,0,R,z,0x2b2e33));
-    for(let k=0;k<6;k++){ const a=k/6*Math.PI*2, bx=new THREE.BoxGeometry(.035,(R-.14)*2,.04); bx.rotateX(a); bx.translate(0,R,z); trim.push({geo:bx,color:0xb4bac0}); }
-    trim.push(gCylX(.06,.2,10,0,R,z,0x8c9298));
-    trim.push(gCylX(R*.62,.03,18,wi?.07:-.07,R,z,0x9aa0a6));            // brake disc
-    trim.push(gBox(.07,.12,.14, wi?.1:-.1,R+(wi?.22:.2),z+(wi?-.04:.05),0xc9332a));           // caliper
+    const w=[];
+    const t=new THREE.TorusGeometry(R-.08,.095,12,28); t.rotateY(Math.PI/2); w.push({geo:t,color:0x131314});
+    const t2=new THREE.TorusGeometry(R-.085,.07,8,28,Math.PI*2); t2.rotateY(Math.PI/2); t2.scale(1.18,1,1); w.push({geo:t2,color:0x1b1b1d});   // fat tread
+    w.push(gCylX(R-.13,.1,24,0,0,0,0xd7dce2));
+    w.push(gCylX(R-.2,.115,24,0,0,0,0x23262b));
+    for(let k=0;k<7;k++){ const a=k/7*Math.PI*2, bx=new THREE.BoxGeometry(.03,(R-.14)*2,.045); bx.rotateX(a); w.push({geo:bx,color:0xe4e8ec}); }
+    w.push(gCylX(.06,.22,12,0,0,0,0xaab0b6));
+    w.push(gCylX(R*.62,.03,20,wi?.07:-.07,0,0,0xa7adb3));            // brake disc
+    wheels.push({geo:mergeGeoms(w),y:R,z});
+    trim.push(gBox(.07,.12,.14, wi?.1:-.1,R+(wi?.22:.2),z+(wi?-.04:.05),0xc9332a));           // caliper (static)
   });
   // front fork (inverted), triple clamp, fender
   [-1,1].forEach(sx=>{
@@ -4210,34 +4246,34 @@ function motoGeometry(){
   trim.push(gCylZ(.075,.55,10,.22,.37,-.92,0xc9ced4)); 
   // frame: spine, downtube, engine
   trim.push(gTube([0,1.08,.66],[0,.92,-.5],.045,0x26282c,7)); trim.push(gTube([0,1.0,.62],[0,.36,.18],.04,0x26282c,7)); trim.push(gTube([0,.4,.1],[0,.5,-.5],.04,0x26282c,7));
-  trim.push(gBox(.3,.34,.46, 0,.55,.0,0x3a3d42));                           // crankcase
-  [0,1,2,3].forEach(i=>trim.push(gBox(.28,.025,.34, 0,.74+i*.045,.06,0x4a4e54)));   // cylinder fins
+  trim.push(gEll(.15,.18,.25, 0,.54,.0,0x3d4046));                          // crankcase
+  [0,1,2,3].forEach(i=>trim.push(gBox(.24,.022,.28, 0,.7+i*.042,.06,0x555961)));   // cylinder fins
   trim.push(gCylX(.1,.34,12,0,.52,.0,0x6a6e75)); trim.push(gCylX(.055,.36,10,0,.52,.0,0x2a2c30));
-  trim.push(gBox(.2,.16,.2, 0,.34,.0,0x1a1b1e));                            // sump
+  trim.push(gEll(.1,.07,.16, 0,.36,.0,0x1a1b1e));                            // sump
   // bodywork (painted)
-  paint.push(gEll(.27,.2,.46, 0,1.02,.24,0xffffff));                          // tank
-  paint.push(gBox(.28,.03,.4, 0,1.2,.22,0xffffff));
-  paint.push(gEll(.17,.12,.42, 0,.98,-.88,0xffffff,-.18));                    // tail cowl
-  paint.push(gBox(.3,.04,.34, 0,.72,.92,0xffffff));                           // front fender
-  const fair=new THREE.BoxGeometry(.36,.34,.2); fair.rotateX(-.45); fair.translate(0,1.14,.78); paint.push({geo:fair,color:0xffffff});
-  [-1,1].forEach(sx=>{ paint.push(gBox(.04,.2,.5, sx*.26,.86,.12,0xffffff)); });  // side panels
-  paint.push(gBox(.22,.025,.34, 0,.34,.92,0xffffff));
+  paint.push(gEll(.29,.2,.5, 0,1.03,.22,0xffffff));                          // tank
+  paint.push(gEll(.15,.1,.36, 0,1.0,-.8,0xffffff,-.14));                   // tail cowl
+  paint.push(gEll(.1,.05,.36, 0,.8,.94,0xffffff,.05));                       // front fender
+  paint.push(gEll(.2,.17,.17, 0,1.15,.8,0xffffff,-.35));                     // headlight cowl
+  [-1,1].forEach(sx=>{ paint.push(gEll(.05,.1,.28, sx*.2,.84,-.4,0xffffff)); });   // rear side covers
   // seat, tail light, plate
   trim.push(gBox(.3,.09,.62, 0,.94,-.42,0x1c1c1f)); trim.push(gBox(.26,.07,.3, 0,.97,-.82,0x232326));
   lamps.push(gBox(.18,.07,.04, 0,.98,-1.24,0xe02020));
   trim.push(gBox(.24,.15,.03, 0,.72,-1.14,0xeeeeee)); trim.push(gBox(.2,.07,.035, 0,.72,-1.145,0x24408a));
   // headlight + gauges
-  trim.push(gCylZ(.15,.1,16,0,1.1,.9,0xc9ced4)); const hl=new THREE.SphereGeometry(.12,12,10); hl.scale(1,1,.5); hl.translate(0,1.1,.96); lamps.push({geo:hl,color:0xfff3c8});
+  trim.push(gCylZ(.15,.09,20,0,1.12,.88,0xdfe3e8)); const hl=new THREE.SphereGeometry(.12,12,10); hl.scale(1,1,.5); hl.translate(0,1.1,.96); lamps.push({geo:hl,color:0xfff3c8});
   trim.push(gBox(.14,.07,.08, 0,1.3,.66,0x151618)); lamps.push(gBox(.09,.04,.012, 0,1.305,.62,0x4fe0b0));
   // kickstand
   trim.push(gTube([-.2,.5,-.2],[-.36,.12,-.28],.02,0x2a2c30,5));
-  return _motoGeo = { paint:mergeGeoms(paint), trim:mergeGeoms(trim), lamps:mergeGeoms(lamps) };
+  return _motoGeo = { paint:mergeGeoms(paint), trim:mergeGeoms(trim), lamps:mergeGeoms(lamps), wheels, R, wb:FZ-RZ };
 }
 function makeMotoModel(color){
   carSharedMaterials();
   const M = motoGeometry(), g = new THREE.Group();
   const p = new THREE.Mesh(M.paint, carPaintMaterial(color)); p.castShadow = true; g.add(p);
   const t = new THREE.Mesh(M.trim, _carTrimMat); t.castShadow = true; g.add(t);
+  const ws=M.wheels.map(d=>{ const piv=new THREE.Group(); piv.position.set(0,d.y,d.z); const m=new THREE.Mesh(d.geo,_carTrimMat); m.castShadow=true; piv.add(m); g.add(piv); return {piv,m,front:false}; });
+  CAR_SPIN.push({g, ws, r:M.R, wb:M.wb, last:null, ry:null});
   g.add(new THREE.Mesh(M.lamps, _carLampMat));
   return g;
 }
@@ -8860,13 +8896,13 @@ function setupBizMap(){
    ============================================================ */
 const AIR_KINDS = new Set(['plane','jet','heli']);
 G.rideUnits = G.rideUnits || [];   // vehicles parked at sites: {group, kind, site, home, name}
-function acMat(c,o){ return zMat('a'+c+(o&&o.e?'e':'')+(o&&o.m?'m':''), ()=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.35},o&&o.e?{emissive:c,emissiveIntensity:o.e}:{}))); }
+function acMat(c,o){ return zMat('a'+c+(o&&o.e?'e':'')+(o&&o.m?'m':''), ()=>vehEnv(new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.35},o&&o.e?{emissive:c,emissiveIntensity:o.e}:{})),.8)); }
 function aB(g,w,h,d,x,y,z,c,o){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),acMat(c,o)); m.position.set(x,y,z); g.add(m); return m; }
 function aC(g,r,h,x,y,z,c,rx,rz,seg,o){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||12),acMat(c,o)); m.position.set(x,y,z); if(rx) m.rotation.x=rx; if(rz) m.rotation.z=rz; g.add(m); return m; }
 function aCone(g,r,h,x,y,z,c,rx,seg){ const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12),acMat(c)); m.position.set(x,y,z); if(rx) m.rotation.x=rx; g.add(m); return m; }
 /* ---- aircraft building kit: lathe fuselages, tapered swept wings/fins, glass, gear, nav lights ---- */
-function acMatD(c,o){ return zMat('ad'+c+(o&&o.e?'e'+o.e:'')+(o&&o.r!==undefined?'r'+o.r:'')+(o&&o.mt!==undefined?'m'+o.mt:''), ()=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:(o&&o.r!==undefined)?o.r:.42,metalness:(o&&o.mt!==undefined)?o.mt:.45,side:THREE.DoubleSide},o&&o.e?{emissive:c,emissiveIntensity:o.e}:{}))); }
-function acGlass(){ return zMat('aglass', ()=>new THREE.MeshStandardMaterial({color:0x7fd3ff,roughness:.05,metalness:.85,transparent:true,opacity:.62,side:THREE.DoubleSide,emissive:0x0a2a40,emissiveIntensity:.35})); }
+function acMatD(c,o){ return zMat('ad'+c+(o&&o.e?'e'+o.e:'')+(o&&o.r!==undefined?'r'+o.r:'')+(o&&o.mt!==undefined?'m'+o.mt:''), ()=>vehEnv(new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:(o&&o.r!==undefined)?o.r:.34,metalness:(o&&o.mt!==undefined)?o.mt:.5,side:THREE.DoubleSide},o&&o.e?{emissive:c,emissiveIntensity:o.e}:{})),1)); }
+function acGlass(){ return zMat('aglass', ()=>vehEnv(new THREE.MeshStandardMaterial({color:0x7fd3ff,roughness:.04,metalness:.9,transparent:true,opacity:.62,side:THREE.DoubleSide,emissive:0x0a2a40,emissiveIntensity:.35}),1.6)); }
 function aLathe(g,prof,color,x,y,z,seg,sx,sy,o){ const pts=prof.map(q=>new THREE.Vector2(Math.max(.001,q[1]),q[0])); const geo=new THREE.LatheGeometry(pts,seg||22); geo.rotateX(Math.PI/2);
   const m=new THREE.Mesh(geo,acMatD(color,o)); m.position.set(x||0,y||0,z||0); m.scale.set(sx||1,sy||1,1); m.castShadow=true; g.add(m); return m; }
 function aWing(g,s,rc,tc,span,sweep,thick,x,y,z,color,dih,o){
