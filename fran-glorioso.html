@@ -1881,6 +1881,7 @@ function updateRigs(dt){
       L.armL.rotation.z += ((r.restL + br + r.amp*0.04) - L.armL.rotation.z)*k;
       L.armR.rotation.z += ((r.restR - br - r.amp*0.04) - L.armR.rotation.z)*k;
     }
+    if(r.group===G.player.group && G.boarding && G.boarding.stage===2){ const tt=G.boarding.t*26; L.armL.rotation.x=-1.25+Math.sin(tt)*.22; L.armR.rotation.x=-1.0+Math.sin(tt+1.7)*.3; L.armR.rotation.z=-.2; }
     if(r.group===G.player.group && G.player.swingT>0){
       const pl2=G.player, kq = 1-pl2.swingT/pl2.swingDur, sn = Math.sin(kq*Math.PI);
       if(pl2.swingPunch){ const A = pl2.swingArm ? L.armR : L.armL; A.rotation.x = -.5 - sn*1.25; A.rotation.z = (pl2.swingArm?-1:1)*(.15 + (1-sn)*.2); }
@@ -3481,6 +3482,27 @@ function materializeParked(q){
   const ix=q.barrio.buildingAABBs.indexOf(q.aabb); if(ix>=0){ q.barrio.buildingAABBs.splice(ix,1); refreshGlobalBuildingLists(); }
   const g=makeCar(q.kind,q.color); assignBrand(g,q.kind,null,parkedBrand(q)); g.position.set(q.x,0,q.z); g.rotation.y=q.ry; G.scene.add(g); return g;
 }
+
+/* ---------- animación de subirse a un vehículo: camina hasta la puerta, (si es robo) fuerza la cerradura y se mete adentro ---------- */
+function startBoarding(getPos, opts, done){
+  const pl=G.player; if(G.boarding) return; opts=opts||{};
+  const c=getPos(), px=pl.group.position.x, pz=pl.group.position.z; let dx=px-c.x, dz=pz-c.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
+  G.boarding = { t:0, get:getPos, sx:px, sz:pz, dx, dz, stolen:!!opts.stolen, done, stage:1, d1:Math.min(.4,.1+l*.1), d2:opts.stolen?.95:0, d3:.3, sparkT:0, sfx:false, reach:opts.reach||1.45 };
+  if(!opts.stolen) sfxDoor();
+}
+function updateBoarding(dt){
+  const B=G.boarding, pl=G.player, m=pl.model; if(pl.dead){ G.boarding=null; m.rotation.x=0; pl.group.position.y=0; return; } B.t+=dt;
+  const c=B.get(), door={x:c.x+B.dx*B.reach, z:c.z+B.dz*B.reach}, T1=B.d1, T2=T1+B.d2, T3=T2+B.d3;
+  const faceTo=(x,z)=>{ const t=Math.atan2(-(x-pl.group.position.x),-(z-pl.group.position.z)); let d=((t-pl.faceYaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI; pl.faceYaw=(pl.faceYaw||0)+d*Math.min(1,dt*18); pl.group.rotation.y=pl.faceYaw; };
+  if(pl.faceYaw===undefined) pl.faceYaw=pl.group.rotation.y;
+  if(B.t<T1){ B.stage=1; const u=Math.min(1,B.t/T1), e=u*u*(3-2*u); pl.group.position.x=B.sx+(door.x-B.sx)*e; pl.group.position.z=B.sz+(door.z-B.sz)*e; faceTo(c.x,c.z); }
+  else if(B.t<T2){ B.stage=2; pl.group.position.x=door.x; pl.group.position.z=door.z; faceTo(c.x,c.z);
+    if(!B.sfx){ B.sfx=true; sfxCarTheft(true); G._theftSfxDone=true; }
+    m.rotation.x += (.5-m.rotation.x)*Math.min(1,dt*10);
+    B.sparkT-=dt; if(B.sparkT<=0){ B.sparkT=.11; try{ spawnDamagePopup(new THREE.Vector3(door.x-B.dx*.2,1.2+Math.random()*.5,door.z-B.dz*.2), Math.random()<.5?'🔧':'✨', '#ffd24a'); }catch(e){} } }
+  else if(B.t<T3){ B.stage=3; const u=(B.t-T2)/B.d3, e=u*u*(3-2*u); pl.group.position.x=door.x+(c.x-door.x)*e; pl.group.position.z=door.z+(c.z-door.z)*e; pl.group.position.y=Math.sin(u*Math.PI)*.45; m.rotation.x += (0-m.rotation.x)*Math.min(1,dt*14); faceTo(c.x,c.z); }
+  else { m.rotation.x=0; pl.group.position.y=0; const f=B.done; G.boarding=null; try{ f&&f(); }catch(e){ console.error('boarding',e); } }
+}
 function enterCar(entry){
   const pl=G.player; let group, len;
   if(entry.type==='parked'){ group=materializeParked(entry.q); len=CAR_KINDS[entry.q.kind].L; }
@@ -3512,7 +3534,7 @@ function enterCar(entry){
   if(group.userData.npcDriver) runDriverAway(group);
   group.userData.wreck = group.userData.burnt || group.userData.burn ? true : false;
   G.stats.cars++;
-  sfxCarTheft(stolen);
+  if(!G._theftSfxDone) sfxCarTheft(stolen); G._theftSfxDone=false;
   if(stolen){ group.userData.stolen=true; startCarAlarm(group, 11); }
   startEngine(G.vehicle);
   if(entry.type==='left') showBanner('🚗 Volviste a tu '+carNameOf(group));
@@ -7017,7 +7039,7 @@ function instantiateBuildingMesh(b){
   sign.position.set(b.x, 2.7, b.z+b.d/2+0.08);
   b.barrio.detailGroup.add(sign);
   b.mesh = bMesh; b.roofMesh = roof; b.doorMesh = door; b.signMesh = sign;
-  try{ addStorefront(b, col); }catch(e){ console.error('storefront',e); }
+  try{ addStorefront(b, col); addHostTenants(b); }catch(e){ console.error('storefront',e); }
   if(b.owned) addEmblem(b);
 
   b.barrio.buildingAABBs.push({minX:b.x-b.w/2-.4, maxX:b.x+b.w/2+.4, minZ:b.z-b.d/2-.4, maxZ:b.z+b.d/2+.4, building:b});
@@ -7046,10 +7068,10 @@ function neonSignMesh(text, c1){
   if(!t){ const c=document.createElement('canvas'); c.width=256; c.height=96; const q=c.getContext('2d'); q.fillStyle='rgba(8,8,12,.85)'; q.fillRect(0,0,256,96); q.strokeStyle=c1; q.lineWidth=6; q.shadowColor=c1; q.shadowBlur=14; q.strokeRect(8,8,240,80); q.fillStyle=c1; q.font='bold 46px Impact, Arial'; q.textAlign='center'; q.textBaseline='middle'; q.fillText(text,128,50); t=_neonTex[k]=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; }
   return new THREE.Mesh(new THREE.PlaneGeometry(.9,.34), new THREE.MeshBasicMaterial({map:t}));
 }
-function addStorefront(b, col){
-  const prof = BUSINESS_PROFILE[b.type]; if(!prof || b.isBossLair) return;
-  const grp=b.barrio.detailGroup, W=b.w, kind=prof.kind, r=makeSeededRandom(hashString(b.id+'_store'));
-  const names=STORE_NAMES[b.type]||[BUILDING_TYPES[b.type].name], name=names[Math.floor(r()*names.length)];
+function buildStoreFront(W, type, col, id, noBlade){
+  const prof = BUSINESS_PROFILE[type]; const sf=new THREE.Group();
+  const kind=prof.kind, r=makeSeededRandom(hashString(id+'_store'));
+  const names=STORE_NAMES[type]||[BUILDING_TYPES[type].name], name=names[Math.floor(r()*names.length)];
   const acc = new THREE.Color(col), accHex='#'+acc.getHexString(), dark = acc.clone().multiplyScalar(.45).getHex();
   const stripeA = acc.getHex(), stripeB = 0xf4f1e8;
   const parts=[]; const frameC = kind==='bank'?0xc8b070:0x2c2f36;
@@ -7067,22 +7089,36 @@ function addStorefront(b, col){
   // detalles por rubro
   if(kind==='food'){ const x=(side?wx:1.9)*(r()<.5?-1:1)*1.0; parts.push(gBox(.85,1.1,.09,x,.65,1.9,0x23282b), gBox(.7,.8,.02,x,.7,1.96,0xf0eddc), gBox(.08,.9,.08,x-.3,.45,1.9,0x23282b), gBox(.08,.9,.08,x+.3,.45,1.9,0x23282b));
     const tx=-x*.9; parts.push(gBox(.7,.05,.7,tx,.8,2.3,0xe8e2d0), gBox(.06,.8,.06,tx,.4,2.3,0x444444), gBox(.3,.05,.3,tx-.6,.5,2.3,0x8a3a2a), gBox(.3,.05,.3,tx+.6,.5,2.3,0x8a3a2a)); }
-  else if(kind==='shop' && b.type!=='ropa'){ [0xd23a3a,0xe8b02a,0x4aa84a].forEach((c,i)=>{ const x=(side?-wx:-1.9)+(i-1)*.62; parts.push(gBox(.55,.4,.45,x,.2,1.7,0x9a7a4a), gBox(.5,.12,.4,x,.46,1.7,c)); }); }
+  else if(kind==='shop' && type!=='ropa'){ [0xd23a3a,0xe8b02a,0x4aa84a].forEach((c,i)=>{ const x=(side?-wx:-1.9)+(i-1)*.62; parts.push(gBox(.55,.4,.45,x,.2,1.7,0x9a7a4a), gBox(.5,.12,.4,x,.46,1.7,c)); }); }
   else if(kind==='bank'){ [-1,1].forEach(sx=>parts.push(gBox(.4,3.4,.4,sx*(W/2-.5),1.7,.45,0xe8e2d4), gBox(.55,.2,.55,sx*(W/2-.5),3.45,.45,0xcdbf9a))); }
   else if(kind==='service'){ parts.push(gBox(.9,1.3,.5,(side?wx:1.9),.65,1.6,0x3a5a8a), gBox(.9,.2,.5,(side?wx:1.9),1.4,1.6,0xe8e8e8)); }
-  const geo = mergeGeoms(parts); const m=new THREE.Mesh(geo,_vcMat()); m.position.set(b.x,0,b.z+b.d/2); m.castShadow=true; grp.add(m);
+  const geo = mergeGeoms(parts); const m=new THREE.Mesh(geo,_vcMat()); m.castShadow=true; sf.add(m);
   // vidrio (puerta + vidrieras)
-  const gm=storeGlassMat(); const gl=[]; const door=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),gm); door.position.set(b.x,1.2,b.z+b.d/2+.14); grp.add(door);
-  if(side) [-1,1].forEach(sx=>{ const bk=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),storeBackMat(kind)); bk.position.set(b.x+sx*wx,1.72,b.z+b.d/2+.125); grp.add(bk);
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),gm); p.position.set(b.x+sx*wx,1.72,b.z+b.d/2+.15); grp.add(p); });
-  { const bk=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),storeBackMat('door')); bk.position.set(b.x,1.2,b.z+b.d/2+.125); grp.add(bk); }
+  const gm=storeGlassMat(); const gl=[]; const door=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),gm); door.position.set(0,1.2,.14); sf.add(door);
+  if(side) [-1,1].forEach(sx=>{ const bk=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),storeBackMat(kind)); bk.position.set(sx*wx,1.72,.125); sf.add(bk);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(dw,1.85),gm); p.position.set(sx*wx,1.72,.15); sf.add(p); });
+  { const bk=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),storeBackMat('door')); bk.position.set(0,1.2,.125); sf.add(bk); }
   // carteles: nombre grande arriba, cartel luminoso ABIERTO y cartel de esquina perpendicular
-  fitSign(grp, name.toUpperCase(), accHex, b.x, 3.62, b.z+b.d/2+.16, Math.min(W*.72,5.2), 0);
-  const neon=neonSignMesh('ABIERTO', kind==='food'?'#ff4a4a':'#4ad0ff'); neon.position.set(b.x+(side?wx:1.7), 2.3, b.z+b.d/2+.2); grp.add(neon);
-  const blade=fitSign(grp, (BUSINESS_PROFILE[b.type].label||'').slice(0,12), accHex, b.x+W/2+.08, 3.2, b.z+b.d/2-1.1, 1.8, Math.PI/2); blade.position.y=3.3;
+  fitSign(sf, name.toUpperCase(), accHex, 0, 3.62, .16, Math.min(W*.72,5.2), 0);
+  const neon=neonSignMesh('ABIERTO', kind==='food'?'#ff4a4a':'#4ad0ff'); neon.position.set(side?wx:1.7, 2.3, .2); sf.add(neon);
+  if(!noBlade){ const blade=fitSign(sf, (BUSINESS_PROFILE[type].label||'').slice(0,12), accHex, W/2+.08, 3.3, -1.1, 1.8, Math.PI/2); }
+  return sf;
+}
+function addStorefront(b, col){
+  const prof = BUSINESS_PROFILE[b.type]; if(!prof || b.isBossLair) return;
+  const sf=buildStoreFront(b.w, b.type, col, b.id); sf.position.set(b.x,0,b.z+b.d/2); b.barrio.detailGroup.add(sf);
   if(b.signMesh) b.signMesh.visible=false;
 }
-
+/* locales propios dentro de edificios grandes (oficinas, torres, departamentos...): una vidriera por costado, con puerta y adentro un interior completo */
+const TENANT_HOSTS = new Set(['departamento','oficina','torreCorporativa','centroDatos','escuela','hospital','comisaria','centroComercial','hotel']);
+const TENANT_KINDS = ['cafeteria','tienda','farmacia','panaderia','ropa','heladeria','pizzeria','restaurante','supermercado'];
+function addHostTenants(b){
+  if(!TENANT_HOSTS.has(b.type) || b.isBossLair || b.d<8) return;
+  if(!b.tenants){ const r=makeSeededRandom(hashString(b.id+'_ten')); b.tenants=[]; const cnt = b.w>=13?2:1;
+    for(let k=0;k<cnt;k++){ const type=TENANT_KINDS[Math.floor(r()*TENANT_KINDS.length)], sx = k===0?1:-1;
+      b.tenants.push({ id:b.id+'_t'+k, type, w:9, d:8, floors:1, siteBuilding:true, noBuy:true, owned:false, level:1, barrio:null, enemiesRemaining:0, side:sx, x:b.x+sx*b.w/2, z:b.z, doorTrigger:{x:b.x+sx*(b.w/2+2.4), z:b.z} }); } }
+  b.tenants.forEach(t=>{ const sf=buildStoreFront(Math.min(b.d*.8,9), t.type, BUILDING_TYPES[t.type].color, t.id, true); sf.position.set(b.x+t.side*b.w/2, 0, b.z); sf.rotation.y = t.side>0?Math.PI/2:-Math.PI/2; b.barrio.detailGroup.add(sf); });
+}
 function makeBuildingSign(text, color){
   const c = document.createElement('canvas');
   c.width=256; c.height=64;
@@ -7546,6 +7582,7 @@ function findNearbyBuildingDoor(){
   G.barrios.forEach(b=>{
     if(!b.detailBuilt || !b.buildings) return;
     b.buildings.forEach(bld=>{
+      if(bld.tenants) bld.tenants.forEach(t=>{ const dd=Math.hypot(pp.x-t.doorTrigger.x, pp.z-t.doorTrigger.z); if(dd<nearestD){ nearestD=dd; nearest=t; } });
       const dist = Math.hypot(pp.x-bld.doorTrigger.x, pp.z-bld.doorTrigger.z);
       if(dist<nearestD){ nearestD=dist; nearest=bld; }
     });
@@ -7856,7 +7893,7 @@ function updateInteractionHint(){
 }
 
 function tryInteract(){
-  if(!G.playing || G.menuState!=='none') return;
+  if(!G.playing || G.menuState!=='none' || G.boarding) return;
   const pl=G.player, veh=G.vehicle, pp=pl.group.position;
   if(G.interior.active){
     const et = G.interior.exitTrigger;
@@ -7875,9 +7912,11 @@ function tryInteract(){
     } else { onDismount(); veh.group.position.set(pp.x+Math.sin(G.camYaw)*1.6, 0, pp.z+Math.cos(G.camYaw)*1.6); }
     return;
   }
-  if(G.nearRide){ const u=G.nearRide; G.nearRide=null; enterRide(u); return; }
-  if(G.nearCar){ enterCar(G.nearCar); G.nearCar=null; return; }
+  if(G.nearRide){ const u=G.nearRide; G.nearRide=null; startBoarding(()=>u.group.position,{reach:2.2},()=>enterRide(u)); return; }
+  if(G.nearCar){ const e=G.nearCar; G.nearCar=null; const stolen = e.type!=='left' && !(e.group&&e.group.userData&&e.group.userData.variant==='police');
+    startBoarding(()=> e.group ? e.group.position : {x:e.q.x,z:e.q.z}, {stolen, reach:1.7}, ()=>enterCar(e)); return; }
   if(Math.hypot(pp.x-veh.group.position.x, pp.z-veh.group.position.z) < 3){
+    if(!G._mountNow){ startBoarding(()=>veh.group.position,{reach:1.1},()=>{ G._mountNow=true; tryInteract(); G._mountNow=false; }); return; }
     veh.mounted = true; veh.v=0; veh.vx=0; veh.vz=0; veh.steerS=0; veh.heading = veh.kind==='car' ? veh.group.rotation.y-Math.PI : G.camYaw;
     if(veh.kind==='car'){ G.player.group.children.forEach(ch=>ch.visible=false); G.leftCars=G.leftCars.filter(c=>c.group!==veh.group); addDriver(veh); startEngine(veh); sfxDoor(); updateCamBtn(); G.camYawTarget=veh.heading; }
     return;
@@ -7890,7 +7929,7 @@ function tryInteract(){
   if(G.nearCivilian){ talkToCivilian(G.nearCivilian); return; }
   if(G.nearProp){ openPropWin(G.nearProp); return; }
   if(G.nearSite){ openSitePanel(G.nearSite); return; }
-  if(G.nearPolice){ enterPoliceVehicle(G.nearPolice); G.nearPolice=null; return; }
+  if(G.nearPolice){ const u=G.nearPolice; G.nearPolice=null; startBoarding(()=>u.group.position,{stolen:true,reach:1.7},()=>enterPoliceVehicle(u)); return; }
   if(G.nearZone){ useZone(G.nearZone); return; }
   if(G.nearBuildingDoor){ enterBuilding(G.nearBuildingDoor); return; }
   if(G.nearTransitPoint) openCityMap();
@@ -8483,6 +8522,7 @@ function resolveBuildingCollision(x,z,radius){
 
 function updatePlayer(dt){
   const pl = G.player;
+  if(G.boarding){ updateBoarding(dt); return; }
   if(pl.shownWeapon!==pl.weapon){ holdWeapon(pl.weaponHolder, PLAYER_WEAPON_ASSET[pl.weapon]); pl.shownWeapon = pl.weapon; }
   const yaw = G.camYaw;
   const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
