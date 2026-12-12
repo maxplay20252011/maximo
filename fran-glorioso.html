@@ -1779,7 +1779,7 @@ function holdWeapon(holder, id){
   mesh.castShadow = true;
   mesh.rotation.y = asset.tip>0 ? -Math.PI/2 : Math.PI/2;
   const tilt = new THREE.Group();
-  tilt.rotation.x = MELEE_WEAPONS.has(id) ? -0.45 : (GUN_WEAPONS.has(id) ? 1.32 : 0); // guns cancel the raised arm so they point straight ahead
+  tilt.rotation.x = MELEE_WEAPONS.has(id) ? -0.45 : (GUN_WEAPONS.has(id) ? 1.5 : 0); // guns cancel the raised arm so they point straight ahead
   tilt.add(mesh); holder.add(tilt);
 }
 // ENEMY_WEAPON_BUILDERS prop name -> modeled weapon. Friends/recruits use
@@ -1861,8 +1861,8 @@ function updateRigs(dt){
     const calm = 1-r.amp, br = Math.sin(r.idle)*0.025*calm;
     if(gun){
       // gun up and pointing forward, off-hand coming up to support it
-      L.armL.rotation.x += (-1.32 + br - sw*.05 - L.armL.rotation.x)*k;
-      L.armR.rotation.x += (-1.0 + br*.6 + sw*.05 - L.armR.rotation.x)*k;
+      L.armL.rotation.x += (-1.5 + br - sw*.05 - L.armL.rotation.x)*k;
+      L.armR.rotation.x += (-1.22 + br*.6 + sw*.05 - L.armR.rotation.x)*k;
       L.armL.rotation.z += (r.restL*.12 - L.armL.rotation.z)*k;
       L.armR.rotation.z += (r.restR*.12 - L.armR.rotation.z)*k;
     } else if(blade){
@@ -4411,7 +4411,7 @@ const SAVE_KEY = 'fg_save_v1';
 function saveGame(silent){
   try{
     const pl=G.player; if(!pl || pl.dead) return;
-    const d = { v:1, money:pl.money, power:pl.power, maxHp:pl.maxHp, hp:pl.hp, dmgMult:pl.dmgMult, hpL:pl._hpLevel||0, dmgL:pl._dmgLevel||0, speedL:pl.speedLevel||0,
+    const d = { v:1, money:pl.money, power:pl.power, maxHp:pl.maxHp, hp:pl.hp, dmgMult:pl.dmgMult, armor:pl.armor||0, hpL:pl._hpLevel||0, dmgL:pl._dmgLevel||0, speedL:pl.speedLevel||0,
       grenades:pl.grenades||0, medkits:pl.medkits||0, train:pl.train||null, story:G.story||null, buildingsOwned:pl.buildingsOwned||0, t:G.timeOfDay, stats:G.stats,
       weapons:Object.keys(pl.weapons).reduce((o,k)=>{ const w=pl.weapons[k]; o[k]={owned:w.owned,mag:w.mag,reserve:w.reserve}; return o; },{}),
       pois:(G.pois||[]).reduce((o,p)=>{ o[p.id]=p.state==='active'?'idle':p.state; return o; },{}),
@@ -4428,7 +4428,7 @@ function applySave(){
   let d; try{ d = JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return false; }
   if(!d || d.v!==1) return false;
   const pl=G.player;
-  pl.money=d.money; pl.power=d.power; pl.maxHp=d.maxHp; pl.hp=Math.min(d.maxHp,Math.max(30,d.hp)); pl.dmgMult=d.dmgMult; pl._hpLevel=d.hpL; pl._dmgLevel=d.dmgL; pl.speedLevel=d.speedL||0;
+  pl.money=d.money; pl.power=d.power; pl.maxHp=d.maxHp; pl.hp=Math.min(d.maxHp,Math.max(30,d.hp)); pl.dmgMult=d.dmgMult; pl.armor=d.armor||0; pl._hpLevel=d.hpL; pl._dmgLevel=d.dmgL; pl.speedLevel=d.speedL||0;
   if(d.story) G.story = d.story; pl.train = d.train || pl.train; pl.grenades=d.grenades; pl.medkits=d.medkits; pl.buildingsOwned=d.buildingsOwned||0; if(typeof d.t==='number') G.timeOfDay=d.t;
   if(d.stats) Object.assign(G.stats,d.stats);
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
@@ -4517,7 +4517,7 @@ function buildRoutes(){
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
     const mesh=new THREE.Mesh(geo, polyLayer(new THREE.MeshStandardMaterial({map:routeTexture(), roughness:.95, side:THREE.DoubleSide}),4)); mesh.receiveShadow=true; mesh.frustumCulled=false;
     G.scene.add(mesh);
-    const route = { idx:ri, a:A, b:B, curve, pts:samples, len, mesh, built:false, group:null, trees:[], enemies:[], aabbs:[], pois:[], shops:[] };
+    const route = { idx:ri, a:A, b:B, curve, pts:samples, len, mesh, built:false, group:null, trees:[], enemies:[], aabbs:[], pois:[], shops:[], blds:[] };
     // points of interest: fixed positions along the route
     const at=(f)=>Math.floor(samples.length*f);
     const tangentAt=(i)=>{ const a=samples[Math.max(0,i-1)], b=samples[Math.min(samples.length-1,i+1)]; const l=Math.hypot(b.x-a.x,b.z-a.z)||1; return {tx:(b.x-a.x)/l,tz:(b.z-a.z)/l}; };
@@ -4532,11 +4532,13 @@ function routeNear(route, x, z, r){
   for(let i=0;i<route.pts.length;i+=2){ const p=route.pts[i]; if(Math.abs(p.x-x)<r && Math.abs(p.z-z)<r) return true; }
   return false;
 }
+/* turno de construcción: solo una zona pesada (barrio / ruta / lugar) se arma cada ~0.45 s para evitar tirones */
+function buildSlot(){ const now=performance.now(); if(now-(G._lastBuildAt||0)<450) return false; G._lastBuildAt=now; return true; }
 function updateRouteStreaming(dt){
   G._routeT=(G._routeT||0)-dt; if(G._routeT>0) return; G._routeT=.6;
   const pp=G.player.group.position; let changed=false;
   G.routes.forEach(r=>{
-    if(!r.built && routeNear(r,pp.x,pp.z,380)){ buildRouteDetail(r); changed=true; }
+    if(!r.built && routeNear(r,pp.x,pp.z,380)){ if(buildSlot()){ buildRouteDetail(r); changed=true; } }
     else if(r.built && !routeNear(r,pp.x,pp.z,540)){ unbuildRouteDetail(r); changed=true; }
   });
   if(changed) refreshGlobalBuildingLists();
@@ -4680,6 +4682,8 @@ function buildRouteDetail(route){
     bld.rotation.y=Math.atan2(-(-tz)*side, -(tx)*side);  // front (+z) faces the road
     grp.add(bld);
     const ry=bld.rotation.y, W=bld.userData.w, D=bld.userData.d;
+    { const bt = kind==='diner'?'restaurante':(kind==='motel'?'hotel':'tienda'), fo = kind==='gas'?-6.4:(kind==='motel'?-3:4.9);
+      route.blds.push({ id:'rs_'+route.idx+'_'+i, type:bt, w:kind==='gas'?11:10, d:7, floors:1, siteBuilding:true, noBuy:true, owned:false, level:1, barrio:null, enemiesRemaining:0, x:bx, z:bz, doorTrigger:{x:bx+Math.sin(ry)*fo, z:bz+Math.cos(ry)*fo} }); }
     if(kind==='gas'){ addRoadsideAABB(route,bx+Math.sin(ry)*(-11),bz+Math.cos(ry)*(-11),11.6,6.8,ry); route.shops.push({x:bx+Math.sin(ry)*(-6.5),z:bz+Math.cos(ry)*(-6.5),label:'Gasolinera'}); }
     else { addRoadsideAABB(route,bx,bz,W,D*.78,ry); if(kind==='almacen'||kind==='diner') route.shops.push({x:bx+Math.sin(ry)*4.4,z:bz+Math.cos(ry)*4.4,label:kind==='diner'?'Parrilla de ruta':'Almacén de ruta'}); }
     // a couple of parked cars out front
@@ -4751,7 +4755,7 @@ function unbuildRouteDetail(route){
   G.scene.remove(route.group); route.group=null;
   route.trees.forEach(t=>{ const a=G.treeGrid.get(treeCellKey(t.x,t.z)); if(a){ const i=a.indexOf(t); if(i>=0) a.splice(i,1); } }); route.trees=[];
   route.aabbs=[]; route.traffic=[]; route.parkedCars=[];
-  route.shops.forEach(s=>{ const i=G.routeShops.indexOf(s); if(i>=0) G.routeShops.splice(i,1); }); route.shops=[];
+  route.shops.forEach(s=>{ const i=G.routeShops.indexOf(s); if(i>=0) G.routeShops.splice(i,1); }); route.shops=[]; route.blds=[];
   route.pois.forEach(p=>{ p.enemies.forEach(en=>{ if(en.alive) killSilently(en); }); p.enemies=[]; p.mesh=null; if(p.state==='active') p.state='idle'; });
 }
 
@@ -4937,6 +4941,7 @@ function interactPoi(p){
 /* roadside shops sell a "combo de ruta": full heal, ammo and a grenade */
 function findNearbyRouteShop(){
   const pp=G.player.group.position; let best=null,bd=4.2;
+  if((G.routes||[]).some(r=>r.built&&r.blds&&r.blds.some(b=>Math.hypot(pp.x-b.doorTrigger.x,pp.z-b.doorTrigger.z)<3))) return null;   // junto a la puerta: se puede entrar
   G.routeShops.forEach(s=>{ const d=Math.hypot(pp.x-s.x,pp.z-s.z); if(d<bd){bd=d;best=s;} });
   return best;
 }
@@ -7471,7 +7476,9 @@ function exitInterior(){
 function findNearbyBuildingDoor(){
   const pp = G.player.group.position;
   let nearest=null, nearestD=3;
+  SITES.forEach(d=>{ const st=G.sites[d.id]; if(st && st.built && st.blds) st.blds.forEach(bl=>{ const dist=Math.hypot(pp.x-bl.doorTrigger.x, pp.z-bl.doorTrigger.z); if(dist<nearestD){ nearestD=dist; nearest=bl; } }); });
   SITES.forEach(d=>{ const st=G.sites[d.id]; if(st && st.built && st.bld){ const dist=Math.hypot(pp.x-st.bld.doorTrigger.x, pp.z-st.bld.doorTrigger.z); if(dist<nearestD){ nearestD=dist; nearest=st.bld; } } });
+  (G.routes||[]).forEach(r=>{ if(r.built && r.blds) r.blds.forEach(bld=>{ const dist=Math.hypot(pp.x-bld.doorTrigger.x, pp.z-bld.doorTrigger.z); if(dist<nearestD){ nearestD=dist; nearest=bld; } }); });
   G.barrios.forEach(b=>{
     if(!b.detailBuilt || !b.buildings) return;
     b.buildings.forEach(bld=>{
@@ -7547,7 +7554,7 @@ function updateWorldStreaming(dt){
   G.barrios.forEach(b=>{
     const ex = Math.max(Math.abs(pp.x-b.x)-b.size/2, 0), ez = Math.max(Math.abs(pp.z-b.z)-b.size/2, 0);
     const d = Math.hypot(ex, ez); // distance to the district's edge
-    if(!b.detailBuilt && d<STREAM_LOAD_RADIUS){ buildBarrioDetail(b); changed=true; }
+    if(!b.detailBuilt && d<STREAM_LOAD_RADIUS){ if(buildSlot()){ buildBarrioDetail(b); changed=true; } }
     else if(b.detailBuilt && d>STREAM_UNLOAD_RADIUS){ unbuildBarrioDetail(b); changed=true; }
   });
   if(changed) refreshGlobalBuildingLists();
@@ -8915,6 +8922,7 @@ function damagePlayer(dmg){
   const pl = G.player;
   if(pl.dead || pl.iframe>0) return;
   dmg = Math.max(1, Math.round(dmg*(DIFF[G.settings.difficulty]||1)));
+  if(pl.armor>0){ const ab=Math.min(pl.armor, dmg*.65); pl.armor-=ab; dmg=Math.max(1,Math.round(dmg-ab)); if(pl.armor<=0){ pl.armor=0; showBanner('🦺 Se rompió el chaleco antibalas'); } }
   pl.hp -= dmg;
   onPlayerHurt(dmg);
   pl.lastHitTime = performance.now();
@@ -9424,25 +9432,52 @@ function sbuilder(g, def, st){
     label:(text,accent,x,y,z,w,ry)=>zSign(g,text,accent,x,y,z,ry||0,w||4),
   };
 }
+
+/* anexo enterable para los lugares fuera de los distritos: edificio con puerta, cartel y adentro un interior completo */
+const SITE_ANNEX = {
+  parque:    {type:'tienda',      label:'SOUVENIRS',      color:0xff7a3d, roof:0x7a2a1a, crowd:0},
+  futbol:    {type:'restaurante', label:'BUFFET DEL CLUB', color:0x2f6a9e, roof:0x1a3050, crowd:8},
+  aerodromo: {type:'galpon',      label:'HANGAR TALLER',  color:0x8a929e, roof:0x4a5058, crowd:6},
+  aeropuerto:{type:'oficina',     label:'TERMINAL ANEXA', color:0x5a7a9a, roof:0x2a3a4a, crowd:0},
+  base:      {type:'comisaria',   label:'CUARTEL',        color:0x5b6b4a, roof:0x2e3626, crowd:6},
+  pantano:   {type:'casa',        label:'CABAÑA DEL PANTANO', color:0x7a5a3a, roof:0x3a2a1a, crowd:5},
+};
+function addSiteAnnex(def, st, g, S){
+  const cfg = SITE_ANNEX[def.id]; st.blds = []; if(!cfg || !def.kiosk) return;
+  const k = def.kiosk(st), W=11, D=8, H=4.4;
+  g.updateMatrixWorld(true); const obst=[]; g.traverse(o=>{ if(!o.isMesh||!o.geometry) return; const b=new THREE.Box3().setFromObject(o); const ar=(b.max.x-b.min.x)*(b.max.z-b.min.z); if(b.max.y-b.min.y>.6 || b.max.y>5 || (ar>150 && ar<30000)) obst.push(b); });
+  const free = (x,z)=>{ const ax=def.x+x, az=def.z+z, m=3; return !obst.some(b=> ax+W/2+m>b.min.x && ax-W/2-m<b.max.x && az+D/2+m>b.min.z && az-D/2-m<b.max.z); };
+  const cands=[]; for(let r=18;r<=110;r+=10){ for(let a=0;a<12;a++){ const an=a/12*Math.PI*2+r*.07; cands.push([Math.round(Math.sin(an)*r),Math.round(Math.cos(an)*r)]); } }
+  let spot=null; for(const c of cands){ const x=k.x+c[0], z=k.z+c[1]; if(free(x,z)){ spot={x,z}; break; } }
+  if(!spot) return;
+  const {x,z}=spot;
+  S.box(W,H,D,x,0,z,cfg.color,true); S.box(W+1,.5,D+1,x,H,z,cfg.roof);
+  S.box(3,2.8,.25,x,0,z+D/2+.06,0x1a1a20); [-3.6,3.6].forEach(dx=>S.box(2.2,1.5,.2,x+dx,1.4,z+D/2+.06,0xa8d8ff,false,{e:.35}));
+  S.box(W+4,.08,3.2,x,0,z+D/2+1.6,0x6a6a72); fitSign(g,cfg.label,'#ffcf4a',x,H-.6,z+D/2+.22,W-1.4,0);
+  const bld = { id:'annex_'+def.id, type:cfg.type, w:W, d:D, floors:1, siteBuilding:true, noBuy:true, owned:false, level:1, barrio:null, enemiesRemaining:0, x:def.x+x, z:def.z+z, doorTrigger:{x:def.x+x, z:def.z+z+D/2+1.5} };
+  st.blds.push(bld);
+  if(cfg.crowd){ try{ const before=st.npcs.length; siteVisitors(g,def,st,cfg.crowd,{x:14,z:10},['vecino','vecina','trabajador','vecina'],null); for(let i=before;i<st.npcs.length;i++){ const n=st.npcs[i]; n.g.position.x+=k.x; n.g.position.z+=k.z+6; if(n.tx!==undefined){ n.tx=n.g.position.x; n.tz=n.g.position.z; } } }catch(e){} }
+}
 function buildSite(def, st){
   const g=new THREE.Group(); g.position.set(def.x,0,def.z); G.scene.add(g);
   st.group=g; st.built=true; st.aabbs=[]; st.anim=[]; st.npcs=[];
   def.build(g, st, sbuilder(g, def, st));
   try{ addSitePath(def, g); }catch(e){}
+  try{ addSiteAnnex(def, st, g, sbuilder(g, def, st)); }catch(e){ console.error('annex',e); }
   refreshGlobalBuildingLists();
 }
 function unbuildSite(def, st){
   if(!st.built) return; st.built=false;
   if(def.unbuild) def.unbuild(st);
   st.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); });
-  G.scene.remove(st.group); st.group=null; st.aabbs=[]; st.anim=[]; st.npcs=[];
+  G.scene.remove(st.group); st.group=null; st.aabbs=[]; st.anim=[]; st.npcs=[]; st.blds=[];
   refreshGlobalBuildingLists();
 }
 function updateSites(dt){
   const pp=G.player.group.position; G._siteT=(G._siteT||0)-dt; const tick = G._siteT<=0; if(tick) G._siteT=.5;
   SITES.forEach(def=>{
     const st=siteState(def.id), d=Math.hypot(pp.x-def.x,pp.z-def.z);
-    if(tick){ if(!st.built && d<def.load) buildSite(def,st); else if(st.built && d>def.load+280) unbuildSite(def,st); }
+    if(tick){ if(!st.built && d<def.load){ if(buildSlot()) buildSite(def,st); } else if(st.built && d>def.load+280) unbuildSite(def,st); }
     if(st.built){ const t=G.clock.elapsedTime; st.anim.forEach(f=>f(t,dt)); if(def.update) def.update(st,dt,d); }
   });
 }
@@ -10904,7 +10939,7 @@ function bizActions(b){
     const cool = b.robbedAt!=null ? 300-(G.clock.elapsedTime-b.robbedAt) : 0;
     acts.push({name:'Robar la caja', desc: cool>0 ? 'La caja está vacía. Volvé en '+fmtCool(cool)+'.' : 'Te llevás ~$'+bizLoot(b)+'. Suena la alarma y los guardias te atacan mientras vaciás la caja.', cost:0, label:'Robar', disabled:cool>0,
       action:()=>startRobbery(b)});
-    if(!b.isBossLair){
+    if(!b.isBossLair && !b.noBuy){
       const price = bizBuyPrice(b);
       acts.push({name:'Comprar el negocio', desc:'Pasa a ser tuyo (los guardias se van) y te da $'+t.income+'/s desde el nivel 1.', cost:price, label:'Comprar', disabled:false,
         action:()=>{ if(b.siteBuilding){ b.owned=true; b.level=1; G.player.buildingsOwned=(G.player.buildingsOwned||0)+1; showBanner('🏆 ¡Compraste el '+t.name+'! +$'+bizIncome(b)+'/s'); sfxDomination(); buildInterior(b); saveGame(true); return; } G.interior.enemies.slice().forEach(en=>killSilently(en)); G.interior.enemies.length=0; b.enemiesRemaining=0; b.level=1; conquerBuilding(b); buildInterior(b); }});
@@ -11202,6 +11237,9 @@ function shopItems(){
     items.push({id:'upgDmg', name:'Fierros mejorados', desc:'+20% de daño. Nivel '+(dmgLevel+1)+'/3.', cost, disabled:false,
       action:()=>{ pl.dmgMult*=1.2; pl._dmgLevel=dmgLevel+1; }});
   }
+  items.push({id:'buyArmor', name:'Chaleco antibalas', desc:'Absorbe el 65% del daño hasta gastarse (100 pts). Tenés '+Math.round(pl.armor||0)+'.', cost:260, disabled:(pl.armor||0)>=100, action:()=>{ pl.armor=100; showBanner('🦺 Chaleco puesto'); }});
+  items.push({id:'buyEnergy', name:'Energizante', desc:'Resistencia al máximo por 60 s y algo de ánimo.', cost:FOODS.energy.c*2, disabled:false, action:()=>{ eatFood('energy'); }});
+  items.push({id:'buyVit', name:'Vitaminas y suplementos', desc:'Mejoran tu estado físico y te curan un poco.', cost:FOODS.vit.c*2, disabled:false, action:()=>{ eatFood('vit'); }});
   items.push({id:'buyGren', name:'Granadas x3', desc:'Explosivo de área. Tecla G.', cost:90, disabled:(pl.grenades||0)>=9, action:()=>{ pl.grenades=Math.min(9,(pl.grenades||0)+3); }});
   items.push({id:'buyMed', name:'Botiquín', desc:'Curá 45 de vida cuando quieras. Tecla H.', cost:70, disabled:(pl.medkits||0)>=5, action:()=>{ pl.medkits=Math.min(5,(pl.medkits||0)+1); }});
   const spLevel = pl.speedLevel||0;
@@ -11373,7 +11411,7 @@ function resetGame(){
 
   const pl=G.player;
   pl.hp=100; pl.maxHp=100; pl.dmgMult=1; pl.money=120; pl.power=0;
-  pl._hpLevel=0; pl._dmgLevel=0;
+  pl._hpLevel=0; pl._dmgLevel=0; pl.armor=0;
   pl.weapons = JSON.parse(JSON.stringify(WEAPONS));
   pl.weapon='palo'; pl.cooldown=0; pl.reloading=false; pl.dead=false;
   pl.buildingsOwned=0; pl.incomePerSec=0; pl.interiorFloorY=0;
