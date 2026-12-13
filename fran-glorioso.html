@@ -596,19 +596,19 @@ body.in-car #flipBtnHud{display:none !important;}
     document.body.appendChild(box);
   }
   window.addEventListener('error', function(e){
-    if(!window.__franGloriosoBooted){
+    if(!window.__gameBooted){
       var loc = e.filename ? (' @ '+e.filename+':'+e.lineno+':'+e.colno) : '';
       showBootFail(((e.message)||'Error desconocido')+loc);
     }
   });
   window.addEventListener('unhandledrejection', function(e){
-    if(!window.__franGloriosoBooted){
+    if(!window.__gameBooted){
       var r = e.reason;
       showBootFail(r && r.message ? r.message : String(r));
     }
   });
   setTimeout(function(){
-    if(!window.__franGloriosoBooted) showBootFail('Se agotó el tiempo de espera cargando el juego (más de 8 segundos sin arrancar).');
+    if(!window.__gameBooted) showBootFail('Se agotó el tiempo de espera cargando el juego (más de 8 segundos sin arrancar).');
   }, 8000);
 })();
 </script>
@@ -803,12 +803,12 @@ body.in-car #flipBtnHud{display:none !important;}
   <div class="mm-shell">
     <div class="mm-left">
       <div class="mm-badge"><span>♠</span><span>♦</span><span>♣</span><span>♥</span><em>UN JUEGO DE MAFIA EN 3D</em></div>
-      <h1 class="mm-title"><span class="t1">FRAN</span><span class="t2">GLORIOSO</span></h1>
+      <h1 class="mm-title"><span class="t1">EL</span><span class="t2">FRAN</span></h1>
       <div class="mm-sub"><i></i>IMPERIO DE BARRIO<i></i></div>
-      <p class="mm-lore">Cinco distritos. Cinco jefes. Un apellido que recuperar.</p>
+      <p class="mm-lore">Nueve distritos. Nueve jefes. Un imperio por construir.</p>
       <div class="mm-stack" id="mainMenuStack">
         <button id="mmContinue" class="mm-card hero" style="display:none;"><span class="ic">▶</span><span class="tx"><b>Continuar partida</b><small id="mmSaveInfo">Seguí donde lo dejaste</small></span><span class="ar">›</span></button>
-        <button id="mmStory" class="mm-card"><span class="ic">📖</span><span class="tx"><b>Modo Historia</b><small>Don Glorioso te guía capítulo a capítulo · opcional</small></span><span class="ar">›</span></button>
+        <button id="mmStory" class="mm-card"><span class="ic">📖</span><span class="tx"><b>Modo Historia</b><small>Don Aurelio te guía capítulo a capítulo · opcional</small></span><span class="ar">›</span></button>
         <button id="mmFree" class="mm-card"><span class="ic">🎮</span><span class="tx"><b>Modo libre · Nueva partida</b><small>Ciudad abierta: conquistá, robá, manejá y volá</small></span><span class="ar">›</span></button>
         <button id="mmFull" class="mm-card slim"><span class="ic">⛶</span><span class="tx"><b>Pantalla completa</b></span><span class="ar">›</span></button>
         <button id="mmControls" class="mm-card slim"><span class="ic">⌨️</span><span class="tx"><b>Controles</b></span><span class="ar">›</span></button>
@@ -825,7 +825,7 @@ body.in-car #flipBtnHud{display:none !important;}
     <div class="mm-right">
       <div class="mm-feat"><div class="mm-feat-h">LA CIUDAD TE ESPERA</div>
         <ul>
-          <li><b>🏙️</b><span>6 distritos con calles vivas y cientos de vecinos</span></li>
+          <li><b>🏙️</b><span>9 distritos con calles vivas y cientos de vecinos</span></li>
           <li><b>🔫</b><span>Peleá, asaltá, saqueá cuerpos y robá cajas</span></li>
           <li><b>🏍️</b><span>Autos, motos, helicópteros, aviones y hasta un tanque</span></li>
           <li><b>🗺️</b><span>Marcá cualquier lugar en el mapa y seguí la ruta</span></li>
@@ -935,7 +935,7 @@ const STREAM_UNLOAD_RADIUS = 680;
 // every district gets a metro entrance ("la red de subte conecta toda la
 // ciudad") and a bus stop, home additionally gets the taxi stand hub.
 const BARRIO_DEFS = [
-  {id:'home',    name:'Barrio Glorioso', x:0,    z:0,    size:580, color:0xffd700, home:true,  owned:true,  thugs:0, boss:null,   layout:'plaza',          transit:['metro','bus','taxi']},
+  {id:'home',    name:'Barrio Origen', x:0,    z:0,    size:580, color:0xffd700, home:true,  owned:true,  thugs:0, boss:null,   layout:'plaza',          transit:['metro','bus','taxi']},
   {id:'norte',   name:'Barrio Norte',    x:0,    z:-1500, size:960, color:0x3d8bff, home:false, owned:false, thugs:18, boss:'mini',  layout:'residencialAlto',transit:['metro','bus']},
   {id:'sur',     name:'Barrio Sur',      x:0,    z:1500,  size:960, color:0x3ddc84, home:false, owned:false, thugs:18, boss:'mini',  layout:'industrial',     transit:['metro','bus']},
   {id:'este',    name:'Barrio Este',     x:1500,  z:0,    size:960, color:0xff8c3d, home:false, owned:false, thugs:18, boss:'mini',  layout:'comercial',      transit:['metro','bus']},
@@ -1940,7 +1940,7 @@ function updateRigs(dt){
 }
 
 // Characters without sprite art use their modeled asset (Central's gang)
-// or, for friends/recruits, the Glorioso family soldier. facePosZ:
+// or, for friends/recruits, the family soldier. facePosZ:
 // friends/recruits steer with rotation.y=atan2(dx,dz) (front = +Z);
 // enemies use faceDirection() (front = -Z).
 const _tintCache = {};
@@ -4416,7 +4416,7 @@ const ACHIEVEMENTS = [
   {id:'car',    name:'Auto prestado', test:()=>G.stats.cars>=1},
   {id:'gren',   name:'¡Bomba!', test:()=>G.stats.grenades>=1},
   {id:'build1', name:'Primer edificio', test:()=>(G.player.buildingsOwned||0)>=1},
-  {id:'build10',name:'Inmobiliaria Glorioso (10 edificios)', test:()=>(G.player.buildingsOwned||0)>=10},
+  {id:'build10',name:'Inmobiliaria ElFran (10 edificios)', test:()=>(G.player.buildingsOwned||0)>=10},
   {id:'rich',   name:'Billetera gorda ($2000)', test:()=>G.player.money>=2000},
   {id:'walk',   name:'Caminante (2 km)', test:()=>G.stats.distance>=2000},
   {id:'dist1',  name:'Dominador de un barrio', test:()=>G.barrios.some(b=>!b.home&&b.owned)},
@@ -4492,7 +4492,7 @@ function applySave(){
   if(d.stats) Object.assign(G.stats,d.stats);
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
   if(d.pois) (G.pois||[]).forEach(p=>{ if(d.pois[p.id]) p.state=d.pois[p.id]; });
-  if(d.props) G.props=d.props; if(d.phone) G.phone=Object.assign(phoneDefaults(),d.phone);
+  if(d.props) G.props=d.props; if(d.phone){ G.phone=Object.assign(phoneDefaults(),d.phone); ['stocks','hist','pos'].forEach(k=>{ const o=G.phone[k]; if(o&&o.GLOR!==undefined){ if(o.ORIG===undefined||k==='pos') o.ORIG=o.GLOR; delete o.GLOR; } }); }   // migración: la acción GLOR pasó a ORIG
   if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage;
   (d.sites||[]).forEach(([id,own,lv])=>{ const df=SITES.find(q=>q.id===id); if(!df) return; const st=siteState(id); if(df.bldKey){ st.bld=st.bld||{id:'site_'+id, type:id==='gimnasio'?'gimnasio':'gimnasio', w:22,d:18,floors:1,siteBuilding:true,barrio:null,enemiesRemaining:0,x:df.x,z:df.z,doorTrigger:{x:df.x,z:df.z+10.3}}; st.bld.owned=own; st.bld.level=lv; } else { st.owned=own; st.level=lv; } });
   (d.barrios||[]).forEach(s=>{
@@ -5421,7 +5421,7 @@ function drawInfo(ctx){
   ctx.fillStyle='#1d4a6a'; for(let i=0;i<7;i++) ctx.fillRect(10+i*6,h*.55+Math.sin(i*1.7)*10,4,h*.45);
   ctx.strokeStyle='#ffd23d'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,h*.8); ctx.bezierCurveTo(w*.3,h*.2,w*.6,h*.9,w,h*.3); ctx.stroke();
   ctx.fillStyle='#6ad0ff'; ctx.beginPath(); ctx.moveTo(w*.5,h*.45); ctx.lineTo(w*.56,h*.65); ctx.lineTo(w*.5,h*.6); ctx.lineTo(w*.44,h*.65); ctx.fill();
-  ctx.fillStyle='#e8f4ff'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('♪ Radio Glorioso 98.3',8,16);
+  ctx.fillStyle='#e8f4ff'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('♪ Radio Barrio 98.3',8,16);
 }
 let _infoTex=null, _staticClusterTex=null;
 function infoTexture(){ if(_infoTex) return _infoTex; const c=document.createElement('canvas'); c.width=128; c.height=80; drawInfo(c.getContext('2d')); _infoTex=new THREE.CanvasTexture(c); _infoTex.colorSpace=THREE.SRGBColorSpace; return _infoTex; }
@@ -6655,7 +6655,7 @@ function scatterDistrictLandmarks(barrio, rand, half, plazaR, identity, parkCX, 
     // Este — pantallas LED gigantes en fachadas de torres + pavimento LED
     // reactivo cerca de la plaza (decorativo — ver nota en makeLedPavementStrip).
     const towers = (barrio.buildings||[]).filter(b=>b.type==='torreCorporativa');
-    const screenTexts = ['GLORIOSO TECH','RED NEURAL 24/7','DRONE DELIVERY'];
+    const screenTexts = ['ORIGEN TECH','RED NEURAL 24/7','DRONE DELIVERY'];
     towers.slice(0,4).forEach((b,i)=>{
       const screen = makeFacadeScreen(Math.min(b.w*0.7,4.5), 2.2, screenTexts[i%screenTexts.length], i%2?identity.accentColor2:identity.accentColor);
       screen.position.set(b.x, b.h*0.55, b.z+b.d/2+0.05);
@@ -6684,7 +6684,7 @@ function scatterDistrictLandmarks(barrio, rand, half, plazaR, identity, parkCX, 
     fountain2.position.set(fx,0,fz);
     barrio.detailGroup.add(fountain2);
     addCoverAABB(barrio, fx, fz, 2.3, 2.3);
-    const billboardTexts = ['GLORIOSO S.A.','BANCO CENTRAL','INVERTÍ HOY'];
+    const billboardTexts = ['ELFRAN S.A.','BANCO CENTRAL','INVERTÍ HOY'];
     for(let i=0;i<2;i++){
       const a=rand()*Math.PI*2, d=half*0.7;
       const bb = makeBillboard(billboardTexts[i%billboardTexts.length], identity.accentColor);
@@ -8996,7 +8996,7 @@ function dominateBarrio(barrio){
   G.player.money += bonusMoney;
   G.player.power += bonusPower;
   sfxDomination();
-  showBanner('¡'+barrio.name.toUpperCase()+' BAJO CONTROL DE LA FAMILIA GLORIOSO! +$'+bonusMoney);
+  showBanner('¡'+barrio.name.toUpperCase()+' BAJO CONTROL DE LA FAMILIA! +$'+bonusMoney);
 
   const allDone = G.barrios.every(b=>b.owned);
   if(allDone){ setTimeout(triggerVictory, 1200); }
@@ -9018,7 +9018,7 @@ function updateDistrictControl(barrio){
     barrio.controlled = true;
     barrio.buildings.forEach(b=>{ if(!b.owned) b.enemiesRemaining = Math.max(1, Math.ceil(b.enemiesRemaining*0.5)); });
     spawnAllyPatrol(barrio);
-    showBanner('👑 '+barrio.name.toUpperCase()+' BAJO CONTROL DE LA FAMILIA GLORIOSO');
+    showBanner('👑 '+barrio.name.toUpperCase()+' BAJO CONTROL DE LA FAMILIA');
     if(!barrio.owned) dominateBarrio(barrio);
   }
 }
@@ -9867,7 +9867,7 @@ function updateTraining(dt){
     G.stats.workouts=(G.stats.workouts||0)+1; saveGame(true);
   }
 }
-SITES.push({ id:'gimnasio', name:'Gimnasio Glorioso', x:-480, z:480, why:"Pegado al Barrio Glorioso: el gimnasio vive de los vecinos del hub y queda a minutos a pie de casa.", paved:false, load:360, bldKey:true, income:6, price:1080, desc:'', 
+SITES.push({ id:'gimnasio', name:'Gimnasio ElFran', x:-480, z:480, why:"Pegado al Barrio Origen: el gimnasio vive de los vecinos del hub y queda a minutos a pie de casa.", paved:false, load:360, bldKey:true, income:6, price:1080, desc:'', 
   build(g, st, S){
     const W=22,D=18,H=7;
     st.bld = st.bld || { id:'site_gym', type:'gimnasio', w:W, d:D, floors:1, siteBuilding:true, owned:false, level:1, barrio:null, enemiesRemaining:0, x:this.x, z:this.z, doorTrigger:{x:this.x, z:this.z+D/2+1.3} };
@@ -10090,7 +10090,7 @@ SITES.push({ id:'parque', name:'Parque de Diversiones', x:1050, z:1050, why:"Ent
     // perimeter fence with a south gate
     const F=0xf2f2f2; S.box(250,2,.8,0,0,-145,F,true); S.box(.8,2,290,-125,0,0,F,true); S.box(.8,2,290,125,0,0,F,true); S.box(105,2,.8,-72.5,0,145,F,true); S.box(105,2,.8,72.5,0,145,F,true);
     // grand entrance arch
-    [-20,20].forEach(x=>{ S.cyl(2,12,x,0,145,0xe63946,10); S.cone(2.6,4,x,12,145,0xffd23d,10); }); S.box(44,3,3,0,10,145,0xffd23d,false,{e:.4}); S.label('PARQUE  GLORIOSO','#ffffff',0,13.6,145.4,30);
+    [-20,20].forEach(x=>{ S.cyl(2,12,x,0,145,0xe63946,10); S.cone(2.6,4,x,12,145,0xffd23d,10); }); S.box(44,3,3,0,10,145,0xffd23d,false,{e:.4}); S.label('PARQUE  ELFRAN','#ffffff',0,13.6,145.4,30);
     S.box(5,3.6,3.6,-30,0,138,0xffd23d,true); S.label('ENTRADAS','#ffffff',-30,5,139.9,4.6);
     parkShops(S,g,st);
     // hub: fountain with the mascot statue, flower beds, topiary
@@ -10239,7 +10239,7 @@ function endFootball(st, left){
   const w=F.score[0]-F.score[1]; const prize = w>0 ? 300+w*60 : (w===0?80:20);
   pl.money+=prize; showBanner((w>0?'🏆 ¡Ganaste ':(w===0?'🤝 Empate ':'Perdiste '))+F.score[0]+'-'+F.score[1]+' · +$'+prize); sfxDomination(); G.stats.matches=(G.stats.matches||0)+1; saveGame(true);
 }
-SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-1000, z:1000, why:"Entre el Oeste y el Sur, barrios obreros de donde sale la hinchada; ahí sobra espacio para tribunas y estacionamiento.", paved:true, load:430, income:30, price:7000, desc:'Cancha con partido de los vecinos y tribunas: cobrás entradas y publicidad.',
+SITES.push({ id:'futbol', name:'Estadio ElFran', x:-1000, z:1000, why:"Entre el Oeste y el Sur, barrios obreros de donde sale la hinchada; ahí sobra espacio para tribunas y estacionamiento.", paved:true, load:430, income:30, price:7000, desc:'Cancha con partido de los vecinos y tribunas: cobrás entradas y publicidad.',
   kiosk:()=>({x:0,z:FB.W/2+9}),
   extra(st,a){ const fb=st.fb; a.push({name:'Jugar el partido', desc:'ElFran se pone la camiseta azul y juega 3 minutos contra los rojos. Ganás plata por el resultado.', cost:0, label:fb&&fb.active?'En juego':'Jugar', disabled:!fb||fb.active, action:()=>{ closeBiz(); startFootball(st); }}); },
   unbuild(st){ if(st.fb&&st.fb.active) endFootball(st,true); },
@@ -10256,7 +10256,7 @@ SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-1000, z:1000, why:"Entre e
       [-1,1].forEach(q=>{ const sd=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),netMat); sd.position.set(x+s*1.1,1.3,q*3.7); g.add(sd); }); });
     // corner flags + advertising boards
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ S.cyl(.04,1.6,a*FB.L/2,0,b*FB.W/2,0xffffff,5); S.box(.5,.35,.04,a*FB.L/2+.25,1.2,b*FB.W/2,0xffd23d); });
-    const adTex=(()=>{ const c=document.createElement('canvas'); c.width=1024; c.height=64; const x=c.getContext('2d'); const names=['GLORIOSO','BANCO CENTRAL','PIZZERÍA TONY','RADIO FM 99','TALLER RAMÍREZ','CERVECERÍA','GLORIOSO S.A.','KIOSCO 24']; const cols=['#d62828','#2a6ad8','#f2c14e','#3ddc84','#ff8c2a','#8a5aa8','#d62828','#2a6ad8']; names.forEach((n,i)=>{ x.fillStyle=cols[i]; x.fillRect(i*128,0,128,64); x.fillStyle='#fff'; x.font='bold 17px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(n,i*128+64,34); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+    const adTex=(()=>{ const c=document.createElement('canvas'); c.width=1024; c.height=64; const x=c.getContext('2d'); const names=['ELFRAN','BANCO CENTRAL','PIZZERÍA TONY','RADIO FM 99','TALLER RAMÍREZ','CERVECERÍA','ELFRAN S.A.','KIOSCO 24']; const cols=['#d62828','#2a6ad8','#f2c14e','#3ddc84','#ff8c2a','#8a5aa8','#d62828','#2a6ad8']; names.forEach((n,i)=>{ x.fillStyle=cols[i]; x.fillRect(i*128,0,128,64); x.fillStyle='#fff'; x.font='bold 17px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(n,i*128+64,34); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
     [[0,-(FB.W/2+3),FB.L+8,0],[0,FB.W/2+3,FB.L+8,Math.PI]].forEach(([x,z,w,ry])=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,1),new THREE.MeshBasicMaterial({map:adTex})); m.position.set(x,.6,z); m.rotation.y=ry; m.material.map.repeat.set(w/60,1); m.material.map.wrapS=THREE.RepeatWrapping; g.add(m); });
     // stands: tiered, colored seats, roof over the long sides, end stands
     const seatTex=(()=>{ const c=document.createElement('canvas'); c.width=128; c.height=32; const x=c.getContext('2d'); for(let i=0;i<16;i++){ x.fillStyle=(i%8<4)?'#2a6ad8':'#e8e8f0'; x.fillRect(i*8,0,7,32);} const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(5,1); return t; })();
@@ -10275,7 +10275,7 @@ SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-1000, z:1000, why:"Entre e
     // dugouts, referee and linesmen
     [[-14],[14]].forEach(([x])=>{ S.box(9,.5,2,x,0,FB.W/2+5,0x3a3a44); S.box(9.4,.3,2.6,x,2.5,FB.W/2+5,0x6ab4ff,false,{t:1}); S.box(.2,2.5,.2,x-4.4,0,FB.W/2+5,0x888890); S.box(.2,2.5,.2,x+4.4,0,FB.W/2+5,0x888890); });
     S.box(8,3,5,0,0,FB.W/2+9,0xe63946,true); S.label('JUGAR','#ffffff',0,4.2,FB.W/2+11.6,4);
-    S.label('ESTADIO GLORIOSO','#ffd23d',0,12.5,FB.W/2+31,16);
+    S.label('ESTADIO ELFRAN','#ffd23d',0,12.5,FB.W/2+31,16);
     footballSetup(st, S, g);
   } });
 
@@ -10284,43 +10284,43 @@ SITES.push({ id:'futbol', name:'Estadio Glorioso', x:-1000, z:1000, why:"Entre e
    MAIN MENU + OPTIONAL STORY MODE
    ============================================================ */
 const STORY = [
-  { id:'prologo', title:'Prólogo', icon:'🎩', who:'Don Glorioso',
+  { id:'prologo', title:'Prólogo', icon:'🎩', who:'Don Aurelio',
     intro:['ElFran… esta ciudad fue de nuestra familia. Hoy la manda Dante, “el Rey del Barrio”, desde su torre en el Centro.',
-           'Nueve distritos, nueve jefes. Si querés recuperar el apellido, vas a tener que ganarte el respeto de la calle… y a vivir de lo tuyo.',
+           'Nueve distritos, nueve jefes. Si querés llegar a Padrino, vas a tener que ganarte el respeto de la calle… y a vivir de lo tuyo.',
            'Empezás con un palo, $120 y mucho coraje. Yo te voy a ir guiando. ¿Listo?'], goal:null },
-  { id:'cuartel', title:'Capítulo 1 · Un hombre de confianza', icon:'🪖', who:'Don Glorioso',
+  { id:'cuartel', title:'Capítulo 1 · Un hombre de confianza', icon:'🪖', who:'Don Aurelio',
     intro:['Solo no vas a llegar lejos. En tu barrio hay un Cuartel (la carpa con bandera azul). Pagá y reclutá a tu primer soldado.'],
     goal:{text:'Reclutá un soldado en el Cuartel', cond:()=>(G.stats.recruits||0)>=1, tgt:()=>zoneTarget('barracks'), reward:400, need:()=>170},
     outro:['Ahora sí. Ya tenés gente que pelea a tu lado. La tropa es chica, pero la vamos a hacer crecer.'] },
-  { id:'gimnasio', title:'Capítulo 2 · Hay que entrenar', icon:'🏋️', who:'Don Glorioso',
-    intro:['Un palo no alcanza. En el Gimnasio Glorioso (al suroeste de casa) podés entrenar: más fuerza, más aguante, más velocidad.'],
+  { id:'gimnasio', title:'Capítulo 2 · Hay que entrenar', icon:'🏋️', who:'Don Aurelio',
+    intro:['Un palo no alcanza. En el Gimnasio ElFran (al suroeste de casa) podés entrenar: más fuerza, más aguante, más velocidad.'],
     goal:{text:'Hacé 3 ejercicios en el gimnasio', cond:()=>(G.stats.workouts||0)>=3, tgt:()=>siteTarget('gimnasio'), reward:300, need:()=>60},
     outro:['Se nota la diferencia. Cada ejercicio te hace más duro. Volvé cuando quieras.'] },
-  { id:'caja', title:'Capítulo 3 · Plata rápida', icon:'💰', who:'Don Glorioso',
+  { id:'caja', title:'Capítulo 3 · Plata rápida', icon:'💰', who:'Don Aurelio',
     intro:['La plata no sobra. En los otros distritos hay negocios con la caja llena. Entrá a uno, andá al mostrador y robá la caja. Ojo: suena la alarma y la policía se entera.'],
     goal:{text:'Robá la caja de un negocio', cond:()=>(G.stats.robberies||0)>=1, tgt:()=>districtTarget(), reward:500},
     outro:['Fácil, ¿no? No te acostumbres: la policía te va a buscar. Salí rápido o robate un patrullero.'] },
-  { id:'fortin', title:'Capítulo 4 · El fortín', icon:'🏴', who:'Don Glorioso',
+  { id:'fortin', title:'Capítulo 4 · El fortín', icon:'🏴', who:'Don Aurelio',
     intro:['Cada distrito tiene un fortín donde la pandilla guarda su botín. Eliminá a los guardias y abrí el cofre: además te deja renta fija.'],
     goal:{text:'Tomá un fortín enemigo', cond:()=>(G.stats.forts||0)>=1, tgt:()=>zoneTarget('fort'), reward:600},
     outro:['Un fortín menos para ellos y una renta más para nosotros.'] },
-  { id:'guarida', title:'Capítulo 5 · De dónde salen', icon:'🏚️', who:'Don Glorioso',
+  { id:'guarida', title:'Capítulo 5 · De dónde salen', icon:'🏚️', who:'Don Aurelio',
     intro:['¿Viste que los matones aparecen de a poco? Salen de las guaridas. Matá a los que salgan hasta que cierre.'],
     goal:{text:'Clausurá una guarida (8 enemigos)', cond:()=>(G.stats.dens||0)>=1, tgt:()=>zoneTarget('den'), reward:600},
     outro:['Sin guarida no hay refuerzos. Así se gana una guerra.'] },
-  { id:'negocio', title:'Capítulo 6 · Tu primer negocio', icon:'🏪', who:'Don Glorioso',
+  { id:'negocio', title:'Capítulo 6 · Tu primer negocio', icon:'🏪', who:'Don Aurelio',
     intro:['Con plata de la calle, comprá un negocio. Desde el mostrador podés comprarlo y después mejorarlo hasta nivel 3 para que rinda más.'],
     goal:{text:'Comprá un negocio o el gimnasio', cond:()=>(G.player.buildingsOwned||0)>=1, tgt:()=>siteTarget('gimnasio'), reward:800, need:()=>minBizPrice()+40},
     outro:['Ahora la plata trabaja sola. Así se arma un imperio.'] },
-  { id:'barrio', title:'Capítulo 7 · Un barrio entero', icon:'🏙️', who:'Don Glorioso',
+  { id:'barrio', title:'Capítulo 7 · Un barrio entero', icon:'🏙️', who:'Don Aurelio',
     intro:['Domina un distrito: derrotá a su jefe en el Edificio Final o tomá la mayoría de sus edificios.'],
     goal:{text:'Dominá un distrito', cond:()=>G.barrios.some(b=>!b.home && b.owned), tgt:()=>districtTarget(), reward:2000},
     outro:['¡Un distrito nuestro! Dante ya se enteró, créeme.'] },
-  { id:'parque', title:'Capítulo 8 · La joya', icon:'🎡', who:'Don Glorioso',
+  { id:'parque', title:'Capítulo 8 · La joya', icon:'🎡', who:'Don Aurelio',
     intro:['La familia necesita plata grande. El Parque de Diversiones (al sureste) es el negocio que más rinde. Yo pongo la plata del adelanto: andá y comprálo.'],
     goal:{text:'Comprá el Parque de Diversiones', cond:()=>siteState('parque').owned, tgt:()=>siteTarget('parque'), reward:3000, need:()=>SITES.find(d=>d.id==='parque').price+200},
     outro:['Tenemos un castillo y fuegos artificiales. Ahora hay que ir por el trono.'] },
-  { id:'rey', title:'Capítulo final · El Rey del Barrio', icon:'👑', who:'Don Glorioso',
+  { id:'rey', title:'Capítulo final · El Rey del Barrio', icon:'👑', who:'Don Aurelio',
     intro:['Dominá los ocho distritos y entrá a la Municipalidad del Centro. Dante te espera. Que la calle sepa quién es ElFran.'],
     goal:{text:'Dominá los 8 distritos y derrotá a Dante', cond:()=>false, tgt:()=>districtTarget(), reward:0},
     outro:[] },
@@ -10344,13 +10344,13 @@ function showStory(lines, ch, after){
   G._storySkip=()=>{ clearInterval(G._storyTW); G._storyTW=null; i=lines.length-1; G._storyAdvance(); };
 }
 function minBizPrice(){ let m=1e9; Object.keys(BUSINESS_PROFILE).forEach(k=>{ if(BUILDING_TYPES[k]) m=Math.min(m, bizBuyPrice({type:k})); }); return m<1e9?m:1100; }
-/* Don Glorioso fronts the cash a chapter needs (up to 3 top-ups per chapter) so the story can always be finished. */
+/* Don Aurelio fronts the cash a chapter needs (up to 3 top-ups per chapter) so the story can always be finished. */
 function storyAdvance(ch){
   const st=G.story; if(!ch||!ch.goal||!ch.goal.need||!st) return;
   st.adv = st.adv||{}; const used=st.adv[ch.id]||0; if(used>=3) return;
   const n=ch.goal.need(), pl=G.player; if(pl.money>=n) return;
   const d=n-pl.money; pl.money=n; st.adv[ch.id]=used+1; sfxMoney();
-  setTimeout(()=>showBanner('💼 Don Glorioso te adelantó $'+d+' para este capítulo'),700);
+  setTimeout(()=>showBanner('💼 Don Aurelio te adelantó $'+d+' para este capítulo'),700);
 }
 function storyCur(){ return G.story && G.story.on ? STORY[G.story.ch] : null; }
 function startStory(fromSave){
@@ -10717,7 +10717,7 @@ function hangar(S,x,z,w,d,h,c){ S.box(w,h,d,x,0,z,c,true); S.box(w+1,.7,d+1,x,h,
 function pilotNpc(g, id, tint, x, z, st){ const b=buildCharacterAsset(id,1); if(tint) b.model.traverse(o=>{ if(o.isMesh) o.material=tintedMaterial(o.material,tint); }); const gr=new THREE.Group(); gr.add(b.model); gr.position.set(x,0,z); g.add(gr); registerRig(gr,b.limbs); st.npcs.push({g:gr,tx:x,tz:z,t:3+Math.random()*4,sp:.8,stay:true}); return gr; }
 
 /* ---- aerodrome ---- */
-SITES.push({ id:'aerodromo', name:'Aeródromo Glorioso', x:-1150, z:-1200, why:"Pista corta en el noroeste: terreno llano, lejos de las torres altas y de las zonas residenciales por el ruido.", paved:true, load:560, income:25, price:9000,
+SITES.push({ id:'aerodromo', name:'Aeródromo ElFran', x:-1150, z:-1200, why:"Pista corta en el noroeste: terreno llano, lejos de las torres altas y de las zonas residenciales por el ruido.", paved:true, load:560, income:25, price:9000,
   desc:'Pista, hangares y avionetas. Podés volar los aviones aunque no lo compres; comprarlo te da renta por alquiler de hangares.',
   kiosk:()=>({x:0,z:34}),
   unbuild(st){ const def=SITES.find(d=>d.id==='aerodromo'); G.rideUnits.filter(u=>u.site==='aerodromo'&&!u.mounted).forEach(u=>G.scene.remove(u.group)); unregisterSiteRides('aerodromo'); },
@@ -11628,7 +11628,7 @@ function autoStartGame(){
 /* ---------- fatal error diagnostics (so a failed boot is never a silently dead button) ---------- */
 function showFatalError(err, isRuntimeCrash){
   console.error('ElFran - fatal error:', err);
-  window.__franGloriosoBooted = true; // our own diagnostic is showing; tell the early watchdog to stand down
+  window.__gameBooted = true; // our own diagnostic is showing; tell the early watchdog to stand down
   let box = document.getElementById('fatalErrorBox');
   if(!box){
     box = document.createElement('div');
@@ -11746,11 +11746,11 @@ const PROPS = [
   {id:'duplex',    name:'Dúplex moderno',          kind:'depto',  tier:'buena', price:12000,  route:1,f:.62,side:-1,lat:94,  model:'duplex', plots:0, desc:'Dos plantas, balcón y cochera. Prolijo y con buena renta.'},
   {id:'galpon',    name:'Quinta con galpón',       kind:'quinta', tier:'buena', price:15000,  route:2,f:.30,side:-1,lat:100, model:'farm',   plots:6, shed:true, desc:'Seis parcelas, galpón para guardar la cosecha y tanque de agua.'},
   {id:'pileta',    name:'Casa con pileta',         kind:'casa',   tier:'buena', price:21000,  route:2,f:.86,side:-1,lat:96,  model:'poolhouse',plots:0,desc:'Casa moderna con pileta y quincho. Para las visitas importantes.'},
-  {id:'torre',     name:'Penthouse Torre Glorioso',kind:'depto',  tier:'muy',   price:85000,  route:2,f:.56,side: 1,lat:104, model:'tower',  plots:0, desc:'El último piso de la torre más alta. Vista a toda la ciudad.'},
+  {id:'torre',     name:'Penthouse Torre Origen',kind:'depto',  tier:'muy',   price:85000,  route:2,f:.56,side: 1,lat:104, model:'tower',  plots:0, desc:'El último piso de la torre más alta. Vista a toda la ciudad.'},
   {id:'quintagr',  name:'Quinta grande',           kind:'quinta', tier:'muy',   price:65000,  route:3,f:.62,side:-1,lat:104, model:'farm',   plots:9, shed:true, greenhouse:true, desc:'Nueve parcelas, galpón, invernadero y molino. La producción en serio.'},
   {id:'colonial',  name:'Mansión colonial',        kind:'mansion',tier:'muy',   price:140000, route:3,f:.34,side: 1,lat:104, model:'colonial',plots:0,desc:'Columnas, jardines y fuente. Una mansión con historia y bóveda.'},
   {id:'quintalux', name:'Quinta de lujo',          kind:'quinta', tier:'muy',   price:180000, route:4,f:.26,side:-1,lat:108, model:'farm',   plots:12, shed:true, greenhouse:true, luxe:true, desc:'Doce parcelas, invernaderos, casa de lujo y cámaras por todos lados.'},
-  {id:'glorioso',  name:'Mansión Glorioso',        kind:'mansion',tier:'muy',   price:380000, route:4,f:.52,side: 1,lat:110, model:'villa',  plots:0, desc:'La mansión definitiva: pileta, helipuerto, garaje y seguridad total.'},
+  {id:'glorioso',  name:'Mansión ElFran',        kind:'mansion',tier:'muy',   price:380000, route:4,f:.52,side: 1,lat:110, model:'villa',  plots:0, desc:'La mansión definitiva: pileta, helipuerto, garaje y seguridad total.'},
 ];
 const CROPS = {
   tomate:   {n:'Tomate',        e:'🍅', grow:70,  yield:6,  seed:6,   price:7,   col:0xd93a2b},
@@ -11815,7 +11815,7 @@ function propPos(d){
 function propLotNear(x,z){ for(let i=0;i<PROPS.length;i++){ const q=propPos(PROPS[i]); if(q && Math.abs(q.x-x)<46 && Math.abs(q.z-z)<46) return true; } return false; }
 
 /* ---------- phone state ---------- */
-const STOCKS=[['GLOR','Glorioso Corp',120],['BARR','Barrio Foods',45],['FERR','Hierros del Sur',80],['PETR','PetroNorte',200],['GRAN','Agro Granjas',60],['NEON','Neón Tech',150]];
+const STOCKS=[['ORIG','Origen Corp',120],['BARR','Barrio Foods',45],['FERR','Hierros del Sur',80],['PETR','PetroNorte',200],['GRAN','Agro Granjas',60],['NEON','Neón Tech',150]];
 function phoneDefaults(){ const s={}, h={}; STOCKS.forEach(([k,n,p])=>{ s[k]=p; h[k]=[p,p,p]; }); return {msgs:[], unread:0, mk:{}, stocks:s, hist:h, pos:{}, tmk:0, tst:0, welcome:false}; }
 G.phone = G.phone || phoneDefaults();
 function phoneTime(){ const h=G.timeOfDay*24, hh=Math.floor(h), mm=Math.floor((h-hh)*60); return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
@@ -12145,7 +12145,7 @@ function dealerPrice(k){ return Math.round(cropPrice(k)*.8); }
 function allGoods(ill){ const o={}; propsOwned().forEach(d=>{ const g=pst(d.id).goods; for(const k in g) if(g[k]>0 && !!CROPS[k].ill===!!ill) o[k]=(o[k]||0)+g[k]; }); return o; }
 function newsList(){
   const out=[], w=G.weather?G.weather.k:0, hr=G.timeOfDay*24, wl=wantedLevel();
-  out.push(w>.4?'🌧️ Lluvia fuerte sobre la ciudad: calles resbaladizas y poco tránsito.':(hr>20||hr<5?'🌙 Noche tranquila en Barrio Glorioso, con las farolas encendidas.':'☀️ Día despejado, ideal para salir a recorrer los barrios.'));
+  out.push(w>.4?'🌧️ Lluvia fuerte sobre la ciudad: calles resbaladizas y poco tránsito.':(hr>20||hr<5?'🌙 Noche tranquila en Barrio Origen, con las farolas encendidas.':'☀️ Día despejado, ideal para salir a recorrer los barrios.'));
   out.push(wl>=2?'🚨 Operativo policial: patrulleros peinan la zona donde se vio a un hombre de campera de cuero.':'🚓 La policía asegura que "el barrio está bajo control"... por ahora.');
   const mk=Object.keys(CROPS).filter(k=>!CROPS[k].ill).sort((a,b)=>cropMk(b)-cropMk(a)); out.push('📈 El mercado paga '+CROPS[mk[0]].n+' al '+Math.round(cropMk(mk[0])*100)+'% del precio base; '+CROPS[mk[mk.length-1]].n+' está barato ('+Math.round(cropMk(mk[mk.length-1])*100)+'%).');
   const st=STOCKS.map(([k])=>[k,G.phone.stocks[k]/STOCKS.find(q=>q[0]===k)[2]]).sort((a,b)=>b[1]-a[1]); out.push('💹 Bolsa: '+st[0][0]+' lidera con '+(((st[0][1]-1)*100)>=0?'+':'')+Math.round((st[0][1]-1)*100)+'%. '+st[st.length-1][0]+' cae '+Math.round((st[st.length-1][1]-1)*100)+'%.');
@@ -12544,7 +12544,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     setupMainMenu(); setupBizMap();
     if(/[?&]auto=1/.test(location.search)){ autoStartGame(); if(hasSave() && applySave()) showBanner('💾 Partida cargada'); }
     else showMainMenu();
-    window.__franGloriosoBooted = true;
+    window.__gameBooted = true;
   }catch(err){
     G.bootError = err;
     showFatalError(err);
