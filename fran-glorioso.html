@@ -4486,8 +4486,9 @@ function applySave(){
   let d; try{ d = JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return false; }
   if(!d || d.v!==1) return false;
   const pl=G.player;
-  pl.money=d.money; pl.power=d.power; pl.maxHp=d.maxHp; pl.hp=Math.min(d.maxHp,Math.max(30,d.hp)); pl.dmgMult=d.dmgMult; pl.armor=d.armor||0; pl._hpLevel=d.hpL; pl._dmgLevel=d.dmgL; pl.speedLevel=d.speedL||0;
-  if(d.story) G.story = d.story; pl.train = d.train || pl.train; pl.grenades=d.grenades; pl.medkits=d.medkits; pl.buildingsOwned=d.buildingsOwned||0; if(typeof d.t==='number') G.timeOfDay=d.t;
+  const nm=(v,df)=>Number.isFinite(v)?v:df;   // guardados viejos / incompletos: nunca dejar NaN
+  pl.money=nm(d.money,pl.money); pl.power=nm(d.power,pl.power); pl.maxHp=nm(d.maxHp,pl.maxHp); pl.hp=Math.min(pl.maxHp,Math.max(30,nm(d.hp,pl.maxHp))); pl.dmgMult=nm(d.dmgMult,pl.dmgMult); pl.armor=nm(d.armor,0); pl._hpLevel=nm(d.hpL,0); pl._dmgLevel=nm(d.dmgL,0); pl.speedLevel=nm(d.speedL,0);
+  if(d.story) G.story = d.story; pl.train = d.train || pl.train; pl.grenades=nm(d.grenades,pl.grenades); pl.medkits=nm(d.medkits,pl.medkits); pl.buildingsOwned=d.buildingsOwned||0; if(typeof d.t==='number') G.timeOfDay=d.t;
   if(d.stats) Object.assign(G.stats,d.stats);
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
   if(d.pois) (G.pois||[]).forEach(p=>{ if(d.pois[p.id]) p.state=d.pois[p.id]; });
@@ -4834,6 +4835,7 @@ function buildRouteDressing(route, grp, rand){
 
 function unbuildRouteDetail(route){
   if(!route.built) return; route.built=false;
+  disposeTextures(route.group);
   route.group.traverse(o=>{ if(o.geometry && !Object.values(_wGeo).includes(o.geometry) && !(o.geometry===_unitBox)) o.geometry.dispose(); });
   G.scene.remove(route.group); route.group=null;
   route.trees.forEach(t=>{ const a=G.treeGrid.get(treeCellKey(t.x,t.z)); if(a){ const i=a.indexOf(t); if(i>=0) a.splice(i,1); } }); route.trees=[];
@@ -7584,6 +7586,7 @@ function disposeInteriorContents(){
     if(idx>=0) G.enemies.splice(idx,1);
   });
   st.enemies.length = 0;
+  disposeTextures(st.group);
   st.group.traverse(obj=>{
     if(obj.geometry) obj.geometry.dispose();
     if(obj.material){
@@ -7706,9 +7709,14 @@ function findNearbyBuildingDoor(){
 /* Tears down a district's streamed detail (disposing geometry/materials so
    the GPU actually frees the memory, not just removing it from the scene
    graph) — the "descargar distritos lejanos" half of world streaming. */
+const _TEX_KEYS=['map','emissiveMap','alphaMap','normalMap','bumpMap','roughnessMap','metalnessMap','aoMap','lightMap'];
+function disposeTextures(root){   // liberar texturas (canvas de carteles, ladrillos, ventanas...) al descargar: material.dispose() no las libera
+  root.traverse(o=>{ const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ if(!m) return; _TEX_KEYS.forEach(k=>{ const t=m[k]; if(t && t.isTexture) t.dispose(); }); if(m.uniforms) for(const k in m.uniforms){ const t=m.uniforms[k]&&m.uniforms[k].value; if(t && t.isTexture) t.dispose(); } }); });
+}
 function unbuildBarrioDetail(barrio){
   if(!barrio.detailBuilt) return;
   barrio.detailBuilt = false;
+  disposeTextures(barrio.detailGroup);
   barrio.detailGroup.traverse(obj=>{
     if(obj.geometry) obj.geometry.dispose();
     if(obj.material){
@@ -9715,6 +9723,8 @@ function buildSite(def, st){
 function unbuildSite(def, st){
   if(!st.built) return; st.built=false;
   if(def.unbuild) def.unbuild(st);
+  disposeTextures(st.group);
+  if(st.trial){ st.trial.on=false; const th=document.getElementById('trialHud'); if(th) th.style.display='none'; }   // contrarreloj interrumpida al descargar el sitio
   st.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); });
   G.scene.remove(st.group); st.group=null; st.aabbs=[]; st.anim=[]; st.npcs=[]; st.blds=[];
   refreshGlobalBuildingLists();
@@ -11567,6 +11577,7 @@ function respawnPlayer(){
   const pl=G.player;
   pl.dead=false;
   pl.hp = Math.round(pl.maxHp*0.5);
+  if(G.interior.active){ try{ exitInterior(); }catch(e){ G.interior.active=false; G.interior.building=null; } }   // morir adentro de un edificio: salir del interior antes de reaparecer
   pl.group.position.set(0,0,6);
   pl.velY=0; pl.grounded=true; clearWanted();
   dropRide(); G.vehicle.mounted = false; // falling off/dying always dismounts
@@ -11874,7 +11885,7 @@ function buildPropLot(d){
 }
 function unbuildPropLot(d){
   const st=G.sites['prop_'+d.id]; if(!st||!st.built) return; st.built=false;
-  st.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); G.scene.remove(st.group); st.group=null; st.aabbs=[]; st.vis=null; refreshGlobalBuildingLists();
+  disposeTextures(st.group); st.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); G.scene.remove(st.group); st.group=null; st.aabbs=[]; st.vis=null; refreshGlobalBuildingLists();
 }
 function updateLotVisuals(d,st,force){
   if(!st.vis) return; const P=pst(d.id), N=propPlots(d);
