@@ -5610,24 +5610,62 @@ function facadeMaterial(){
     sh.uniforms.uNight = NIGHT_U;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 fwp = modelMatrix * instanceMatrix * vec4(position,1.0); vWP = fwp.xyz; vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);');
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 fwp = modelMatrix * instanceMatrix * vec4(position,1.0); vWP = fwp.xyz; vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);\nvLP = position; vSc = vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); vCt = (modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;');
+    sh.vertexShader = sh.vertexShader.replace('varying vec3 vWP; varying vec3 vWN;','varying vec3 vWP; varying vec3 vWN; varying vec3 vLP; varying vec3 vSc; varying vec3 vCt;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>','#include <common>\nuniform float uNight;\nvarying vec3 vWP; varying vec3 vWN;\nfloat fh21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }')
+      .replace('#include <common>','#include <common>\nuniform float uNight;\nvarying vec3 vWP; varying vec3 vWN; varying vec3 vLP; varying vec3 vSc; varying vec3 vCt;\nfloat fh21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }')
       .replace('#include <color_fragment>',`#include <color_fragment>
       float fside = step(abs(vWN.y),0.5);
-      float fu = abs(vWN.x)>0.5 ? vWP.z : vWP.x;
+      float fnx = step(.5,abs(vWN.x));
+      float fu = fnx>0.5 ? vWP.z : vWP.x;
       vec2 fcell = vec2(fu/3.6, vWP.y/3.3);
       vec2 fid = floor(fcell); vec2 ff = fract(fcell);
-      float fwin = step(.2,ff.x)*step(ff.x,.8)*step(.3,ff.y)*step(ff.y,.82)*fside*step(1.0,vWP.y);
-      float flit = step(mix(.94,.42,uNight), fh21(fid + floor(vWP.xz*.05)*7.3 + step(.5,abs(vWN.x))));
+      float tall = step(9.5, vSc.y);
+      float gfl = step(vWP.y,3.3)*tall;                       // planta baja comercial (solo edificios altos)
+      float upper = 1.-gfl;
+      vec3 base = diffuseColor.rgb;
+      vec3 trim = clamp(base*1.28+.05,0.,1.);
+      // ventana, marco, parteluz
+      float fwin = step(.2,ff.x)*step(ff.x,.8)*step(.3,ff.y)*step(ff.y,.82)*fside*step(1.0,vWP.y)*upper;
+      float ffrm = step(.13,ff.x)*step(ff.x,.87)*step(.24,ff.y)*step(ff.y,.9)*fside*step(1.0,vWP.y)*upper*(1.-fwin);
+      float fmul = (step(abs(ff.x-.5),.022)+step(abs(ff.y-.58),.02))*fwin;
+      float flit = step(mix(.94,.42,uNight), fh21(fid + floor(vWP.xz*.05)*7.3 + fnx));
       vec3 fglass = mix(vec3(.09,.12,.16), vec3(.95,.74,.4), flit);
-      float fsill = (1.-fwin)*fside*step(ff.y,.3)*step(1.0,vWP.y)*.18;
-      diffuseColor.rgb = mix(diffuseColor.rgb*(1.-fsill), fglass, fwin);
-      diffuseColor.rgb *= mix(.7,1.,smoothstep(0.,3.,vWP.y));
-      vec3 fem = fglass*fwin*flit*mix(.06,.95,uNight);`)
+      fglass = mix(fglass, vec3(.42,.54,.66), (1.-flit)*(1.-uNight)*smoothstep(.3,.82,ff.y)*.55);   // reflejo del cielo
+      // vidriera del local (planta baja) con toldo de color
+      float gx = step(.07,ff.x)*step(ff.x,.93), gy = step(.08,ff.y)*step(ff.y,.7);
+      float gwin = gx*gy*fside*gfl;
+      float gawn = step(.74,ff.y)*step(ff.y,.97)*fside*gfl;
+      vec3 awn = mix(vec3(.74,.16,.16), vec3(.12,.36,.62), step(.33,fh21(floor(vCt.xz*.37))));
+      awn = mix(awn, vec3(.12,.5,.3), step(.66,fh21(floor(vCt.xz*.37)+3.1)));
+      awn *= mix(.78,1.,step(.5,fract(fu*1.1)));
+      float glit = step(mix(.9,.3,uNight), fh21(fid*1.7+floor(vCt.xz)));
+      vec3 sglass = mix(vec3(.1,.14,.18), vec3(1.,.82,.5), glit);
+      // cornisa superior, esquinas y repisas de piso
+      float dtop = (.5-vLP.y)*vSc.y;
+      float cornice = step(dtop,.5)*fside;
+      float undersh = step(.5,dtop)*step(dtop,1.05)*fside;
+      float fcoord = fnx>0.5 ? vSc.z : vSc.x; float fl = fnx>0.5 ? vLP.z : vLP.x;
+      float quoin = step((.5-abs(fl/(fnx>0.5? 1.:1.)))*fcoord, .55)*fside*tall;
+      float ledge = step(ff.y,.05)*fside*step(3.4,vWP.y);
+      vec3 wall = base;
+      wall = mix(wall, trim, quoin*.9);
+      wall = mix(wall, trim*1.05, cornice);
+      wall *= 1.-undersh*.16;
+      wall *= 1.-ledge*.14;
+      wall *= .95+.1*fh21(floor(vWP.xz*.8)+floor(vWP.y*.6));
+      wall = mix(wall, trim, ffrm);
+      wall = mix(wall, trim*.8, gfl*fside*(1.-gwin)*(1.-gawn)*step(.1,ff.y)*.0);
+      vec3 col = mix(wall, fglass, fwin);
+      col = mix(col, trim*.6, fmul);
+      col = mix(col, sglass, gwin);
+      col = mix(col, awn, gawn);
+      diffuseColor.rgb = col;
+      diffuseColor.rgb *= mix(.68,1.,smoothstep(0.,3.,vWP.y));
+      vec3 fem = fglass*fwin*(1.-fmul)*flit*mix(.06,.95,uNight) + sglass*gwin*glit*mix(.05,.9,uNight);`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += fem;');
   };
-  m.customProgramCacheKey = ()=>'facade-v2';
+  m.customProgramCacheKey = ()=>'facade-v3';
   return _facadeMat = m;
 }
 
@@ -5774,19 +5812,21 @@ function buildDistrictLots(barrio, rand, identity, plazaR, park, placed){
     }
   }
   if(!lots.length) return;
-  const nHouse = lots.filter(l=>l.house).length, nBlock = lots.length-nHouse;
+  // torres altas: coronamiento escalonado (retranqueo), con su propio techo
+  lots.forEach((l,i)=>{ if(!l.house && l.h>30){ const tr=makeSeededRandom(hashString(barrio.id+'_tier'+i)); if(tr()<.6){ l.tier={ h:l.h*(.14+tr()*.1), k:.62+tr()*.14 }; if(l.h>60 && tr()<.5) l.tier.h2=l.tier.h*.6; } } });
+  const nHouse = lots.filter(l=>l.house).length, nBlock = lots.length-nHouse, nTier = lots.reduce((a,l)=>a+(l.tier?(l.tier.h2?2:1):0),0);
   if(!_unitBox){
     _unitBox = new THREE.BoxGeometry(1,1,1);
     _unitCone = new THREE.ConeGeometry(.7071,1,4,1); _unitCone.rotateY(Math.PI/4);
     _roofMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.85});
     _capMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.9});
   }
-  const walls = instancedFrom(_unitBox, facadeMaterial(), lots.length);
+  const walls = instancedFrom(_unitBox, facadeMaterial(), lots.length+nTier);
   walls.castShadow = true; walls.receiveShadow = true;
   const roofs = nHouse ? instancedFrom(_unitCone, _roofMat, nHouse) : null;
   const caps = nBlock ? instancedFrom(_unitBox, _capMat, nBlock*2) : null;
   if(roofs) roofs.castShadow = true;
-  let ri=0, ci=0;
+  let ri=0, ci=0, ti=lots.length; const roofProps={tank:[],ant:[],ac:[],chim:[]};
   lots.forEach((l,i)=>{
     const base = identity.wallPalette[Math.floor(rand()*identity.wallPalette.length)];
     const col = new THREE.Color(base).multiplyScalar(.9+rand()*.2);
@@ -5797,14 +5837,29 @@ function buildDistrictLots(barrio, rand, identity, plazaR, park, placed){
     if(l.house){
       const rh = 1.8+rand()*1.3;
       setInst(roofs,ri++,l.x,l.h+rh/2,l.z,l.w*1.08,rh,l.d*1.08,0,roofCol);
+      if(rand()<.5) roofProps.chim.push({x:l.x+(rand()-.5)*l.w*.5,y:l.h+rh*.55,z:l.z+(rand()-.5)*l.d*.4});
     } else {
-      setInst(caps,ci++,l.x,l.h+.3,l.z,l.w*1.02,.6,l.d*1.02,0,shadeColor(roofCol,.1));
-      setInst(caps,ci++,l.x+(rand()-.5)*l.w*.3,l.h+1.2,l.z+(rand()-.5)*l.d*.3,l.w*.28,1.2,l.d*.28,0,0x55575c);
+      let topH=l.h, tw=l.w, td=l.d;
+      if(l.tier){ const t=l.tier; tw=l.w*t.k; td=l.d*t.k; setInst(walls,ti++,l.x,l.h+t.h/2,l.z,tw,t.h,td,0,col); topH=l.h+t.h; setInst(caps,ci++,l.x,topH+.3,l.z,tw*1.03,.6,td*1.03,0,shadeColor(roofCol,.1));
+        if(t.h2){ const w2=tw*.7, d2=td*.7; setInst(walls,ti++,l.x,topH+t.h2/2,l.z,w2,t.h2,d2,0,col); topH+=t.h2; } }
+      setInst(caps,ci++,l.x,topH+.3,l.z,(topH>l.h?tw*(l.tier&&l.tier.h2?.7:1):l.w)*1.02,.6,(topH>l.h?td*(l.tier&&l.tier.h2?.7:1):l.d)*1.02,0,shadeColor(roofCol,.1));
+      setInst(caps,ci++,l.x+(rand()-.5)*l.w*.3,topH+1.2,l.z+(rand()-.5)*l.d*.3,l.w*.28*(topH>l.h?.5:1),1.2,l.d*.28*(topH>l.h?.5:1),0,0x55575c);
+      { const pr=makeSeededRandom(hashString(barrio.id+'_rp'+i)), q=pr(), ox=(pr()-.5)*l.w*.45, oz=(pr()-.5)*l.d*.45, ty=topH+.6;
+        if(q<.28 && l.h<70) roofProps.tank.push({x:l.x+ox,y:ty,z:l.z+oz});
+        else if(q<.5) roofProps.ant.push({x:l.x+ox,y:ty,z:l.z+oz});
+        if(pr()<.6){ roofProps.ac.push({x:l.x-ox*.8,y:ty,z:l.z-oz*.8,ry:pr()*3}); roofProps.ac.push({x:l.x-ox*.8+1.6,y:ty,z:l.z-oz*.8+.4,ry:pr()*3}); } }
     }
     placed.push({x:l.x,z:l.z,hw:l.w/2,hd:l.d/2});
     barrio.buildingAABBs.push({minX:l.x-l.w/2-.3,maxX:l.x+l.w/2+.3,minZ:l.z-l.d/2-.3,maxZ:l.z+l.d/2+.3});
   });
   barrio._lots = lots;
+  // detalles de azotea (instanciados): tanques de agua, antenas, equipos de aire y chimeneas
+  { const mk=(name,arr,mkGeo,mat)=>{ if(!arr.length) return; const m=instancedFrom(wGeo(name,mkGeo),mat,arr.length); arr.forEach((q,k)=>setInst(m,k,q.x,q.y,q.z,1,1,1,q.ry||0)); m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; m.castShadow=true; grp.add(m); };
+    const vm=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.7, metalness:.25});
+    mk('rpTank',roofProps.tank,()=>{ const a=new THREE.CylinderGeometry(1.1,1.1,1.8,10); a.translate(0,1.7,0); const c=new THREE.ConeGeometry(1.2,.5,10); c.translate(0,2.85,0); const parts=[{geo:a,color:0x8a6a4a},{geo:c,color:0x5a4a3a}]; [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]].forEach(([x,z])=>parts.push(gBox(.12,.9,.12,x,.45,z,0x444850))); return mergeGeoms(parts); },vm);
+    mk('rpAnt',roofProps.ant,()=>mergeGeoms([gBox(.1,5.5,.1,0,2.75,0,0x55585e),gBox(1.6,.08,.08,0,4.6,0,0x55585e),gBox(1.1,.08,.08,0,3.8,0,0x55585e),gBox(.5,.5,.5,0,.25,0,0x44484e),gBox(.16,.16,.16,0,5.6,0,0xff3a2a)]),vm);
+    mk('rpAC',roofProps.ac,()=>mergeGeoms([gBox(1.5,.9,1.1,0,.45,0,0xb8bcc2),gBox(1.2,.06,.8,0,.93,0,0x8a8e96),gBox(.9,.5,.04,0,.45,.57,0x50545c)]),vm);
+    mk('rpChim',roofProps.chim,()=>mergeGeoms([gBox(.7,1.5,.7,0,.75,0,0x8a5a48),gBox(.9,.14,.9,0,1.55,0,0x5a4a44)]),vm); }
   [walls,roofs,caps].forEach(m=>{ if(!m) return; m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; grp.add(m); });
   barrio.buildingMeshes.push(walls);
 }
