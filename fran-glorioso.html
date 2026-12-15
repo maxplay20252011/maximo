@@ -8649,7 +8649,8 @@ function setupTouchControls(){
   const jumpBtn = document.getElementById('jumpBtn');
   const JOY_RADIUS = 50;
   let joyId=null, joyCenter={x:0,y:0};
-  let lookId=null, lookLast={x:0,y:0}, pinchId=null, pinchPos={}, pinchD=0;
+  let lookId=null, lookLast={x:0,y:0}, pinchId=null, pinchPos={}, pinchD=0, lookStart={x:0,y:0}, lookMoved=false;
+  const LOOK_SLOP=9, JOY_DEAD=7; // margen: apretar fuerte corre la yema unos px y no debe girar la cámara
 
   lookZone.addEventListener('pointerdown', e=>{
     if(!G.playing || G.menuState!=='none') return;
@@ -8662,13 +8663,13 @@ function setupTouchControls(){
       joyKnob.style.transform = 'translate(-50%,-50%)';
       lookZone.setPointerCapture(e.pointerId);
     } else if(e.clientX >= innerWidth*0.5 && lookId===null){
-      lookId = e.pointerId;
+      lookId = e.pointerId; lookMoved = false; lookStart = {x:e.clientX, y:e.clientY};
       lookLast = {x:e.clientX, y:e.clientY};
       pinchPos[e.pointerId] = {x:e.clientX, y:e.clientY};
       lookZone.setPointerCapture(e.pointerId);
     } else if(e.clientX >= innerWidth*0.5 && lookId!==null && pinchId===null){
       // segundo dedo a la derecha: pellizcar para acercar/alejar la cámara
-      pinchId = e.pointerId; pinchPos[e.pointerId] = {x:e.clientX, y:e.clientY};
+      pinchId = e.pointerId; lookMoved = true; pinchPos[e.pointerId] = {x:e.clientX, y:e.clientY};
       const a=pinchPos[lookId], b=pinchPos[pinchId]; pinchD = a&&b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
       lookZone.setPointerCapture(e.pointerId);
     }
@@ -8679,8 +8680,8 @@ function setupTouchControls(){
       const d=Math.hypot(dx,dy);
       if(d>JOY_RADIUS){ dx=dx/d*JOY_RADIUS; dy=dy/d*JOY_RADIUS; }
       joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      G.input.jx = dx/JOY_RADIUS;
-      G.input.jy = dy/JOY_RADIUS;
+      if(d<JOY_DEAD){ G.input.jx=0; G.input.jy=0; }
+      else { const m=(Math.hypot(dx,dy)-JOY_DEAD)/(JOY_RADIUS-JOY_DEAD), L=Math.hypot(dx,dy)||1; G.input.jx=dx/L*m; G.input.jy=dy/L*m; }
     } else if(pinchId!==null && (e.pointerId===lookId || e.pointerId===pinchId)){
       pinchPos[e.pointerId] = {x:e.clientX, y:e.clientY};
       const a=pinchPos[lookId], b=pinchPos[pinchId];
@@ -8688,6 +8689,10 @@ function setupTouchControls(){
       lookLast = {x:pinchPos[lookId].x, y:pinchPos[lookId].y};
     } else if(e.pointerId===lookId){
       pinchPos[e.pointerId] = {x:e.clientX, y:e.clientY};
+      if(!lookMoved){
+        if(Math.hypot(e.clientX-lookStart.x, e.clientY-lookStart.y) < LOOK_SLOP) return;
+        lookMoved = true; lookLast = {x:e.clientX, y:e.clientY}; return;
+      }
       const dx=e.clientX-lookLast.x, dy=e.clientY-lookLast.y;
       // Touch drags cover less screen distance than a mouse swipe, so scale
       // the same base sensitivity up a bit (feel free to tune this multiplier).
@@ -8701,7 +8706,7 @@ function setupTouchControls(){
     } else if(e.pointerId===pinchId){
       pinchId=null; delete pinchPos[e.pointerId];
     } else if(e.pointerId===lookId){
-      lookId=null; delete pinchPos[e.pointerId]; if(pinchId!==null){ lookId=pinchId; pinchId=null; lookLast=pinchPos[lookId]||lookLast; }
+      lookId=null; delete pinchPos[e.pointerId]; if(pinchId!==null){ lookId=pinchId; pinchId=null; lookMoved=true; lookLast=pinchPos[lookId]||lookLast; }
     }
   }
   lookZone.addEventListener('pointerup', releasePointer);
