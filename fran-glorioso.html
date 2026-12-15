@@ -5,7 +5,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ElFran">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <title>ElFran: Imperio de Barrio</title>
@@ -20,7 +21,8 @@
   --font-display:'Bebas Neue','Oswald',Impact,'Arial Narrow',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
-html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--font-ui);}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--font-ui);overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;}
+body{position:fixed;inset:0;}
 canvas#gameCanvas{display:block;position:fixed;inset:0;outline:none;cursor:crosshair;}
 .hidden{display:none !important;}
 button{font-family:inherit;cursor:pointer;border:none;outline:none;touch-action:manipulation;}
@@ -12658,7 +12660,26 @@ function fitScreen(){
   document.documentElement.style.setProperty('--ui', s.toFixed(3));
   if(G.renderer && typeof onResize==='function') onResize();
 }
+/* iPhone: Safari ignora user-scalable=no. Sin esto un pellizco, un doble toque o un toque en el borde acerca / corre toda la pantalla. */
+function lockPageGestures(){
+  const stop=e=>{ e.preventDefault(); };
+  ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev, stop, {passive:false}));
+  document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); }, {passive:false});
+  document.addEventListener('dblclick', stop, {passive:false});
+  document.addEventListener('contextmenu', e=>{ if(isTouchDevice) e.preventDefault(); });
+  // si la pagina quedo con zoom o desplazada, vuelve a 1x y a (0,0)
+  const meta=document.querySelector('meta[name="viewport"]'); const base=meta?meta.content:'';
+  const reset=()=>{ const vv=window.visualViewport; if(!vv) return;
+    if(vv.scale>1.02 || vv.offsetLeft>1 || vv.offsetTop>1){
+      if(meta){ meta.content=base.replace(/maximum-scale=[^,]+/,'maximum-scale=1.0')+',minimum-scale=1.0'; setTimeout(()=>{ meta.content=base; },120); }
+      try{ window.scrollTo(0,0); }catch(e){}
+    } };
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize',reset); window.visualViewport.addEventListener('scroll',reset); }
+  window.addEventListener('scroll',()=>{ try{ window.scrollTo(0,0); }catch(e){} },{passive:true});
+  setInterval(reset,1500);
+}
 function setupFullscreen(){
+  try{ lockPageGestures(); }catch(e){}
   ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev, ()=>{ updateFullBtn(); fitScreen(); setTimeout(fitScreen,150); }));
   window.addEventListener('orientationchange', ()=>setTimeout(fitScreen,250));
   if(window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
