@@ -530,8 +530,10 @@ select option{background:#14141c;}
 .pplot span{font-size:1.5rem}
 .pplot.rdy{border-color:#58c27d;box-shadow:0 0 10px rgba(88,194,125,.45)}
 /* phone */
-#phoneUI{background:rgba(5,6,10,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center}
-.phone{width:min(372px,96vw);height:min(760px,94vh);border-radius:46px;background:#07080c;border:3px solid #2b303c;box-shadow:0 0 0 2px #0b0c10,0 24px 70px rgba(0,0,0,.65),inset 0 0 0 5px #0f1118;padding:11px;display:flex;position:relative}
+#phoneUI{background:rgba(5,6,10,.38);align-items:center;justify-content:center;-webkit-backdrop-filter:none;backdrop-filter:none}
+.phoneX{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(12,13,18,.85);color:#fff;font:700 1.1rem system-ui,sans-serif;cursor:pointer;z-index:5}
+@media (orientation:landscape) and (max-height:560px){#phoneUI{align-items:flex-end;justify-content:center;padding:0 calc(58px + env(safe-area-inset-right,0px)) 0 0;background:rgba(5,6,10,.18)}.phone{height:calc(var(--vh,1vh)*96)!important;width:min(300px,38vw)!important}.phClock{font-size:2.4rem}.phIco{width:44px;height:44px;font-size:1.4rem}}
+.phone{width:min(372px,96vw,calc(var(--vh,1vh)*84*.49));height:min(740px,calc(var(--vh,1vh)*88));border-radius:46px;background:#07080c;border:3px solid #2b303c;box-shadow:0 0 0 2px #0b0c10,0 24px 70px rgba(0,0,0,.65),inset 0 0 0 5px #0f1118;padding:11px;display:flex;position:relative}
 .phone:before{content:'';position:absolute;top:15px;left:50%;transform:translateX(-50%);width:84px;height:22px;background:#000;border-radius:14px;z-index:3}
 .phScreen{flex:1;border-radius:36px;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,#2b3a6b 0%,#171a2e 45%,#0c0d16 100%);display:flex;flex-direction:column;color:#fff;font-family:system-ui,sans-serif;position:relative}
 .phStatus{display:flex;justify-content:space-between;padding:14px 26px 4px;font:700 .72rem system-ui,sans-serif;z-index:2}
@@ -852,7 +854,7 @@ body.in-car #flipBtnHud{display:none !important;}
 
 <!-- Business Menu (robar / comprar / mejorar un negocio) -->
 <div id="propUI" class="overlay hidden"><div class="panel"><div class="title-main gold-text" id="propTitle" style="font-size:1.7rem;"></div><div class="title-sub" id="propSub" style="font-size:.8rem;letter-spacing:1px;margin-top:4px;"></div><div id="propBody"></div><button id="propClose" class="mini-btn" style="margin-top:10px;">Cerrar</button></div></div>
-<div id="phoneUI" class="overlay hidden"><div class="phone"><div class="phScreen" id="phScreen"></div></div></div>
+<div id="phoneUI" class="overlay hidden"><button class="phoneX" id="phoneClose" aria-label="Cerrar celular">✕</button><div class="phone"><div class="phScreen" id="phScreen"></div></div></div>
 <div id="bizMenu" class="overlay hidden">
   <div class="panel" style="max-width:640px;">
     <div class="title-main gold-text" id="bizTitle" style="font-size:2rem;">NEGOCIO</div>
@@ -1317,7 +1319,7 @@ function initScene(){
   G.renderer.toneMapping = THREE.ACESFilmicToneMapping; G.renderer.toneMappingExposure = 1.08;
 
   // camera
-  G.camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 550);
+  G.camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .5, 550);
   updateOrbitCamera(0);
 
   G.clock = new THREE.Clock();
@@ -3638,7 +3640,7 @@ function applyCockpitVisibility(veh){
 function setCockpit(on, silent){
   const was = !!G.cockpit; G.cockpit = !!on; if(was===G.cockpit && !silent) return;
   applyCockpitVisibility(G.vehicle); updateCamBtn();
-  if(G.camera){ if(G.cockpit){ G.camera.near=.06; } else G.camera.near=.3; G.camera.updateProjectionMatrix(); }
+  if(G.camera){ if(G.cockpit){ G.camera.near=.06; } else G.camera.near=.5; G.camera.updateProjectionMatrix(); }
 }
 function toggleCockpitView(){
   const v=G.vehicle; if(!G.playing || G.menuState!=='none' || !v || !v.mounted || v.kind!=='car') return;
@@ -4367,6 +4369,10 @@ function drawMinimap(){
   (G.routes||[]).forEach(r=>{ let on=false; ctx.beginPath(); for(let i=0;i<r.pts.length;i+=2){ const pt=r.pts[i]; if(Math.abs(pt.x-pp.x)>R*1.4||Math.abs(pt.z-pp.z)>R*1.4){ on=false; continue; } const q=P(pt.x,pt.z); if(on) ctx.lineTo(q[0],q[1]); else { ctx.moveTo(q[0],q[1]); on=true; } } ctx.stroke(); });
   (G.pois||[]).forEach(poi=>{ if(Math.abs(poi.x-pp.x)>R*1.3||Math.abs(poi.z-pp.z)>R*1.3) return; const q=P(poi.x,poi.z); ctx.fillStyle = poi.state==='done' ? '#666' : '#c77dff'; ctx.beginPath(); ctx.arc(q[0],q[1],5,0,6.3); ctx.fill(); ctx.fillStyle='#111'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center'; ctx.fillText('?',q[0],q[1]+3.2); });
   if(G.nav&&G.nav.pts){ const pts=G.nav.pts, i0=G.nav.i||0; ctx.save(); ctx.beginPath(); ctx.arc(75,75,73,0,6.3); ctx.clip(); ctx.beginPath(); for(let i=i0;i<pts.length;i+=3){ const q=P(pts[i].x,pts[i].z); i===i0?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]); } ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=5; ctx.stroke(); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=3; ctx.setLineDash([7,5]); ctx.lineDashOffset=-(performance.now()/60)%12; ctx.stroke(); ctx.restore(); }
+  // sites (gym, parks, airfields, car centre...) and your properties, at their real world positions
+  SITES.forEach(d=>{ if(Math.abs(d.x-pp.x)>R*1.3||Math.abs(d.z-pp.z)>R*1.3) return; const q=P(d.x,d.z); if(Math.hypot(q[0]-75,q[1]-75)>72) return; const st=siteState(d.id), own=d.bldKey&&st.bld?st.bld.owned:st.owned;
+    ctx.fillStyle=own?'#ffd23f':'#3ddc84'; ctx.strokeStyle='#000'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(q[0],q[1],6,0,6.3); ctx.fill(); ctx.stroke(); ctx.font='9px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#000'; ctx.fillText(SITE_ICON[d.id]||'•',q[0],q[1]+3.2); });
+  PROPS.forEach(d=>{ const pq=propPos(d); if(!pq||Math.abs(pq.x-pp.x)>R*1.3||Math.abs(pq.z-pp.z)>R*1.3) return; const q=P(pq.x,pq.z); if(Math.hypot(q[0]-75,q[1]-75)>72) return; ctx.fillStyle=pst(d.id).own?'#58c27d':'#ff9f0a'; ctx.strokeStyle='#000'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(q[0],q[1],4.5,0,6.3); ctx.fill(); ctx.stroke(); });
   G.enemies.forEach(e=>{ if(!e.alive) return; const q=P(e.group.position.x,e.group.position.z); if(q[0]<-4||q[0]>W+4||q[1]<-4||q[1]>W+4) return; ctx.fillStyle='#ff4a4a'; ctx.beginPath(); ctx.arc(q[0],q[1],2.2,0,6.3); ctx.fill(); });
   G.friends.forEach(f=>{ const q=P(f.group.position.x,f.group.position.z); ctx.fillStyle='#4aff8a'; ctx.beginPath(); ctx.arc(q[0],q[1],2.2,0,6.3); ctx.fill(); });
   G.pickups.forEach(p=>{ const q=P(p.m.position.x,p.m.position.z); ctx.fillStyle='#9fe8ff'; ctx.fillRect(q[0]-1.5,q[1]-1.5,3,3); });
@@ -5232,14 +5238,18 @@ function carGeometry(kind){
   if(kind==='pickup'){ [-1,1].forEach(sx=>paint.push(gBox(.07,K.top-belt,.1, sx*(W/2-.05),(K.top+belt)/2-.02,-.34,0xffffff))); paint.push(gBox(W-.1,.07,.1, 0,K.top-.06,-.28,0xffffff)); glassExtra=[gBox(W-.2,K.top-belt-.16,.02, 0,(K.top+belt)/2-.03,-.34,0x3a5468)]; }  // rear cab wall + window
   paint.push(gBox(W+.06,.12,.5, 0,.5,K.wz[0],0xffffff)); // fender flare hides wheel-top gaps
   paint.push(gBox(W+.06,.12,.5, 0,.5,K.wz[1],0xffffff));
-  var glassExtra=glassExtra||[]; const glass = [ gProfile(K.side, W+.03, 0x3a5468), gSlab(W-.2, K.ws[0], K.ws[1], .012, 0x3a5468) ].concat(glassExtra);
+  var glassExtra=glassExtra||[];
+  // side glass: keep only the part above the beltline (the profile dips into the rear quarter panel and showed as a dark slab over the rear wheel)
+  const clipAbove=(poly,y)=>{ const out=[]; for(let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length], ina=a[1]>=y, inb=b[1]>=y; if(ina) out.push(a); if(ina!==inb){ const t=(y-a[1])/(b[1]-a[1]); out.push([a[0]+(b[0]-a[0])*t, y]); } } return out; };
+  const sideGlass = (hollow && kind!=='bus') ? clipAbove(K.side, belt+.01) : K.side;
+  const glass = [ (sideGlass.length>=3?gProfile(sideGlass, W+.03, 0x3a5468):gProfile(K.side, W+.03, 0x3a5468)), gSlab(W-.2, K.ws[0], K.ws[1], .012, 0x3a5468) ].concat(glassExtra);
   if(K.rg) glass.push(gSlab(W-.2, K.rg[0], K.rg[1], .012, 0x3a5468));
   paint.push(gBox(W+.06, K.top-K.side[1][1]+.0, .09, 0, (K.top+K.side[1][1])/2-.02, K.pillar, 0xffffff)); // B pillar
   const trim = [], lamps = [];
   const wx = W/2-.07;
   const wheelSet=new Set(), wheelDefs=[];
   [[1,K.wz[0]],[-1,K.wz[0]],[1,K.wz[1]],[-1,K.wz[1]]].forEach(([sx,z],wi)=>{
-    trim.push(gCylX(K.wr+.09,.1,16,sx*(W/2-.12),K.wr,z,0x070708));   // dark wheel arch
+    trim.push(gCylX(K.wr+.035,.1,16,sx*(W/2-.2),K.wr,z,0x070708));   // dark wheel arch (kept inside the bodywork so it never pokes through the fender)
     const wp=[]; gWheel(wp, sx, wx, K.wr, z, K.wr); wp.forEach(q=>{ trim.push(q); wheelSet.add(q); });
     // separate copy centred on the axle so the wheel can spin/steer
     const centred=wp.map(q=>{ const gg=q.geo.clone(); gg.translate(-sx*wx,-K.wr,-z); return {geo:gg,color:q.color}; });
@@ -5348,7 +5358,7 @@ function carInteriorParts(kind, variant, withWheel){
   P.push(gBox(.22,.09,zf-zr, 0,floor+.06,(zf+zr)/2, st.carpet));                        // transmission tunnel
   [-1,1].forEach(s=>{ P.push(gBox(.1,.07,zf-zr, s*(hw-.13),floor+.04,(zf+zr)/2, 0x2c2d31)); P.push(gBox(.07,.02,zf-zr-.1, s*(hw-.13),floor+.085,(zf+zr)/2, st.trim)); }); // door sills + kick plates
   // rear wheel arches poke into the cabin: cover them with carpeted housings
-  [-1,1].forEach(s=>{ P.push(gBox(.34,.36,.9, s*(hw-.17),floor+.18,K.wz[1], st.carpet)); });
+  [-1,1].forEach(s=>{ P.push(gBox(.3,.34,.9, s*(hw-.3),floor+.17,K.wz[1], st.carpet));  /* inside the bodywork: was flush with the outer skin (z-fighting black patch) */ });
   // --- door panels (inner skins)
   [-1,1].forEach(s=>{
     const x=s*(hw-.075);
@@ -5531,10 +5541,10 @@ function vehicleEnvTex(){
   if(_envTex) return _envTex;
   const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
   const sky=x.createLinearGradient(0,0,0,128); sky.addColorStop(0,'#3d79d4'); sky.addColorStop(.6,'#9cc4ee'); sky.addColorStop(1,'#e8f1fa'); x.fillStyle=sky; x.fillRect(0,0,512,128);
-  const gnd=x.createLinearGradient(0,128,0,256); gnd.addColorStop(0,'#6d6a64'); gnd.addColorStop(1,'#2a2b2f'); x.fillStyle=gnd; x.fillRect(0,128,512,128);
+  const gnd=x.createLinearGradient(0,128,0,256); gnd.addColorStop(0,'#8a8780'); gnd.addColorStop(1,'#5c5d62'); x.fillStyle=gnd; x.fillRect(0,128,512,128);
   const sun=x.createRadialGradient(130,40,2,130,40,46); sun.addColorStop(0,'rgba(255,250,225,1)'); sun.addColorStop(.3,'rgba(255,236,190,.7)'); sun.addColorStop(1,'rgba(255,236,190,0)'); x.fillStyle=sun; x.fillRect(0,0,512,128);
   x.fillStyle='rgba(255,255,255,.75)'; [[300,52,70,10],[400,70,54,8],[40,60,60,9]].forEach(q=>x.fillRect(q[0],q[1],q[2],q[3]));   // soft-box streaks
-  x.fillStyle='rgba(20,22,26,.55)'; for(let i=0;i<22;i++){ const bx=Math.random()*512, bw=14+Math.random()*28, bh=10+Math.random()*34; x.fillRect(bx,128-bh,bw,bh); }  // skyline silhouettes
+  x.fillStyle='rgba(150,158,168,.22)'; for(let i=0;i<22;i++){ const bx=(i*23.3)%512, bw=14+(i*7%20), bh=8+(i*11%18); x.fillRect(bx,128-bh,bw,bh); }  // soft skyline (light, never dark: dark blocks showed up as black patches on flat panels)
   const t=new THREE.CanvasTexture(c); t.mapping=THREE.EquirectangularReflectionMapping; t.colorSpace=THREE.SRGBColorSpace; return _envTex=t;
 }
 function vehEnv(mat,k){ mat.envMap=vehicleEnvTex(); mat.envMapIntensity=k||1; mat.userData.envK=k||1; ENV_MATS.push(mat); return mat; }
@@ -5826,8 +5836,8 @@ function buildDistrictRoads(barrio){
   const dash = instancedFrom(dashGeo, dashMat, segs); let si=0;
   for(let a=0;a<N;a++) for(let k=0;k<N-1;k++){
     const mid = (g.offs[k]+g.offs[k+1])/2;
-    setInst(dash,si++, barrio.x+g.offs[a], .17, barrio.z+mid, 1,1,1, 0);
-    setInst(dash,si++, barrio.x+mid, .17, barrio.z+g.offs[a], 1,1,1, Math.PI/2);
+    setInst(dash,si++, barrio.x+g.offs[a], .205, barrio.z+mid, 1,1,1, 0);
+    setInst(dash,si++, barrio.x+mid, .205, barrio.z+g.offs[a], 1,1,1, Math.PI/2);
   }
   dash.instanceMatrix.needsUpdate = true; dash.renderOrder=2; grp.add(dash);
   // zebra crossings on all four sides of every intersection
@@ -5838,8 +5848,8 @@ function buildDistrictRoads(barrio){
   for(let i=0;i<N;i++) for(let j=0;j<N;j++){
     const X=barrio.x+g.offs[i], Z=barrio.z+g.offs[j];
     [-1,1].forEach(s=>{
-      setInst(zeb,zi++, X, .18, Z+s*c, 1,1,1, 0);          // crosses the north-south road
-      setInst(zeb,zi++, X+s*c, .18, Z, 1,1,1, Math.PI/2);  // crosses the east-west road
+      setInst(zeb,zi++, X, .23, Z+s*c, 1,1,1, 0);          // crosses the north-south road
+      setInst(zeb,zi++, X+s*c, .23, Z, 1,1,1, Math.PI/2);  // crosses the east-west road
     });
   }
   zeb.instanceMatrix.needsUpdate = true; zeb.renderOrder=3; grp.add(zeb);
@@ -6546,10 +6556,18 @@ function updateSignals(){
 }
 
 /* Builds one district's layout, streets, buildings, traffic and people into barrio.detailGroup. */
-function buildBarrioDetail(barrio){
-  if(barrio.detailBuilt) return;
+/* A district is built as a generator: stream-in runs it a slice per frame (no 200 ms hitch), everything else (fast travel, load, tests) drains it synchronously. */
+function buildBarrioDetail(barrio){ if(barrio._job){ finishBarrioJob(barrio); return; } if(barrio.detailBuilt) return; const it=_bbGen(barrio); while(!it.next().done); }
+function startBarrioJob(barrio){ if(barrio.detailBuilt||barrio._job) return; barrio._job=_bbGen(barrio); (G._jobs=G._jobs||[]).push(barrio); barrio._job.next(); }
+function finishBarrioJob(barrio){ const it=barrio._job; if(!it) return; while(!it.next().done); }
+function stepBarrioJobs(budget){
+  const js=G._jobs; if(!js||!js.length) return; const t0=performance.now(); let any=false;
+  while(js.length && (!any || performance.now()-t0<budget)){ const b=js[0]; any=true; if(!b._job){ js.shift(); continue; } const _s=performance.now(); const r=b._job.next(); G._stepMax=Math.max(G._stepMax||0,performance.now()-_s); if(r.done){ js.shift(); refreshGlobalBuildingLists(); } }
+}
+function* _bbGen(barrio){
   ensureShared();
   barrio.detailBuilt = true;
+  try{
   barrio.traffic = [];
   const rand = makeSeededRandom(hashString(barrio.id));                 // park + conquerable layout (first build only)
   const rLots = makeSeededRandom(hashString(barrio.id+'_lots'));         // houses/blocks (stable across rebuilds)
@@ -6568,8 +6586,8 @@ function buildBarrioDetail(barrio){
   const blockW = grid.pitch-2*CITY.edge-2.4;
   const parkR = Math.max(9, blockW*(identity.parkSize>=1 ? .47 : .36));
 
-  buildDistrictRoads(barrio);
-  addParkZone(barrio, parkCX, parkCZ, parkR, rLots, identity);
+  buildDistrictRoads(barrio); yield;
+  addParkZone(barrio, parkCX, parkCZ, parkR, rLots, identity); yield;
 
   // Home is player territory — all decoration. Rival districts also get real,
   // conquerable buildings with interiors (see instantiateBuildingMesh()).
@@ -6577,28 +6595,30 @@ function buildBarrioDetail(barrio){
     barrio.buildings = generateDistrictBuildings(barrio, rand, half, plazaR+8, parkCX, parkCZ, parkR);
     applySavedBuildings(barrio);
   }
+  yield;
   const placed = barrio.buildings ? barrio.buildings.map(b=>({x:b.x, z:b.z, hw:b.w/2+1, hd:b.d/2+1})) : [];
-  planZones(barrio, grid, plazaR, {x:parkCX,z:parkCZ,r:parkR}, placed);
-  buildDistrictLots(barrio, rLots, identity, plazaR, {x:parkCX,z:parkCZ,r:parkR}, placed);
-  buildStreetFurniture(barrio, rFurn, identity);
-  buildStreetProps(barrio, rFurn, identity);
-  buildParkedCars(barrio, rFurn, identity, placed);
-  buildZoneMeshes(barrio); spawnZoneEnemies(barrio);
+  planZones(barrio, grid, plazaR, {x:parkCX,z:parkCZ,r:parkR}, placed); yield;
+  buildDistrictLots(barrio, rLots, identity, plazaR, {x:parkCX,z:parkCZ,r:parkR}, placed); yield;
+  buildStreetFurniture(barrio, rFurn, identity); yield;
+  buildStreetProps(barrio, rFurn, identity); yield;
+  buildParkedCars(barrio, rFurn, identity, placed); yield;
+  buildZoneMeshes(barrio); spawnZoneEnemies(barrio); yield;
   if(barrio.buildings){
-    barrio.buildings.forEach(b=>instantiateBuildingMesh(b));
+    for(let i=0;i<barrio.buildings.length;i++){ instantiateBuildingMesh(barrio.buildings[i]); if(i%3===2) yield; }
     if(barrio.id==='central') spawnCentralAllies(barrio, plazaR);
   }
   // living city: people on the sidewalks, traffic on the streets
   const PED_DENSITY = { plaza:1, residencialAlto:1, industrial:.55, comercial:1.5, residencialMedio:.95, financiero:1.7 };
-  spawnPedestrians(barrio, rLife, Math.round(44*(PED_DENSITY[barrio.layout]||1)*Math.pow(barrio.size/440,.6)));
-  spawnTraffic(barrio, rLife, identity);
+  spawnPedestrians(barrio, rLife, Math.round(44*(PED_DENSITY[barrio.layout]||1)*Math.pow(barrio.size/440,.6))); yield;
+  spawnTraffic(barrio, rLife, identity); yield;
   addSecurityCameras(barrio, rFurn, plazaR);
-  cullInstances(barrio.detailGroup);
+  cullInstances(barrio.detailGroup); yield;
   if(barrio.buildings){
     scatterDistrictLandmarks(barrio, rLm, half, plazaR, identity, parkCX, parkCZ, parkR);
     spawnDistrictStash(barrio, rLm, half, plazaR);
     if(barrio._savedStash && barrio.stash) barrio.stash.collected = true;
   }
+  } finally { barrio._job = null; }
 }
 
 /* Central's 5 standing companions (see CENTRAL_ALLIES) — spread around the
@@ -7919,6 +7939,7 @@ function disposeTextures(root){   // liberar texturas (canvas de carteles, ladri
   root.traverse(o=>{ const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ if(!m) return; _TEX_KEYS.forEach(k=>{ const t=m[k]; if(t && t.isTexture) t.dispose(); }); if(m.uniforms) for(const k in m.uniforms){ const t=m.uniforms[k]&&m.uniforms[k].value; if(t && t.isTexture) t.dispose(); } }); });
 }
 function unbuildBarrioDetail(barrio){
+  if(barrio._job) finishBarrioJob(barrio);
   if(!barrio.detailBuilt) return;
   barrio.detailBuilt = false;
   disposeTextures(barrio.detailGroup);
@@ -7973,6 +7994,7 @@ function refreshGlobalBuildingLists(){
    STREAM_UNLOAD_RADIUS is deliberate ("hysteresis") so standing near a
    district's edge doesn't build/unbuild it every check. */
 function updateWorldStreaming(dt){
+  stepBarrioJobs(G.fastBuild?60:5);
   G.streamTimer -= dt;
   if(G.streamTimer>0) return;
   G.streamTimer = 0.5;
@@ -7981,8 +8003,8 @@ function updateWorldStreaming(dt){
   G.barrios.forEach(b=>{
     const ex = Math.max(Math.abs(pp.x-b.x)-b.size/2, 0), ez = Math.max(Math.abs(pp.z-b.z)-b.size/2, 0);
     const d = Math.hypot(ex, ez); // distance to the district's edge
-    if(!b.detailBuilt && d<STREAM_LOAD_RADIUS){ if(buildSlot()){ buildBarrioDetail(b); changed=true; } }
-    else if(b.detailBuilt && d>STREAM_UNLOAD_RADIUS){ unbuildBarrioDetail(b); changed=true; }
+    if(!b.detailBuilt && d<STREAM_LOAD_RADIUS){ if(!(G._jobs&&G._jobs.length) && buildSlot()){ startBarrioJob(b); } }
+    else if(b.detailBuilt && d>STREAM_UNLOAD_RADIUS){ finishBarrioJob(b); unbuildBarrioDetail(b); changed=true; }
   });
   if(changed) refreshGlobalBuildingLists();
 }
@@ -12680,6 +12702,7 @@ function lockPageGestures(){
 }
 function setupFullscreen(){
   try{ lockPageGestures(); }catch(e){}
+  try{ const pu=document.getElementById('phoneUI'); pu.addEventListener('pointerdown',e=>{ if(e.target===pu) closePhone(); }); bindTap(document.getElementById('phoneClose'), closePhone); pu.querySelector('#phoneClose').addEventListener('click',closePhone); }catch(e){}
   ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev, ()=>{ updateFullBtn(); fitScreen(); setTimeout(fitScreen,150); }));
   window.addEventListener('orientationchange', ()=>setTimeout(fitScreen,250));
   if(window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
