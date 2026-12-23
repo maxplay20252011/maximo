@@ -272,3 +272,68 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 253. Siete logros nuevos: bolsos, salto al vacío, tirolesa, truco y colectivo.
 254. En el celular los avisos dejaron de ser un bloque amarillo: son una línea chica sobre fondo transparente.
 255. En vertical los avisos largos se leen enteros, en dos renglones, en vez de cortarse.
+
+## Ronda 25 — Caballos, hipódromo, penales y pesca
+256. Se puede montar a caballo: subís, galopás, frenás y desmontás en cualquier lado del mapa.
+257. Caballo nuevo articulado: cuello, cabeza, cola, crin y las cuatro patas dobladas en sus articulaciones.
+258. Ocho pelajes: zaino, alazán, tordillo, oscuro, palomino, pinto, bayo y apalusa.
+259. Cinco razas con velocidad, aguante y tamaño propios: criollo, percherón, árabe, cuarto de milla y pura sangre.
+260. Paso, trote y galope con animaciones distintas.
+261. ElFran va sentado de verdad: manos en las riendas, piernas al costado y cuerpo inclinado al galopar.
+262. El caballo salta cercas y tranqueras; caminando, la cerca lo frena.
+263. Barra de aguante: si lo exigís de más, se cansa y baja solo la velocidad.
+264. Los cascos suenan distinto en la calle y en el pasto.
+265. Compra de caballos en la Estancia La Tranquera, con raza, pelaje y precio a la vista.
+266. Silbido: tu caballo te escucha y viene hasta donde estés.
+267. Confianza de 1 a 5: cuanto más lo montás, mejor responde.
+268. Le ponés el nombre que quieras desde el celular.
+269. Cuatro monturas: cuero criollo, negra de cuatrero, azul de la policía montada y de gala con oro.
+270. Doma: te arrimás a uno salvaje y aguantás los corcovos manteniendo el equilibrio.
+271. Si perdés el equilibrio, te tira y se escapa.
+272. El caballo domado se vende en la estancia.
+273. Robar un caballo ajeno te convierte en cuatrero y trae a la policía.
+274. A caballo embestís gente y enemigos; el percherón pega casi el doble.
+275. Se pelea montado con armas cuerpo a cuerpo.
+276. El caballo no se mete en agua profunda.
+277. Las manadas salvajes usan el modelo nuevo.
+278. Los caballos salvajes ya no huyen si te acercás caminando.
+279. Palenque con caballos ensillados y bebedero en la estancia.
+280. La aplicación del perro ahora se llama Mascotas y suma la ficha del caballo.
+281. Hipódromo del Norte: óvalo de tierra, tribuna, largada con gateras y camino de acceso.
+282. Seis jockeys con chaquetillas de colores y dieciséis nombres de caballos que se sortean.
+283. Las carreras se corren solas cada tanto, aunque no apuestes.
+284. Tablero con números, pagos y resultado.
+285. Boletas de $50 a $3000, a ganador o entre los tres primeros.
+286. El pago depende de la forma de cada caballo: el favorito paga poco y el tapado, mucho.
+287. Se puede arreglar una carrera, pero si abusás la comisión la anula y te cae la policía.
+288. Corré vos: tres categorías, de Premio Novicios al Gran Premio Don Aurelio.
+289. Corrés con tu caballo o con uno prestado.
+290. Largar antes de tiempo te hace perder la salida; guardar aire define el final.
+291. Puesto y distancia en vivo durante la carrera, en una sola línea chica.
+292. Las barandas del hipódromo se saltan, no se atraviesan.
+293. Tribuna con público que se para y salta en la recta final.
+294. Talabartería en el hipódromo.
+295. Tanda de penales en la cancha, cinco y cinco, contra tres rivales cada vez más difíciles.
+296. Se patea en dos toques: primero la dirección y después la altura.
+297. Atajás vos: el cuerpo del rival te avisa para dónde va, y el último equipo te miente.
+298. Muerte súbita si terminan empatados.
+299. Cámara propia para patear y para atajar.
+300. Corregido: los travesaños de los arcos flotaban fuera de lugar.
+301. Corregido: el cartel grande de «GOOOL» aparecía por partidos que ni estabas jugando.
+302. La cancha tiene marcados los puntos de penal.
+303. Pesca en los muelles, con caña en mano, línea y boya que se mueve cuando pican.
+304. Quince especies, cada una con su peso, fuerza y zona.
+305. Pelea con tensión: si tirás de más se corta, si aflojás se escapa.
+306. Tres cañas: tacuara, fibra y altura.
+307. Algunas especies salen solo de noche.
+308. Récord de peso por especie, guardado en la aplicación Pesca.
+309. A veces sale basura, y a veces cosas que la mafia tiró al agua.
+310. Mapa del tesoro: puede venir en el anzuelo y marca una X real en el mundo.
+311. En la X se cava y aparece el cofre.
+312. Otros pescadores ocupan los muelles.
+313. Corregido: los visitantes de algunos locales de los lugares grandes caminaban atravesando paredes.
+314. Red de seguridad: si algo deja a ElFran en una posición inválida, vuelve a la última buena en vez de romper el mapa.
+315. En los minijuegos no hay botones nuevos: una línea chica con barra, y el botón de siempre dice «Salir».
+316. En los minijuegos ElFran guarda el arma y la mira desaparece.
+317. Los paneles de compra pueden tener dos opciones por renglón.
+318. Catorce logros nuevos: doma, cuatrero, carreras, penales, pesca y tesoro.
