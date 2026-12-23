@@ -54,7 +54,7 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 47. Durante el remate no te pueden pegar.
 48. Opción para apagar el remate.
 49. Los policías caídos pueden dejar el uniforme.
-50. Diez uniformes, según la policía de cada zona.
+50. Nueve uniformes, según la policía de cada zona.
 51. Las bandas de cada barrio también dejan ropa.
 52. Vestido de policía, la policía no te persigue.
 53. Vestido de policía podés llevarte autos sin que salte la búsqueda.
@@ -80,3 +80,37 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 73. Periodista: da vuelta los titulares y arma escándalos contra rivales.
 74. Aduanero: el dealer paga 15 % más y te marca camiones de caudales.
 75. Los contactos te venden si no les pagás, cada uno a su manera.
+
+## Ronda 21 · Tu guarida, el gran golpe y el heredero
+
+76. La guarida: un galpón de ladrillo a la salida norte del barrio, con techo que se oculta cuando entrás.
+77. Estacionás un auto adentro y queda guardado con su color y su daño (hasta 6). Si lo sacás, se va de la lista.
+78. La plata que tenés se ve: fajos apilados que crecen o bajan con tu dinero.
+79. Un trofeo distinto por cada jefe que cae: ancla, sombrero, corona, tabla de surf, trono y más.
+80. La guarida sube sola de nivel (1 a 4) con tus edificios y barrios: sofá y pool, después barra con neón, después fuente y columnas.
+81. Tus armas aparecen colgadas en la pared a medida que las conseguís.
+82. Los miembros de la banda que no te acompañan están en la guarida.
+83. Altar con retrato, nombre y vela para los que murieron.
+84. Mesa de planes: preparar el golpe, dormir hasta el amanecer o ver la banda.
+85. Banco Nacional nuevo sobre la ruta del norte: hall, cajas, cola con postes, oficinas y bóveda.
+86. Cajeros, clientes, cuadros, reloj, plantas y cajas de seguridad en el banco.
+87. Primero hay que espiarlo: entrás como cliente y mirás la caja, el pasillo y la bóveda.
+88. Entrada por atrás en silencio: forzás la puerta y esquivás guardias y cámaras.
+89. Entrada por adelante con uniforme de guardia: caminás entre ellos si no llamás la atención.
+90. Entrada a lo bruto: volás la pared de la bóveda y queda el agujero con escombros.
+91. Cámaras que giran y muestran en el piso lo que ven; si te quedás en su cono, suena la alarma.
+92. Los guardias del banco no ven a través de las paredes.
+93. Puerta redonda de la bóveda que gira y se corre al abrirse.
+94. Diez cajas para vaciar, con billetes o lingotes: vos decidís cuándo irte.
+95. La alarma no trae a la policía al instante: hay cuenta regresiva para escapar.
+96. La banda cambia el golpe: hacker (cámaras y puertas), mecánico (bóveda), escopetero o peleador (cargan más rápido), chofer (auto listo atrás).
+97. Golpe limpio, sin alarma: 25 % más de plata. Cada miembro que va cobra su parte.
+98. Cada golpe sale en el diario y en lo que comenta la gente.
+99. Aplicación Golpes en el celular.
+100. El heredero: al caer podés seguir con tu hijo, tu primo o tu mano derecha.
+101. Cada heredero tiene cara propia y una ventaja distinta (velocidad, vida o golpe).
+102. Hereda el 70 % de la plata, los negocios y la banda; dos barrios rivales aprovechan y se refuerzan.
+103. El que te mató tiene nombre y barrio: se marca en el mapa y vengarte paga $1500.
+104. Las tumbas de quienes manejaron el imperio quedan en la guarida, y el diario usa el nombre nuevo.
+105. Corregido: la barba parecía auriculares.
+106. Los árboles ya no crecen dentro de los lugares nuevos.
