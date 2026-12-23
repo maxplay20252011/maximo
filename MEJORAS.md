@@ -114,3 +114,29 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 104. Las tumbas de quienes manejaron el imperio quedan en la guarida, y el diario usa el nombre nuevo.
 105. Corregido: la barba parecía auriculares.
 106. Los árboles ya no crecen dentro de los lugares nuevos.
+
+## Ronda 22 · Atacá el imperio de tu amigo
+
+107. Tu fuerte viaja entero dentro de un link: no hace falta servidor ni cuenta.
+108. Se manda por WhatsApp con un botón, o se copia.
+109. Quien abre el link ve en el menú "X te desafía" y entra directo a atacar.
+110. También se puede pegar el link dentro del juego.
+111. Terreno de desafíos frente a tu guarida, donde se levanta el fuerte de verdad.
+112. Tu propio fuerte se ve armado ahí cuando nadie ataca, con tu gente cuidando.
+113. Guardias: hasta 6. Los primeros son los de tu banda, con su cara, su nombre, su arma y su nivel.
+114. Muralla de madera, ladrillo u hormigón con barricada; la entrada se achica con el nivel.
+115. Torretas que giran, disparan solas y se pueden destruir.
+116. Las torretas no ven a través de las paredes: sirve cubrirse.
+117. Minas que avisan con un pitido antes de explotar.
+118. Las coberturas cambian de lugar en cada fuerte.
+119. Bandera propia con tu inicial y colores distintos para cada fuerte.
+120. El jefe del fuerte es tu amigo, con la ropa, el peinado y la barba que tenga en su partida.
+121. Hay que bajarlo y vaciar la caja fuerte antes de 4 minutos.
+122. Si perdés no te sacan plata ni volvés al hospital: quedás en la puerta para la revancha.
+123. Premio según la defensa del fuerte, una sola vez por fuerte.
+124. El resultado se manda con tu tiempo y un link a tu fuerte, para que se desquite.
+125. Botón para probar tu propio fuerte antes de mandarlo.
+126. Podés ponerle tu nombre, y escribir no dispara las teclas del juego.
+127. Los links rotos, cortados o modificados se rechazan sin romper nada.
+128. La policía no se mete en los desafíos.
+129. Corregido: los paneles mostraban una pastilla vacía donde no había precio.
