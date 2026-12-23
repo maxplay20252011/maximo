@@ -46,3 +46,37 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 41. App "Guerra" en el celular con noticias.
 42. Aviso en los íconos del celular cuando hay algo para decidir.
 43. Corregido: los edificios de barrios que no visitaste en esta partida no pagaban al cargar.
+
+## Ronda 20 · Remate, disfraces, la ciudad habla y contactos
+44. Remate en cámara lenta cuando cae el último de una pelea.
+45. La cámara del remate busca sola un ángulo sin paredes en el medio.
+46. Los jefes siempre tienen remate propio.
+47. Durante el remate no te pueden pegar.
+48. Opción para apagar el remate.
+49. Los policías caídos pueden dejar el uniforme.
+50. Diez uniformes, según la policía de cada zona.
+51. Las bandas de cada barrio también dejan ropa.
+52. Vestido de policía, la policía no te persigue.
+53. Vestido de policía podés llevarte autos sin que salte la búsqueda.
+54. Vestido de una banda podés pasar entre ellos y entrar a sus edificios.
+55. Sospecha: sube si corrés, te pegás a ellos o llevás el arma en la mano.
+56. Los que sospechan te hablan antes de descubrirte.
+57. Si te descubren perdés esa ropa y te atacan todos los de cerca.
+58. Cambiarte de ropa lejos de su vista corta la persecución.
+59. Los vecinos te saludan como oficial si vas de uniforme.
+60. App "Disfraces" para ponerte o guardar ropa.
+61. El juego recuerda tus últimos hechos: robos, jefes, ayudas, muertes, explosiones.
+62. Diario "La Voz del Barrio" con titulares de lo que hiciste de verdad.
+63. La tapa lleva una foto en blanco y negro sacada en el momento del hecho.
+64. El canillita grita el titular del día.
+65. Los vecinos comentan lo que hiciste, sobre todo en el barrio donde pasó.
+66. Pasacalles de tela colgados de lado a lado con mensajes sobre vos.
+67. Pintadas en el asfalto.
+68. Cariño del barrio: si te quieren, te cubren y la policía te pierde antes.
+69. Miedo: si te temen, los comerciantes entregan la caja más rápido.
+70. App "Contactos" con gente comprada, sueldo y lealtad.
+71. Comisario: para allanamientos y limpia la búsqueda.
+72. Jueza: si caés, perdés mucha menos plata.
+73. Periodista: da vuelta los titulares y arma escándalos contra rivales.
+74. Aduanero: el dealer paga 15 % más y te marca camiones de caudales.
+75. Los contactos te venden si no les pagás, cada uno a su manera.

@@ -264,6 +264,11 @@ body.touch-mode.portrait #dashBtn{right:calc(34px + env(safe-area-inset-right));
 
 #clockText{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:.7rem;font-weight:700;letter-spacing:.06em;color:var(--ink);background:var(--hud-solid);border:1px solid var(--hud-line);border-radius:999px;padding:0 8px;line-height:1.5;white-space:nowrap;}
 #toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%) translateY(10px);background:linear-gradient(180deg,rgba(255,210,63,.96),rgba(214,160,20,.96));color:#231800;font-weight:700;letter-spacing:.04em;padding:8px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;}
+#dgHud{position:absolute;right:30px;top:228px;font-size:.82rem;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;} #dgHud.hot{color:#ff5a5a;}
+body.clean #dgHud{top:calc(var(--edge) + var(--map) + 30px);right:var(--edge);font-size:.7rem;}
+body.kc:before,body.kc:after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:60;animation:kcBar .16s ease-out;pointer-events:none;} body.kc:before{top:0;} body.kc:after{bottom:0;} @keyframes kcBar{from{height:0;}}
+body.kc #hud,body.kc #touchControls{opacity:0 !important;pointer-events:none;}
+.diario{background:#efe8d6;color:#1c1a16;border-radius:4px;padding:10px 12px 12px;margin-bottom:10px;font-family:Georgia,"Times New Roman",serif;} .diario .dm{font-size:.74rem;letter-spacing:.14em;text-align:center;border-bottom:2px solid #1c1a16;padding-bottom:4px;} .diario .dh{font-size:1.25rem;font-weight:700;line-height:1.1;margin:8px 0 6px;} .diario img{width:100%;display:block;margin:4px 0 6px;} .diario .dt{font-size:.82rem;line-height:1.35;} .diario .ds{font-size:.76rem;border-top:1px solid rgba(28,26,22,.25);padding-top:4px;margin-top:4px;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 body.touch-mode #toast{bottom:auto;top:110px;font-size:.85rem;}
 @media (min-width:900px) and (min-height:560px){ #pauseMenu .panel{max-width:940px;} .pause-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;text-align:left;} .pause-cols .menu-stack{max-width:none;} }
@@ -776,6 +781,7 @@ body.clean #lowHp{opacity:0;}
       <div style="flex:1"><div style="height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden;margin-bottom:3px"><div id="vhHp" style="height:100%;width:100%;background:#e8514a"></div></div><div style="height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden"><div id="vhFuel" style="height:100%;width:100%;background:#f2b134"></div></div></div></div>
     <div style="display:flex;justify-content:space-between;opacity:.65;font-size:10px;margin-top:3px"><span>INTEGRIDAD</span><span>NAFTA</span></div>
   </div>
+  <div id="dgHud" class="hidden"></div>
   <div id="wantedHud" class="hidden" style="position:absolute;right:30px;top:196px;font-size:1.5rem;letter-spacing:3px;color:#ffd23d;text-shadow:0 0 10px #e63946,0 0 3px #000;pointer-events:none;"></div>
   <div id="dialogueBox"></div>
   <div id="comboText"></div>
@@ -824,6 +830,7 @@ body.clean #lowHp{opacity:0;}
           <label class="opt">Dificultad <select id="optDiff"><option value="easy">Fácil</option><option value="normal">Normal</option><option value="hard">Difícil</option></select></label>
           <label class="opt">Invertir eje Y <input id="optInvert" type="checkbox"></label>
           <label class="opt">Fran gira hacia donde camina (se le ve la cara) <input id="optFaceMove" type="checkbox"></label>
+          <label class="opt">🎬 Remate en cámara lenta <input id="optFinisher" type="checkbox"></label>
           <label class="opt">📱 Pantalla limpia en el celular <input id="optClean" type="checkbox"></label>
           <label class="opt">Mostrar FPS <input id="optFps" type="checkbox"></label>
           <label class="opt">Vibración <input id="optHaptics" type="checkbox"></label>
@@ -3849,7 +3856,7 @@ function updateDying(dt){
   }
 }
 function onEnemyKilled(en){
-  const p = en.group.position; G.stats.kills++; onZoneEnemyKilled(en);
+  const p = en.group.position; G.stats.kills++; onZoneEnemyKilled(en); dgDrop(en); if(en.police){ deed('poli'); if(hasPay('com')) pays().com.lo-=3; } kcKill(en);
   G.streak.n++; G.streak.t = 4.5;
   if(G.streak.n===3 || G.streak.n===5 || G.streak.n===8 || G.streak.n===12){
     const bonus = G.streak.n*10; G.player.money += bonus;
@@ -3880,6 +3887,7 @@ function pickupMaterials(){
     med: mk('#d83a3a',x=>{ x.fillRect(26,10,12,44); x.fillRect(10,26,44,12); }),
     ammo: mk('#c8921a',x=>{ x.fillStyle='#2a1a00'; for(let i=0;i<3;i++){ x.fillRect(12+i*16,14,10,36); x.beginPath(); x.arc(17+i*16,14,5,0,6.3); x.fill(); } }),
     cash: mk('#2a9a4a',x=>{ x.font='bold 44px sans-serif'; x.textAlign='center'; x.fillText('$',32,46); }),
+    uni: mk('#2a4a9a',x=>{ x.beginPath(); x.moveTo(20,14); x.lineTo(44,14); x.lineTo(58,26); x.lineTo(50,34); x.lineTo(46,30); x.lineTo(46,54); x.lineTo(18,54); x.lineTo(18,30); x.lineTo(14,34); x.lineTo(6,26); x.fill(); }),
     grenade: mk('#4a5a2a',x=>{ x.beginPath(); x.arc(32,36,16,0,6.3); x.fill(); x.fillRect(28,8,8,12); }),
   };
 }
@@ -3926,6 +3934,7 @@ function updatePickups(dt){
       if(p.kind==='med'){ if(pl.hp<pl.maxHp-1){ pl.hp=Math.min(pl.maxHp,pl.hp+30); txt='❤️ +30'; } else { pl.medkits=Math.min(5,(pl.medkits||0)+1); txt='⚕️ Botiquín'; } }
       else if(p.kind==='ammo'){ txt=ammoPick(); }
       else if(p.kind==='grenade'){ pl.grenades=Math.min(9,(pl.grenades||0)+1); txt='💣 +1 granada'; }
+      else if(p.kind==='uni'){ txt=dgPick(p); }
       else if(p.kind==='weapon'){ txt = collectWeapon(p); }
       else { const v = p.value!=null ? p.value : 4+Math.floor(Math.random()*10); pl.money+=v; txt='💵 +$'+v; }
       if(ok){ G.stats.pickups++; sfxMoney(); spawnDamagePopup(p.m.position.clone().add(new THREE.Vector3(0,1,0)),txt,'#9fe8a8'); emitFx(p.m.position.x,.8,p.m.position.z,8,0xffe9a0,3,.4,2); G.scene.remove(p.m); G.pickups.splice(i,1); continue; }
@@ -4469,7 +4478,7 @@ function explodeCar(g){
   const u=g.userData; carWorldPos(g,_cwp); const x=_cwp.x, z=_cwp.z, R=10;
   u.burnt=true; u.wreck=true;
   if(u.burn){ u.burn.fl.forEach(s=>{ g.remove(s); s.material.dispose(); }); u.burn.fl=[]; u.burn.t=0; }
-  sfxExplosion(); G.shake=Math.max(G.shake, .6); haptic(60);
+  sfxExplosion(); G.shake=Math.max(G.shake, .6); haptic(60); if(Math.hypot(x-G.player.group.position.x,z-G.player.group.position.z)<60) deed('explo');
   emitFx(x,1,z,50,0xff8a2a,10,.8,3); emitFx(x,1,z,30,0x333333,6,1.2,2.5); emitFx(x,1.2,z,16,0xffe08a,12,.35,3);
   const pp=G.player.group.position, pd=Math.hypot(pp.x-x,pp.z-z), inside=G.vehicle&&G.vehicle.mounted&&G.vehicle.group===g;
   if(inside){ damagePlayer(70); forceDismountFrom(g); }
@@ -4735,7 +4744,7 @@ const HAIR_COLS = [ ['Negro',0x15100c,25],['Castaño',0x4a2c16,25],['Rubio',0xd0
 const BEARDS = [ ['','Afeitada completa',15],['bigote','Bigote',25],['candado','Candado',30],['barba','Barba completa',40] ];
 const _outfitParts=[];
 function clearOutfitParts(){ _outfitParts.forEach(m=>{ if(m.parent) m.parent.remove(m); }); _outfitParts.length=0; }
-function franFit(){   // look + accesorios que lleva puestos Fran (también se usan cuando va sentado en el auto)
+function franFit(){ if(G.player.disg) return dgLook(G.player.disg);   // look + accesorios que lleva puestos Fran (también se usan cuando va sentado en el auto)
   const o=fitState().outfit||{}, find=s=>o[s]&&OUTFITS[s].find(q=>q.id===o[s]), look={logo:'elfran'}, w=[]; const top=find('top'); let any=false;
   if(top){ look.logo=null; Object.assign(look,top.k); any=true; } ['bottom','shoes'].forEach(s=>{ const q=find(s); if(q){ Object.assign(look,q.k); any=true; } });
   const hc=HAIR_CUTS.find(h=>h.id===o.hair), hcol=o.hairC!=null?o.hairC:null; if(hcol!=null){ look.hair=hcol; any=true; } if(hc&&hc.cap){ look.cap=hc.cap; any=true; }
@@ -5029,9 +5038,9 @@ function updateStreet(dt){
   if(E.k==='caudales'){
     const c=E.car, g=c.group, u=g.userData, q=g.position, V=G.vehicle, d=evFlat(q,p); E.x=q.x; E.z=q.z;
     if(E.st===0){ if(V.group===g&&V.mounted){ E.st=2; E.drop=evCorner(E.b,p.x,p.z,190,480)||{x:E.b.x+districtGrid(E.b).offs[0],z:E.b.z}; E.life=E.t+170; addHeat(1.2,'robo a un blindado'); toast('🚚 ¡Es tuyo! Llevalo al aguantadero'); return; }
-      if(u.burnt){ evSpill(q.x,q.z,7); addHeat(1.1,'robo a un blindado'); G.stats.events=(G.stats.events||0)+1; endEvent('💸 ¡Volaron los billetes! Juntalos'); return; }
-      if(carHp(g)<carMaxHp(g)*.55){ E.st=1; c.maxSpeed=0; u.wreck=true; runDriverAway(g); addHeat(1.1,'robo a un blindado'); const h=g.rotation.y, bx=q.x-Math.sin(h)*4, bz=q.z-Math.cos(h)*4; evSpill(bx,bz,6); if(!G.trunks.find(t=>t.g===g)) openTrunk(g); u.trunk={plata:3,lingote:1}; u.trunkOpened=true; for(let i=0;i<2;i++){ const en=spawnTypedEnemy(ensureWild(),q.x+(i?3:-3),q.z+2,'agente',Object.assign({},WILD_STATS,{hp:70,dmg:7}),{name:'Custodio'}); en.state='combat'; en.boundsCenter={x:q.x,z:q.z}; en.boundsRadius=45; } G.stats.events=(G.stats.events||0)+1; endEvent('💰 ¡Se abrió la caja! Agarrá la plata'); return; }
-      if(u.trunkOpened&&!u._evT){ u._evT=1; addHeat(1,'robo a un blindado'); G.stats.events=(G.stats.events||0)+1; endEvent(); return; } if(E.t>E.life||d>330){ endEvent(); return; } }
+      if(u.burnt){ evSpill(q.x,q.z,7); addHeat(1.1,'robo a un blindado'); deed('blindado'); G.stats.events=(G.stats.events||0)+1; endEvent('💸 ¡Volaron los billetes! Juntalos'); return; }
+      if(carHp(g)<carMaxHp(g)*.55){ E.st=1; c.maxSpeed=0; u.wreck=true; runDriverAway(g); addHeat(1.1,'robo a un blindado'); deed('blindado'); const h=g.rotation.y, bx=q.x-Math.sin(h)*4, bz=q.z-Math.cos(h)*4; evSpill(bx,bz,6); if(!G.trunks.find(t=>t.g===g)) openTrunk(g); u.trunk={plata:3,lingote:1}; u.trunkOpened=true; for(let i=0;i<2;i++){ const en=spawnTypedEnemy(ensureWild(),q.x+(i?3:-3),q.z+2,'agente',Object.assign({},WILD_STATS,{hp:70,dmg:7}),{name:'Custodio'}); en.state='combat'; en.boundsCenter={x:q.x,z:q.z}; en.boundsRadius=45; } G.stats.events=(G.stats.events||0)+1; endEvent('💰 ¡Se abrió la caja! Agarrá la plata'); return; }
+      if(u.trunkOpened&&!u._evT){ u._evT=1; addHeat(1,'robo a un blindado'); deed('blindado'); G.stats.events=(G.stats.events||0)+1; endEvent(); return; } if(E.t>E.life||d>330){ endEvent(); return; } }
     else { if(!V.mounted||V.group!==g){ if(u.burnt||evFlat(q,p)>60){ endEvent('🚚 Perdiste el camión'); return; } } E.x=E.drop.x; E.z=E.drop.z; if(E.t>E.life){ endEvent('⌛ El aguantadero cerró'); return; } if(V.group===g&&Math.hypot(p.x-E.x,p.z-E.z)<11&&Math.abs(V.v||0)<5) evDeliver(E,g,520*evMult()); }
   } else if(E.k==='encargo'){
     const V=G.vehicle; if(E.t>E.life){ endEvent('🔑 El Rengo se cansó de esperar'); return; }
@@ -5042,14 +5051,14 @@ function updateStreet(dt){
     if(E.st===0){ const g=q.group.position; E.x=g.x; E.z=g.z; const d=evFlat(g,p); if(q.dead||q.gone||q.state==='down'||(d<1.7&&!G.vehicle.mounted)){ E.st=1; if(q.state!=='down'&&!q.dead&&!q.gone){ q.state='down'; launchBody(q.group,(g.x-p.x)*2,(g.z-p.z)*2,2.4,()=>{ q.state='fleeing'; q.timer=5; const l=evFlat(g,G.player.group.position)||1; q.fleeDir={x:(g.x-G.player.group.position.x)/l,z:(g.z-G.player.group.position.z)/l}; }); playAt('golpeFuerte',g.x,g.z,{g:.6}); }
         q.thief=false; q.crowd=true; q.baseSpeed=1.2; q.group.remove(E.bag); const B=evBag('bolso'); B.position.set(g.x+.7,0,g.z+.5); G.scene.add(B); E.bagG=B; E.x=B.position.x; E.z=B.position.z; toast('👜 ¡Lo tenés! Levantá el bolso'); return; } if(E.t>E.life||d>150){ endEvent('👜 El chorro se escapó'); } }
     else if(E.st===1){ E.bagG.userData.bag.rotation.y+=dt*1.5; if(evFlat(E.bagG.position,p)<1.8){ G.scene.remove(E.bagG); E.bagG=null; E.st=2; E.life=E.t+75; E.x=E.vx; E.z=E.vz; sfxMoney(); toast('👜 Devolvelo… o alejate y quedate con todo'); } else if(E.t>E.life+40) endEvent(); }
-    else { const d=Math.hypot(p.x-E.vx,p.z-E.vz); if(d<3){ sayBubble(E.vic,'¡Gracias, mi amor! Sos un ángel.',1.9); if((pl.medkits||0)<5) pl.medkits=(pl.medkits||0)+1; WND().heat=Math.max(0,WND().heat-1); evPay(60*evMult(),E.vx,E.vz,'😇 Buen gesto: +respeto, un botiquín y menos policía',14); endEvent(); } else if(E.t>E.life||d>130){ evPay(150*evMult(),p.x,p.z,'😈 Te quedaste con el bolso',0); addHeat(.2); endEvent(); } }
+    else { const d=Math.hypot(p.x-E.vx,p.z-E.vz); if(d<3){ sayBubble(E.vic,'¡Gracias, mi amor! Sos un ángel.',1.9); if((pl.medkits||0)<5) pl.medkits=(pl.medkits||0)+1; WND().heat=Math.max(0,WND().heat-1); evPay(60*evMult(),E.vx,E.vz,'😇 Buen gesto: +respeto, un botiquín y menos policía',14); deed('heroe'); endEvent(); } else if(E.t>E.life||d>130){ evPay(150*evMult(),p.x,p.z,'😈 Te quedaste con el bolso',0); addHeat(.2); endEvent(); } }
   } else if(E.k==='valija'){
     if(E.st===0){ E.g.userData.bag.rotation.y=Math.sin(E.t*2)*.12; if(evFlat(E.g.position,p)<1.9&&!G.vehicle.mounted){ const r=E.r!=null?E.r:Math.random(); G.stats.events=(G.stats.events||0)+1; playSnd('baulAbre',{g:.5});
         if(r<.52){ evPay((90+Math.random()*190)*evMult(),E.x,E.z,'🧳 ¡Estaba llena de plata!',2); G.stats.events--; endEvent(); } else if(r<.7){ const B=bagOf(), k=['joyas','reloj','lingote'][Math.floor(Math.random()*3)]; if(countOf(B)<BAG_CAP){ B[k]=(B[k]||0)+1; toast('🧳 Adentro había: '+TITEMS[k].e+' '+TITEMS[k].n); sfxMoney(); } else evPay(200,E.x,E.z,'🧳 Había algo de valor: lo vendiste',0); endEvent(); }
         else if(r<.86){ E.st=1; E.f=2.6; toast('💣 ¡ES UNA TRAMPA! ¡CORRÉ!'); } else { for(let i=0;i<3;i++){ const a=i*2.1, en=spawnTypedEnemy(ensureWild(),E.x+Math.cos(a)*9,E.z+Math.sin(a)*9,['bandida','bandidoMonte','pandillero'][i],Object.assign({},WILD_STATS,{hp:45})); en.state='combat'; en.boundsCenter={x:E.x,z:E.z}; en.boundsRadius=45; } toast('⚠️ ¡Era una emboscada!'); endEvent(); } return; } if(E.t>E.life||evFlat(E.g.position,p)>170) endEvent(); }
     else { E.f-=dt; E.bp=(E.bp||0)-dt; if(E.bp<=0){ E.bp=Math.max(.07,E.f*.16); beep(1400,.05,'square',.16,1400); emitFx(E.x,.7,E.z,2,0xff3030,1.5,.2,1); } if(E.f<=0){ const x=E.x,z=E.z; endEvent(); G.shake=.7; playAt('explosion',x,z,{g:.95}); emitFx(x,1,z,50,0xff8a2a,10,.8,3); emitFx(x,1,z,26,0x333333,6,1.2,2.5); const d=Math.hypot(p.x-x,p.z-z); if(d<8) damagePlayer(Math.round(65*(1-d/9))); else { G.player.power+=4; toast('😮‍💨 ¡Zafaste por un pelo!'); } G.enemies.slice().forEach(e=>{ const q=Math.hypot(e.group.position.x-x,e.group.position.z-z); if(e.alive&&q<8) damageEnemy(e,90); }); carsExplosionDamage(x,z,8,70); panicPeds(x,z,30); } }
   } else if(E.k==='patota'){
-    const al=E.en.filter(e=>e.alive); if(!al.length){ sayBubble(E.vic,'¡Me salvaste la vida! Tomá.',1.9); if(Math.random()<.35) dropPickup('med',E.vx+.8,E.vz); evPay((85+E.en.length*30)*evMult(),E.vx,E.vz,'💪 Salvaste a un vecino: el barrio te respeta',10); endEvent(); return; }
+    const al=E.en.filter(e=>e.alive); if(!al.length){ sayBubble(E.vic,'¡Me salvaste la vida! Tomá.',1.9); if(Math.random()<.35) dropPickup('med',E.vx+.8,E.vz); evPay((85+E.en.length*30)*evMult(),E.vx,E.vz,'💪 Salvaste a un vecino: el barrio te respeta',10); deed('heroe'); endEvent(); return; }
     if(al.some(e=>e.state==='combat')) al.forEach(e=>{ e.state='combat'; }); else if(evFlat({x:E.vx,z:E.vz},p)<24){ E.hp=(E.hp||0)-dt; if(E.hp<=0){ E.hp=.9+Math.random(); playAt('golpe',E.vx,E.vz,{g:.35,R:50}); } }
     if(E.t>E.life||Math.hypot(p.x-E.vx,p.z-E.vz)>170) endEvent();
   }
@@ -5285,7 +5294,7 @@ function saveGame(silent){
       weapons:Object.keys(pl.weapons).reduce((o,k)=>{ const w=pl.weapons[k]; o[k]={owned:w.owned,mag:w.mag,reserve:w.reserve}; return o; },{}),
       pois:(G.pois||[]).reduce((o,p)=>{ o[p.id]=p.state==='active'?'idle':p.state; return o; },{}),
       barrios:G.barrios.filter(b=>!b.home).map(b=>({id:b.id, owned:b.owned, disc:b.discovered, ctl:b.controlled, stash:b.stash?!!b.stash.collected:false, bi:b.buildings?b.buildings.filter(x=>x.owned).map(x=>[x.id,x.type,x.level||1,Math.round(x.doorTrigger.x),Math.round(x.doorTrigger.z),x.isBossLair?1:0]):(b._savedInfo||[]), bl:b.buildings?b.buildings.filter(x=>x.owned).map(x=>x.id):(b._savedOwned||[]), lv:b.buildings?b.buildings.filter(x=>x.owned&&(x.level||1)>1).map(x=>[x.id,x.level]):(b._savedLevels||[]), zc:b.zones?b.zones.filter(z=>z.state==='done').map(z=>z.id):(b._savedZones||[])})),
-      props:G.props||{}, phone:G.phone||null, life:{w:pl.weight,f:pl.fit,fed:pl.fed,o:pl.outfit||{},ow:pl.owned||{}}, bag:pl.bag||{}, ch:pl.ch||null, crew:crew(), crewN:pl.crewN||0, fallen:pl.fallen||[], war:warSave(), trk:trunkSaved(), taxi:pl.taxi||null, brands:pl.brandsSeen||{}, garage:pl.garage||[],
+      props:G.props||{}, phone:G.phone||null, life:{w:pl.weight,f:pl.fit,fed:pl.fed,o:pl.outfit||{},ow:pl.owned||{}}, bag:pl.bag||{}, ch:pl.ch||null, crew:crew(), crewN:pl.crewN||0, fallen:pl.fallen||[], war:warSave(), trk:trunkSaved(), wr:pl.wr||[], disg:pl.disg?{k:pl.disg.k,b:pl.disg.b}:null, pay:pl.pay||{}, payT:pl.payT, payX:pl.payX||{}, deeds:deeds(), fame:fame(), taxi:pl.taxi||null, brands:pl.brandsSeen||{}, garage:pl.garage||[],
       sites:SITES.map(d=>{ const st=siteState(d.id); return [d.id, d.bldKey&&st.bld ? !!st.bld.owned : !!st.owned, d.bldKey&&st.bld ? (st.bld.level||1) : st.level]; }) };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
     if(!silent) showBanner('💾 Partida guardada');
@@ -5305,7 +5314,7 @@ function applySave(){
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
   if(d.pois) (G.pois||[]).forEach(p=>{ if(d.pois[p.id]) p.state=d.pois[p.id]; });
   if(d.props) G.props=d.props; if(d.phone){ G.phone=Object.assign(phoneDefaults(),d.phone); ['stocks','hist','pos'].forEach(k=>{ const o=G.phone[k]; if(o&&o.GLOR!==undefined){ if(o.ORIG===undefined||k==='pos') o.ORIG=o.GLOR; delete o.GLOR; } }); }   // migración: la acción GLOR pasó a ORIG
-  if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage; applyBagSave(d); pl.taxi=d.taxi||null; pl.ch=d.ch||null; pl.crew=(d.crew||[]).filter(c=>c&&JOBS[c.job]&&FOLK[c.fid]&&TRAITS[c.tr]); pl.crew.forEach(c=>{ if(c.st==='def') c.st='casa'; }); pl.crewN=d.crewN||0; pl.fallen=d.fallen||[]; pl.war=d.war||null;
+  if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage; applyBagSave(d); pl.taxi=d.taxi||null; pl.ch=d.ch||null; pl.crew=(d.crew||[]).filter(c=>c&&JOBS[c.job]&&FOLK[c.fid]&&TRAITS[c.tr]); pl.crew.forEach(c=>{ if(c.st==='def') c.st='casa'; }); pl.crewN=d.crewN||0; pl.fallen=d.fallen||[]; pl.war=d.war||null; pl.wr=(d.wr||[]).filter(q=>q&&G.barrios.some(b=>b.id===q.b)); pl.disg=d.disg&&pl.wr.some(q=>q.k===d.disg.k&&q.b===d.disg.b)?{k:d.disg.k,b:d.disg.b,s:0}:null; pl.pay={}; for(const k in d.pay||{}) if(PAYS[k]) pl.pay[k]=d.pay[k]; pl.payT=d.payT; pl.payX=d.payX||{}; pl.deeds=(d.deeds||[]).filter(q=>q&&DEEDS[q.k]); pl.fame=d.fame||{a:0,m:0}; if(pl.disg) applyOutfit();
   (d.sites||[]).forEach(([id,own,lv])=>{ const df=SITES.find(q=>q.id===id); if(!df) return; const st=siteState(id); if(df.bldKey){ st.bld=st.bld||{id:'site_'+id, type:id==='gimnasio'?'gimnasio':'gimnasio', w:22,d:18,floors:1,siteBuilding:true,barrio:null,enemiesRemaining:0,x:df.x,z:df.z,doorTrigger:{x:df.x,z:df.z+10.3}}; st.bld.owned=own; st.bld.level=lv; } else { st.owned=own; st.level=lv; } });
   (d.barrios||[]).forEach(s=>{
     const b=G.barrios.find(x=>x.id===s.id); if(!b) return;
@@ -7449,7 +7458,7 @@ function updateFolk(dt){
   if(st.active){ (st.folk||[]).forEach(f=>{ if(!f.scared) t(f.g,f.fid,{get _said(){return f._said;},set _said(v){f._said=v;},lx:-INTERIOR_ORIGIN.x,lz:-INTERIOR_ORIGIN.z}); }); }
   else if(!G.vehicle.mounted){ G.barrios.forEach(b=>{ if(b.detailBuilt&&Math.abs(b.x-pp.x)<b.size&&Math.abs(b.z-pp.z)<b.size) b.pedestrians.forEach(p=>{ if(!p.dead&&p.fid&&p.state!=='fleeing'&&p.state!=='down') t(p.group,p.fid,p); }); });
     for(const k in G.sites){ const s=G.sites[k]; if(!s.built||!s.npcs||!s.group) continue; const sp=s.group.position; if(Math.hypot(sp.x-pp.x,sp.z-pp.z)>260) continue; s.npcs.forEach(n=>{ if(n.fid) t(n.g,n.fid,{get _said(){return n._said;},set _said(v){n._said=v;},lx:-sp.x,lz:-sp.z}); }); } }
-  if(best){ const S=FOLK[best.fid].s; best.o._said=now+26+Math.random()*20; sayBubble(best.g,S[Math.floor(Math.random()*S.length)],CHAR_ASSETS[FOLK[best.fid].b].h); }
+  if(best){ const S=FOLK[best.fid].s; best.o._said=now+26+Math.random()*20; const B=barrioAt(pp.x,pp.z); sayBubble(best.g,ddTalk(best.fid,B?B.id:'')||S[Math.floor(Math.random()*S.length)],CHAR_ASSETS[FOLK[best.fid].b].h); }
 }
 /* empleados detrás del mostrador y clientes que recorren el local */
 function barrioIdOf(b){ if(b&&b.barrio) return b.barrio.id; const m=b&&/^([a-z]+)_b/.exec(b.id||''); if(m&&DIST_FOLK[m[1]]) return m[1]; const p=G.interior.outdoorReturnPos||G.player.group.position; let best='home',bd=1e12; G.barrios.forEach(q=>{ const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<bd){ bd=d; best=q.id; } }); return best; }
@@ -8218,7 +8227,7 @@ function hurtPed(q, b, dmg, fromX, fromZ, point){
   spawnDamagePopup(point||new THREE.Vector3(p.x,2,p.z), '-'+Math.round(dmg), '#ffb0b0');
   if(q.hp<=0){
     q.state='down'; launchBody(q.group, dx*5.5, dz*5.5, 2.6, null, true); KNOCKS[KNOCKS.length-1].hold=.9;
-    makeCorpse(q,b); addHeat(.9,'homicidio'); G.stats.kills=(G.stats.kills||0);
+    makeCorpse(q,b); deed('homi',b&&b.id); addHeat(.9,'homicidio'); G.stats.kills=(G.stats.kills||0);
     if(Math.random()<.5) dropPickup('cash', p.x+dx*.8, p.z+dz*.8, {value:1+Math.floor(Math.random()*5), life:50});
   } else { q.fleeDir={x:dx,z:dz}; q.state='fleeing'; q.timer=5+Math.random()*3; q.wait=0; }
   panicPeds(p.x,p.z,16,q); addHeat(.12);
@@ -10730,6 +10739,7 @@ function damageEnemy(en, dmg, hitPoint){
   if(!en.alive) return;
   const crit = Math.random()<.1 && dmg<200; if(crit) dmg*=1.8;
   en.hp -= dmg;
+  if(G.player.disg&&dgMatch(en)&&(en.state!=='combat')) dgBurn('Atacaste a uno de ellos.');
   en.state='combat';
   sfxHit();
   onEnemyHit(en, dmg, hitPoint, crit);
@@ -10790,10 +10800,10 @@ function conquerBuilding(building){
   if(building.isBossLair){
     const bossName = BOSS_DEFS[BOSS_LAIR_DEFS[building.barrio.id].bossKey].name;
     showBanner('👑 ¡'+bossName.toUpperCase()+' DERROTADO! '+type.name.toUpperCase()+' CONQUISTADO — +$'+bonus);
-    offerRecruit(building); warFallen(building.barrio.id);
+    deed('jefe',building.barrio.id,bossOf(building.barrio.id)); offerRecruit(building); warFallen(building.barrio.id);
     if(!building.barrio.owned) dominateBarrio(building.barrio);
   } else {
-    showBanner('🏢 ¡CONQUISTADO! '+type.name.toUpperCase()+' — +$'+bonus);
+    showBanner('🏢 ¡CONQUISTADO! '+type.name.toUpperCase()+' — +$'+bonus); if(building.barrio) deed('toma',building.barrio.id);
     updateDistrictControl(building.barrio);
   }
 }
@@ -11073,6 +11083,200 @@ function roomForCar(x,z){ let ok=true; G.leftCars.forEach(e=>{ if(Math.hypot(e.g
    ============================================================ */
 const HEIRS={norte:'Bautista “El Primo”',sur:'Ramón “La Mole”',este:'Kevin “Cortocircuito”',oeste:'Dardo “El Zorro”',puerto:'Olga “La Marea”',colinas:'Inés “La Viuda”',costa:'Rubén “El Sobrino”',mirador:'Greta “La Arquitecta”',central:'Dante hijo'};
 function warDef(){ const r={}; G.barrios.forEach(b=>{ if(!b.home) r[b.id]={s:b.id==='central'?80:38+Math.round(Math.random()*24),rel:-10-Math.round(Math.random()*20),tr:0,al:false,dn:0,h:0}; }); return {t:150,r,atk:null,raid:null,op:null,log:[],n:0}; }
+/* ============================================================
+   REMATE EN CÁMARA LENTA · DISFRACES · LA CIUDAD HABLA · CONTACTOS
+   ============================================================ */
+/* ---- Remate: el último de una pelea cae en cámara lenta ---- */
+const KC={on:false,t:0,cd:0,n:0,nT:0,shot:0}; const _kcRay=new THREE.Raycaster(), _kcA=new THREE.Vector3(), _kcB=new THREE.Vector3();
+const KC_DUR=1.7;
+function kcClear(x,y,z,tx,ty,tz){ const M=G.interior.active?G.interior.wallMeshes:G.buildingMeshes; _kcA.set(tx,ty,tz); _kcB.set(x-tx,y-ty,z-tz); const L=_kcB.length(); if(L<.01) return true; _kcRay.set(_kcA,_kcB.normalize()); _kcRay.far=L+.4; return !M||!M.length||!_kcRay.intersectObjects(M,false).length; }
+function kcKill(en){
+  KC.n=(KC.nT>0?KC.n:0)+1; KC.nT=16; const pl=G.player, e=en.group.position, p=pl.group.position;
+  if(KC.on||KC.cd>0||G.settings.finisher===false||pl.dead||G.menuState!=='none'||G.mission||cockpitActive()||G.vehicle.mounted&&AIR_KINDS.has(G.vehicle.kind)) return;
+  if(!en.isBoss&&KC.n<3) return; const D=Math.hypot(e.x-p.x,e.z-p.z); if(D>42) return;
+  if(G.enemies.some(o=>o.alive&&(o.state==='combat'||o.war)&&Math.hypot(o.group.position.x-p.x,o.group.position.z-p.z)<75&&Math.abs(o.group.position.y-p.y)<3)) return;
+  const base=D>.5?Math.atan2(e.x-p.x,e.z-p.z):G.camYaw+Math.PI, fl=e.y;
+  const opts=D<16?[.55,-.55,.95,-.95,1.5,-1.5,2.3,-2.3]:[2.6,-2.6,2,-2,1.2,-1.2,.6,-.6];
+  for(const a of opts) for(const R of [3.1,2.3]){ const A=base+a, x=e.x+Math.sin(A)*R, z=e.z+Math.cos(A)*R, y=fl+.75;
+    if(!kcClear(x,y,z,e.x,fl+1,e.z)||!kcClear(e.x+Math.sin(A+(a>0?-.5:.5))*R,y,e.z+Math.cos(A+(a>0?-.5:.5))*R,e.x,fl+1,e.z)) continue; if(D<16&&!kcClear(x,y,z,p.x,p.y+1.3,p.z)) continue;
+    Object.assign(KC,{on:true,t:0,cd:en.isBoss?12:38,x:e.x,z:e.z,y:fl,a:A,da:a>0?-.42:.42,R,wide:D<16,boss:!!en.isBoss}); document.body.classList.add('kc'); G.hitStop=0; beep(92,.9,'sine',.22,34); playSnd('aire',{g:.3,vary:.1}); G.stats.finishers=(G.stats.finishers||0)+1; return; }
+}
+function kcEnd(){ KC.on=false; document.body.classList.remove('kc'); G.camera.fov=KC.fov||G.camera.fov; G.camera.updateProjectionMatrix(); KC.fov=0; }
+function kcStep(dt){ KC.t+=dt; if(KC.t>=KC_DUR||G.player.dead){ kcEnd(); return dt; } const k=KC.t/KC_DUR; return dt*(k<.68?.17:.17+.83*(k-.68)/.32); }
+function kcCam(){
+  if(!KC.on) return; const k=KC.t/KC_DUR, p=G.player.group.position, A=KC.a+KC.da*k, C=G.camera; if(!KC.fov) KC.fov=C.fov;
+  const fv=KC.fov-14*Math.min(1,k*1.6); if(Math.abs(C.fov-fv)>.05){ C.fov=fv; C.updateProjectionMatrix(); }
+  C.position.set(KC.x+Math.sin(A)*KC.R,KC.y+.62+k*.55,KC.z+Math.cos(A)*KC.R);
+  const m=KC.wide?.42:.06; C.lookAt(KC.x+(p.x-KC.x)*m,KC.y+1.05-.35*k+(KC.wide?.12:0),KC.z+(p.z-KC.z)*m); if(G.skyMesh) G.skyMesh.position.copy(C.position);
+}
+
+/* ---- Disfraces: uniforme de policía o ropa de una banda ---- */
+const DG_POLI={ residencialAlto:0x1d3f8a };
+function dgList(){ return G.player.wr||(G.player.wr=[]); }
+function dgName(d){ return d.k==='poli'?ENEMY_TYPES[(COP_STYLES[d.b]||COP_STYLES.home).k].name:'Banda de '+barrioN(d.b); }
+function dgLook(d){
+  if(d.k==='poli'){ const S=COP_STYLES[d.b]||COP_STYLES.home, T=new THREE.Color(ENEMY_TYPES[S.k].outfit).multiplyScalar(.7).getHex(), hx=c=>c.toString(16).padStart(6,'0'); return {look:{top:T,top2:S.stripe,pat:5,sl:.42,pant:new THREE.Color(T).multiplyScalar(.45).getHex(),shoe:0x101014}, w:['marinero:'+hx(T)+':'+hx(S.stripe),'sol'], top:{k:{top:T,pat:5}}}; }
+  const B=G.barrios.find(b=>b.id===d.b), c=B.color, ps=(DISTRICT_ENEMY_POOL[B.layout]||{regular:['pandillero']}).regular, T=ENEMY_TYPES[ps[0]].outfit; return {look:{top:T,top2:c,pat:5,sl:.8,pant:0x24262e,shoe:0x17171a}, w:['panuelo:'+new THREE.Color(c).getHexString()], top:{k:{top:T,pat:5}}};
+}
+function dgOn(k){ const D=G.player.disg; return !!(D&&(!k||D.k===k)); }
+function dgWear(i){ const L=dgList(), d=L[i]; if(!d) return; G.player.disg={k:d.k,b:d.b,s:0}; applyOutfit(); const p=G.player.group.position; emitFx(p.x,1.1,p.z,16,0xd8d8e0,2.4,.4,1); playSnd('aire',{g:.35}); toast('🎭 Vestido de: '+dgName(d)); saveGame(true); }
+function dgOff(q){ if(!G.player.disg) return; G.player.disg=null; applyOutfit(); if(!q) toast('👕 Volviste a tu ropa'); saveGame(true); }
+function dgBurn(why){
+  const D=G.player.disg; if(!D) return; G.player.wr=dgList().filter(d=>!(d.k===D.k&&d.b===D.b)); G.player.disg=null; applyOutfit(); toast('🎭 ¡Te descubrieron!'+(why?' '+why:'')); beep(240,.3,'sawtooth',.1,120);
+  const p=G.player.group.position; G.enemies.forEach(e=>{ if(e.alive&&e.state==='idle'&&(D.k==='poli'?e.police:!e.police)&&Math.hypot(e.group.position.x-p.x,e.group.position.z-p.z)<26&&Math.abs(e.group.position.y-p.y)<2) e.state='combat'; });
+  if(D.k==='poli') addHeat(.6,'te hacías pasar por policía');
+}
+function dgMatch(en){ const D=G.player.disg; if(!D||en.war) return false; return D.k==='poli'?!!en.police:!en.police&&!!en.barrio&&en.barrio.id===D.b; }
+function dgHides(en,dist,dt){   // ¿este enemigo se cree el disfraz? cuanto más cerca y más apurado, más sospecha
+  const D=G.player.disg; if(!dgMatch(en)) return false; const R=en.isBoss?9:6.5;
+  if(dist<R){ const w=G.player.weapons[G.player.weapon]; D.s+=dt*(1-dist/R*.8)*(en.isBoss?40:17)*(DG.v>6.2?2.4:DG.v<.4?.7:1)*(w&&w.type!=='melee'&&D.k==='poli'?1.1:w&&w.type!=='melee'?1.5:1); D.f=1.2; if(D.s>45&&!en._sus){ en._sus=true; sayBubble(en.group,D.k==='poli'?'¿De qué comisaría sos vos?':'A vos no te tengo visto…',2); } if(D.s>=100){ dgBurn(); return false; } }
+  return true;
+}
+function dgLose(en,d,dt){ if(!dgMatch(en)||en.isBoss) return; if(d>22){ en._lose=(en._lose||0)+dt; if(en._lose>3.5){ en.state='idle'; en._lose=0; en.ftg=null; } } else en._lose=0; }
+function dgDrop(en){
+  if(en.isBoss) return; const L=dgList(), p=en.group.position; let d=null;
+  if(en.police){ const b=barrioAt(p.x,p.z); d={k:'poli',b:b&&COP_STYLES[b.id]?b.id:'home'}; if(Math.random()>.6) return; }
+  else if(en.barrio&&en.barrio.id!=='wild'&&BOSS_LAIR_DEFS[en.barrio.id]){ d={k:'ban',b:en.barrio.id}; if(Math.random()>.2) return; }
+  if(!d||L.some(q=>q.k===d.k&&q.b===d.b)||G.pickups.some(q=>q.kind==='uni')) return; dropPickup('uni',p.x-.7,p.z+.5,{dk:d.k,db:d.b,life:60});
+}
+function dgPick(p){
+  const L=dgList(); if(!L.some(q=>q.k===p.dk&&q.b===p.db)){ L.push({k:p.dk,b:p.db}); if(L.length>8) L.shift(); } const pp=G.player.group.position;
+  const seen=G.enemies.some(e=>e.alive&&e.state==='combat'&&Math.hypot(e.group.position.x-pp.x,e.group.position.z-pp.z)<40);
+  if(!seen&&!G.player.disg&&wantedLevel()<2) setTimeout(()=>{ if(!G.player.disg&&!G.player.dead) dgWear(dgList().findIndex(q=>q.k===p.dk&&q.b===p.db)); },350); else toast('🎭 Guardaste ropa para disfrazarte (celular → Disfraces)');
+  return '🎭 '+(p.dk==='poli'?'Uniforme':'Ropa de la banda');
+}
+const DG={v:0,x:0,z:0};
+function disgApp(){
+  const D=G.player.disg, L=dgList(); let h='<p class="pdim">La ropa la dejan los policías y las bandas cuando caen. Con el disfraz justo no te reconocen, salvo que corras, te pegues a ellos o ataques.</p>';
+  if(D) h+='<div class="pcard" style="border-color:#34c759"><b>🎭 '+dgName(D)+'</b><div class="pdim">Sospecha</div>'+phBar(Math.min(1,D.s/100),D.s>60?'#e63946':'#ffd23d')+'<div class="prow">'+pbtn('dgoff','👕 Ponerme mi ropa')+'</div></div>';
+  if(!L.length) h+='<div class="pcard">Todavía no tenés ropa ajena.</div>';
+  const hot=G.enemies.some(e=>e.alive&&e.state==='combat'&&evFlat(e.group.position,G.player.group.position)<22);
+  L.forEach((d,i)=>{ if(D&&D.k===d.k&&D.b===d.b) return; h+='<div class="pcard"><b>'+(d.k==='poli'?'👮':'🧢')+' '+dgName(d)+'</b><div class="pdim">'+(d.k==='poli'?'La policía no te persigue, podés llevarte autos sin que salte la búsqueda.':'La banda de '+barrioN(d.b)+' te deja pasar, incluso adentro de sus edificios.')+'</div><div class="prow">'+pbtn('dgput',hot?'Te están mirando':'Ponerme esto',i,'','gold',hot||G.vehicle.mounted)+'</div></div>'; });
+  return h;
+}
+
+/* ---- La ciudad se acuerda de lo que hiciste ---- */
+const DEEDS={
+  robo:{H:['ASALTO EN {B}','VACIARON OTRA CAJA EN {B}'],g:['ACÁ NO SE ROBA'],s:['¿Viste el robo en {B}? Dicen que fuiste vos.','Desde el asalto cerramos más temprano.','Se llevaron hasta las monedas, che.'],m:4},
+  jefe:{H:['CAYÓ {N}','{B} CAMBIÓ DE DUEÑO'],g:['{N} YA FUE','EL FRAN MANDA','{B} ES DE FRAN'],s:['¿Es verdad que bajaste a {N}?','Sin {N} se respira mejor.','Todos hablan de lo de {N}.'],a:6,m:8},
+  toma:{H:['FRAN SUMA OTRO EDIFICIO EN {B}','NUEVO DUEÑO EN {B}'],g:['EL FRAN MANDA','PROPIEDAD DE FRAN','{B} ES DE FRAN'],s:['Ese edificio ahora es tuyo, ¿no?','Con vos cerca, a mí nadie me aprieta.','Cada vez tenés más cosas por {B}.'],a:2,m:2},
+  perdio:{H:['FRAN PIERDE TERRENO EN {B}'],g:['FRAN SE CAE'],s:['Me contaron que te sacaron un negocio.','¿Vas a recuperar lo que te sacaron?'],a:-2},
+  poli:{H:['TIROTEO CON LA POLICÍA EN {B}','AGENTES HERIDOS EN {B}'],g:['FRAN 1 · CANA 0'],s:['No me quiero cruzar con vos y la policía juntos.','Anoche se escucharon tiros con la cana.'],m:6},
+  blindado:{H:['GOLPE AL CAMIÓN DE CAUDALES','LLOVIERON BILLETES EN {B}'],g:['LLUEVE GUITA'],s:['¡Un blindado! Eso es de película.','Yo junté dos billetes del camión, no digas nada.'],a:2,m:4},
+  guerra:{H:['FRAN RESISTE EL ATAQUE DE {N}','NOCHE DE GUERRA EN {B}'],g:['ACÁ NO PASA NADIE','FRAN AGUANTA'],s:['Aguantaste el ataque de {N}, qué coraje.','Los de {N} salieron corriendo.'],a:5,m:3},
+  amigo:{H:['DESPIDEN A {N} EN {B}'],g:['{N} VIVE','SIEMPRE {N}'],s:['Lamento lo de {N}.','{N} era buena gente. Una pena.'],a:1},
+  homi:{H:['VECINOS PIDEN SEGURIDAD EN {B}','BASTA DE MUERTES EN {B}'],g:['BASTA','FUERA FRAN'],s:['Yo no vi nada, eh. Nada.','No me haga nada, por favor.','Mi vecino ya no sale por tu culpa.'],a:-6,m:9},
+  explo:{H:['EXPLOSIONES SACUDEN {B}'],g:['OJO CON EL FRAN'],s:['Todavía me zumban los oídos por la explosión.','Volaron un auto acá nomás.'],a:-1,m:4},
+  heroe:{H:['UN DESCONOCIDO SALVA A UN VECINO','EL ÁNGEL DE {B}'],g:['GRACIAS FRAN','FRAN CORAZÓN'],s:['Gracias por lo que hiciste por el barrio.','Mi hija te hizo un dibujo.','Ojalá hubiera más como vos.'],a:9},
+};
+function fame(){ return G.player.fame||(G.player.fame={a:0,m:0}); }
+function deeds(){ return G.player.deeds||(G.player.deeds=[]); }
+function ddFill(t,d){ const b=G.barrios.find(q=>q.id===d.b); return t.replace(/\{B\}/g,b?b.name:'la ruta').replace(/\{N\}/g,d.n||'el jefe'); }
+function deed(k,b,n){
+  const D=DEEDS[k], p=G.player.group.position; if(!D) return; if(!b){ const q=barrioAt(G.interior.active&&G.interior.building?G.interior.building.x:p.x,G.interior.active&&G.interior.building?G.interior.building.z:p.z); b=q?q.id:''; }
+  const F=fame(), T=G.stats.tm||0; F.a=Math.max(-100,Math.min(100,F.a+(D.a||0))); F.m=Math.min(100,F.m+(D.m||0)*(1-F.m/140));
+  const L=deeds(), o=L.find(d=>d.k===k&&d.b===b&&T-d.t<150&&(d.n||'')===(n||'')); if(o){ o.c++; o.t=T; return; }
+  L.unshift({k,b,n:n||'',c:1,t:T,v:Math.floor(Math.random()*9)}); if(L.length>14) L.pop(); if(['blindado','explo','jefe','robo','guerra','poli'].includes(k)) G._snap=.35;
+}
+function ddLine(bid){
+  const L=deeds(); if(!L.length) return ''; const N=L.filter(d=>d.b===bid), A=N.length&&Math.random()<.7?N:L, d=A[Math.floor(Math.random()*Math.min(5,A.length))]; const S=DEEDS[d.k].s; return ddFill(S[Math.floor(Math.random()*S.length)],d);
+}
+const cap1=s=>s.charAt(0)+s.slice(1).toLowerCase();
+function ddHead(d){ const H=DEEDS[d.k].H; return ddFill(H[d.v%H.length],d).toUpperCase(); }
+function ddTalk(fid,bid){   // lo que dice la gente al cruzarte, según lo que hiciste
+  if(fid==='canillita'&&deeds().length&&Math.random()<.8) return '¡Diario, diario! ¡'+cap1(ddHead(deeds()[0]))+'!';
+  if(dgOn('poli')&&Math.random()<.5) return ['Buen día, oficial.','¿Pasó algo, oficial?','Por fin un policía por acá.','Yo no fui, oficial.'][Math.floor(Math.random()*4)];
+  const F=fame(), r=Math.random(); if(r<.34) return ddLine(bid); if(r<.44&&F.m>45&&F.a<0) return ['No me mires, no me mires…','Tomá, llevate la plata, no quiero problemas.','Es ese. Crucemos.'][Math.floor(Math.random()*3)];
+  if(r<.44&&F.a>25) return ['¡Grande, Fran!','En casa te queremos mucho.','Si te buscan, yo no te vi.'][Math.floor(Math.random()*3)]; return '';
+}
+function ddSnap(){ try{ const c=document.createElement('canvas'); c.width=240; c.height=130; const q=c.getContext('2d'), s=G.renderer.domElement, w=s.width, h=Math.min(s.height,w*130/240); q.filter='grayscale(1) contrast(1.15)'; q.drawImage(s,0,(s.height-h)/2,w,h,0,0,240,130); const d=deeds()[0]; if(d){ deeds().forEach((o,i)=>{ if(i>2) delete o.ph; }); d.ph=c.toDataURL('image/jpeg',.62); } }catch(e){} }
+function frontPage(){
+  const L=deeds(), P=G.player.pay&&G.player.pay.per, F=fame(); if(!L.length) return '<div class="diario"><div class="dm">LA VOZ DEL BARRIO</div><div class="dh">TODO TRANQUILO, POR AHORA</div><div class="dt">Los vecinos dicen que hay alguien nuevo dando vueltas. Nadie sabe su apellido.</div></div>';
+  const d=L[0], spin=P&&(DEEDS[d.k].a||0)<=0, h=spin?['INAUGURAN PLAZA CON APOYO DE FRAN','FRAN DONA GUARDAPOLVOS A LA ESCUELA','EMPRESARIO DEL AÑO: FRAN'][d.v%3]:ddHead(d), B=G.barrios.find(q=>q.id===d.b);
+  let s='<div class="diario"><div class="dm">LA VOZ DEL BARRIO</div><div class="dh">'+h+'</div>'+(d.ph&&!spin?'<img src="'+d.ph+'" alt="Foto del hecho">':'')+'<div class="dt">'+(spin?'Nuestro cronista asegura que lo de ayer fue “un malentendido”.':'Fue en '+(B?B.name:'las afueras')+(d.c>1?', y ya van '+d.c+' veces':'')+'. Los testigos hablan de un hombre de campera de cuero.')+'</div>';
+  s+=L.slice(1,5).map(q=>'<div class="ds">• '+cap1(ddHead(q))+'</div>').join('')+'</div>';
+  return s+'<div class="pcard"><div class="pdim">Cariño del barrio: <b>'+(F.a>25?'te quieren':F.a>5?'caés bien':F.a<-25?'te odian':F.a<-5?'te esquivan':'neutral')+'</b></div>'+phBar((F.a+100)/200,'#34c759')+'<div class="pdim">Miedo que das</div>'+phBar(F.m/100,'#e63946')+'<div class="pdim">'+(F.a>25?'Los vecinos te cubren: la policía te pierde antes. ':'')+(F.m>40?'Los comerciantes entregan la caja más rápido.':'')+'</div></div>';
+}
+/* pasacalles de lado a lado y pintadas en el asfalto, en el barrio donde pasó cada cosa */
+const _gg={}; let _ggT=0; const _ggP=new THREE.PlaneGeometry(1,1);
+function ggMat(t,c,cloth){
+  const k=(cloth?'P':'A')+t+c; if(_gg[k]) return _gg[k]; const W=cloth?1024:768, H=cloth?128:256, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const q=cv.getContext('2d'), r=makeSeededRandom(hashString(k)), F=cloth?'900 ':'italic 900 ', ff='px "Arial Black", Impact, sans-serif'; let fs=cloth?84:170;
+  q.font=F+fs+ff; while(q.measureText(t).width>W*.9&&fs>30){ fs-=5; q.font=F+fs+ff; }
+  if(cloth){ q.fillStyle='#f1ede2'; q.fillRect(0,0,W,H); for(let i=0;i<26;i++){ q.fillStyle='rgba(90,80,60,'+(.03+r()*.05)+')'; q.fillRect(r()*W,0,4+r()*26,H); } q.fillStyle=c; q.fillRect(0,0,W,7); q.fillRect(0,H-7,W,7); }
+  q.textAlign='center'; q.textBaseline='middle'; q.fillStyle=c; const TW=q.measureText(t).width; if(!cloth){ q.shadowColor=c; q.shadowBlur=9; } q.fillText(t,W/2,H*.52); q.shadowBlur=0;
+  if(cloth){ q.lineWidth=2; q.strokeStyle='rgba(20,20,30,.5)'; q.strokeText(t,W/2,H*.52); }
+  else { q.globalCompositeOperation='destination-out'; for(let i=0;i<420;i++){ q.globalAlpha=.2+r()*.6; q.beginPath(); q.arc(W/2+(r()-.5)*TW*1.05,H*.5+(r()-.5)*fs*1.2,.8+r()*3.4,0,6.3); q.fill(); } q.globalAlpha=1; }
+  const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=8;
+  return _gg[k]=cloth?new THREE.MeshStandardMaterial({map:tx,roughness:.95,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.12}):new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+}
+function ggText(b){
+  const L=deeds().filter(d=>d.b===b.id), r=Math.random; if(L.length&&r()<.85){ const d=L[Math.floor(r()*L.length)], S=DEEDS[d.k].g; return [ddFill(S[Math.floor(r()*S.length)],d).toUpperCase().replace(/^BARRIO /,''),(DEEDS[d.k].a||0)<0]; }
+  return b.owned?['EL FRAN MANDA',false]:null; }
+function ggSpray(b){
+  const g=districtGrid(b), T=ggText(b); if(!T||!b.detailGroup) return false; const p=G.player.group.position, L=b._gg||(b._gg=[]), R=()=>Math.floor(Math.random()*g.offs.length);
+  for(let q=0;q<14;q++){
+    const i=R(), j=Math.floor(Math.random()*(g.offs.length-1)); if(i===g.n||i===0||i===g.offs.length-1) continue; const ax=Math.random()<.5, m=(g.offs[j]+g.offs[j+1])/2+(Math.random()-.5)*6, x=b.x+(ax?g.offs[i]:m), z=b.z+(ax?m:g.offs[i]);
+    if(Math.hypot(x-p.x,z-p.z)<34||landSdf(x,z)>-4||L.some(o=>Math.hypot(o._x-x,o._z-z)<46)||insideAnyAABB&&insideAnyAABB(x,z,1)) continue;
+    const cloth=Math.random()<.6, G0=new THREE.Group(); G0._x=x; G0._z=z; const yaw=ax?0:Math.PI/2;
+    if(cloth){ const W=CITY.roadW+1.2, c=T[1]?'#1c1c22':['#b3202c','#1d4f9a','#1f7a44'][Math.floor(Math.random()*3)], M=ggMat(T[0],c,true); [0,Math.PI].forEach(r=>{ const s=new THREE.Mesh(_ggP,M); s.scale.set(W,W/8,1); s.position.set(0,6.1,r?-.02:.02); s.rotation.y=r; G0.add(s); });
+      const P=new THREE.Mesh(propGeo('pasacalle',()=>mergeGeoms([-1,1].map(s=>gCylY(.06,.08,7.1,8,s*(CITY.roadW/2+.75),3.55,0,0x6a5a46)).concat([gBox(CITY.roadW+1.5,.03,.03,0,6.1+(CITY.roadW+1.2)/16,0,0x3a3630)]))),zMat('ggpole',()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}))); P.castShadow=true; G0.add(P); }
+    else { const s=new THREE.Mesh(_ggP,ggMat(T[0],T[1]?'#e8e8ee':['#ff3355','#ffd23d','#35d0ff','#7cff6b'][Math.floor(Math.random()*4)],false)); s.scale.set(8,4,1); s.rotation.x=-Math.PI/2; s.position.set(0,.165,0); s.receiveShadow=true; s.renderOrder=2; G0.add(s); }
+    G0.position.set(x-b.detailGroup.position.x,0,z-b.detailGroup.position.z); G0.rotation.y=yaw+(cloth?0:Math.random()<.5?Math.PI:0); b.detailGroup.add(G0); L.push(G0); if(L.length>9) b.detailGroup.remove(L.shift()); return true; }
+  return false;
+}
+
+/* ---- Contactos: gente comprada que cobra, ayuda y puede venderte ---- */
+const PAYS={
+  com:{e:'👮',n:'Comisario Rearte',j:'Comisario',c:900,w:90,d:'Avisa antes de los allanamientos y te limpia la búsqueda.'},
+  jue:{e:'⚖️',n:'Jueza Quintana',j:'Jueza',c:1300,w:110,d:'Si caés, perdés mucha menos plata y salís con el equipo.'},
+  per:{e:'📰',n:'Periodista Salvatierra',j:'Periodista',c:650,w:60,d:'Da vuelta los titulares y puede hundir a un rival.'},
+  adu:{e:'🛃',n:'Aduanero Ferro',j:'Aduana',c:1000,w:80,d:'El dealer te paga 15 % más y te pasa datos de camiones.'},
+};
+const PAYP={com:'el comisario',jue:'la jueza',per:'el periodista',adu:'el aduanero'};
+function pays(){ return G.player.pay||(G.player.pay={}); }
+const hasPay=k=>!!(G.player.pay&&G.player.pay[k]);
+function payTotal(){ return Object.keys(pays()).reduce((a,k)=>a+PAYS[k].w,0); }
+function payBetray(k){
+  const P=pays(); delete P[k]; (G.player.payX||(G.player.payX={}))[k]=600; const nm=PAYS[k].n;
+  if(k==='com'){ pmsg('🐍',nm,'Me ofrecieron más. Ya van para allá.'); addHeat(2.6,'te vendió el comisario'); }
+  else if(k==='jue'){ const m=Math.min(1500,Math.round(G.player.money*.12)); G.player.money-=m; pmsg('🐍',nm,'Reabrí tu causa. La multa es de $'+m+'.'); }
+  else if(k==='per'){ fame().a=Math.max(-100,fame().a-22); warFoes().forEach(id=>{ warR(id).rel-=12; }); pmsg('🐍',nm,'Mañana sale todo con nombre y apellido.'); }
+  else { const m=Math.min(900,Math.round(G.player.money*.08)); G.player.money-=m; pmsg('🐍',nm,'Me quedé con tu último cargamento: $'+m+'.'); }
+}
+function updatePays(dt){
+  const pl=G.player, P=pays(), K=Object.keys(P), X=pl.payX; if(X) for(const k in X) if((X[k]-=dt)<=0) delete X[k]; if(!K.length) return; K.forEach(k=>{ if(P[k].cd>0) P[k].cd-=dt; });
+  pl.payT=(pl.payT==null?300:pl.payT)-dt; if(pl.payT>0) return; pl.payT=300; const tot=payTotal();
+  if(pl.money>=tot){ pl.money-=tot; K.forEach(k=>{ P[k].lo=Math.min(100,P[k].lo+2-(k==='com'&&wantedLevel()>1?6:0)); }); toast('💼 Contactos: -$'+tot); } else { K.forEach(k=>{ P[k].lo-=24; }); toast('💼 No alcanzó para pagarles a tus contactos'); }
+  const bad=K.find(k=>P[k].lo<18&&Math.random()<.75); if(bad) payBetray(bad); saveGame(true);
+}
+function contApp(){
+  const P=pays(), wl=wantedLevel(), M=G.player.money, X=G.player.payX||{}; let h='<p class="pdim">Cobran juntos <b>$'+payTotal()+'</b> cada 5 minutos. Si la lealtad baja mucho, te venden.</p>';
+  for(const k in PAYS){ const D=PAYS[k], q=P[k]; h+='<div class="pcard"><b>'+D.e+' '+D.n+'</b><div class="pdim">'+D.d+'</div>';
+    if(!q){ h+='<div class="prow">'+(X[k]?pbtn('cobuy','No atiende por ahora',k,'','',true):pbtn('cobuy','Comprar · $'+D.c+' (+$'+D.w+')',k,'','gold',M<D.c))+'</div></div>'; continue; }
+    h+='<div class="pdim">Lealtad</div>'+phBar(q.lo/100,q.lo<35?'#e63946':'#34c759')+'<div class="prow">'; const cd=q.cd>0?' ('+Math.ceil(q.cd)+' s)':'';
+    if(k==='com') h+=pbtn('coclr',wl?'🧼 Limpiar búsqueda · $'+wl*180+cd:'No te buscan',undefined,undefined,'gold',!wl||q.cd>0||M<wl*180);
+    if(k==='per'){ const f=warFoes().sort((a,b)=>warR(b).s-warR(a).s)[0]; h+=f?pbtn('conot','📰 Escándalo contra '+bossOf(f)+' · $300'+cd,f,undefined,'gold',q.cd>0||M<300):''; }
+    if(k==='adu') h+=pbtn('codat','🚚 Dato de un camión · $150'+cd,undefined,undefined,'gold',q.cd>0||M<150||!!G.street.ev);
+    h+=pbtn('cogif','🎁 Regalo · $200',k,undefined,'',M<200||q.lo>=100)+pbtn('cobye','Cortar',k)+'</div></div>'; }
+  return h;
+}
+const CITACT={
+  dgput(i){ closePhone(); dgWear(+i); }, dgoff(){ dgOff(); },
+  cobuy(k){ const D=PAYS[k]; if(!D||pays()[k]||G.player.money<D.c) return; G.player.money-=D.c; pays()[k]={lo:62,cd:0}; if(G.player.payT==null) G.player.payT=300; sfxMoney(); toast(D.e+' '+D.n+' trabaja para vos'); saveGame(true); },
+  coclr(){ const q=pays().com, l=wantedLevel(); if(!q||!l||q.cd>0||G.player.money<l*180) return; G.player.money-=l*180; q.cd=240; q.lo-=l*4; clearWanted(); toast('🧼 El comisario retiró a sus hombres'); },
+  conot(id){ const q=pays().per; if(!q||q.cd>0||G.player.money<300) return; G.player.money-=300; q.cd=300; const R=warR(id); R.s=Math.max(10,R.s-14); fame().m=Math.max(0,fame().m-12); warLog('📰 Escándalo: '+bossOf(id)+' perdió apoyo'); toast('📰 Salió en tapa: '+bossOf(id)+' más débil'); saveGame(true); },
+  codat(){ const q=pays().adu; if(!q||q.cd>0||G.player.money<150||G.street.ev) return; if(startEvent('caudales')){ G.player.money-=150; q.cd=300; closePhone(); toast('🚚 El camión está marcado en el mapa'); } else toast('🛃 Llamame cuando estés en un barrio y a pie'); },
+  cogif(k){ const q=pays()[k]; if(!q||G.player.money<200) return; G.player.money-=200; q.lo=Math.min(100,q.lo+18); }, cobye(k){ delete pays()[k]; toast('💼 Cortaste con '+PAYP[k]); saveGame(true); },
+};
+let _dgH='';
+function updateCity(dt){
+  const pl=G.player, p=pl.group.position; if(KC.cd>0) KC.cd-=dt; if(KC.nT>0) KC.nT-=dt; G.stats.tm=(G.stats.tm||0)+dt;
+  const v=Math.hypot(p.x-DG.x,p.z-DG.z)/Math.max(.001,dt); DG.x=p.x; DG.z=p.z; if(v<60) DG.v+=(v-DG.v)*Math.min(1,dt*6);
+  const D=pl.disg; if(D){ if(D.f>0) D.f-=dt; else D.s=Math.max(0,D.s-dt*9); if(pl.swim) dgOff(); }
+  const s=D?'🎭 '+Math.round(D.s/10)*10+'%':''; if(s!==_dgH){ _dgH=s; const e=document.getElementById('dgHud'); if(e){ e.textContent=s; e.classList.toggle('hidden',!s); e.classList.toggle('hot',!!D&&D.s>55); } }
+  updatePays(dt);
+  _ggT-=dt; if(_ggT<=0){ _ggT=2.5; const b=barrioAt(p.x,p.z); if(b&&b.detailBuilt&&!G.interior.active){ const n=deeds().filter(d=>d.b===b.id).reduce((a,d)=>a+Math.min(3,d.c),0), want=Math.min(8,n*2+(b.owned?3:0)); if((b._gg||[]).length<want) ggSpray(b); } }
+}
 function WR(){ const pl=G.player; if(!pl.war||!pl.war.r) pl.war=warDef(); return pl.war; }
 const warR=id=>WR().r[id]||(WR().r[id]={s:45,rel:-10,tr:0,al:false,dn:0,h:0});
 const bossOf=id=>{ const R=warR(id); return R.h?HEIRS[id]:BOSS_DEFS[BOSS_LAIR_DEFS[id].bossKey].name.replace(/"(.*)"/,'“$1”'); };
@@ -11103,8 +11307,8 @@ function warSpawn(A, n){
 }
 function warEnd(win, how){
   const w=WR(), A=w.atk, o=atkObj(), R=warR(A.by), nm=o?bldName(o).toLowerCase():'edificio'; w.atk=null; w.t=210+Math.random()*130; (A.en||[]).forEach(e=>{ if(e.alive&&e.state==='idle') killSilently(e); else e.war=false; });
-  if(win){ const m=Math.round((90+R.s*1.6)*evMult()); G.player.money+=m; G.player.power+=14; R.s=Math.max(12,R.s-(how==='yo'?17:9)); crew().forEach(c=>{ c.lo=Math.min(100,c.lo+3); }); G.stats.wars=(G.stats.wars||0)+1; sfxDomination(); toast('🛡️ ¡Defendiste tu '+nm+'! +$'+m); warLog('🛡️ Resististe a '+bossOf(A.by)); }
-  else { if(o) loseBuilding(o,A.by); R.s=Math.min(120,R.s+7); toast('💔 '+bossOf(A.by)+' te sacó la '+nm); warLog('💔 Perdiste tu '+nm+' ante '+bossOf(A.by)); }
+  if(win){ const m=Math.round((90+R.s*1.6)*evMult()); G.player.money+=m; G.player.power+=14; R.s=Math.max(12,R.s-(how==='yo'?17:9)); crew().forEach(c=>{ c.lo=Math.min(100,c.lo+3); }); G.stats.wars=(G.stats.wars||0)+1; sfxDomination(); toast('🛡️ ¡Defendiste tu '+nm+'! +$'+m); warLog('🛡️ Resististe a '+bossOf(A.by)); deed('guerra',o&&o.barrio?o.barrio.id:'',bossOf(A.by)); }
+  else { if(o) loseBuilding(o,A.by); R.s=Math.min(120,R.s+7); toast('💔 '+bossOf(A.by)+' te sacó la '+nm); warLog('💔 Perdiste tu '+nm+' ante '+bossOf(A.by)); deed('perdio'); }
   saveGame(true);
 }
 function warAuto(){ const w=WR(), A=w.atk, p=defPow(A)*(.75+Math.random()*.5), e=atkPow(A)*(.75+Math.random()*.5), win=p>=e, S=A.sent.map(crewOf).filter(Boolean);
@@ -11190,7 +11394,7 @@ const WARACT={
 
 function damagePlayer(dmg){
   const pl = G.player;
-  if(pl.dead || pl.iframe>0) return;
+  if(pl.dead || pl.iframe>0 || KC.on) return;
   dmg = Math.max(1, Math.round(dmg*(DIFF[G.settings.difficulty]||1)));
   if(pl.armor>0){ const ab=Math.min(pl.armor, dmg*.65); pl.armor-=ab; dmg=Math.max(1,Math.round(dmg-ab)); if(pl.armor<=0){ pl.armor=0; showBanner('🦺 Se rompió el chaleco antibalas'); } }
   pl.hp -= dmg;
@@ -11218,7 +11422,7 @@ function updateEnemies(dt0){
 
     const blind = G.smokes && G.smokes.length && dist>4.5 && smokeBlocks(ex,ez,pp.x,pp.z);
     if(en.state==='idle'){
-      if(dist<en.detect && !blind){
+      if(dist<en.detect && !blind && !(G.player.disg&&dgHides(en,dist,dt))){
         en.state='combat';
         // "Cooperate / defend the building": the first defender to spot the
         // player alerts every other still-idle defender in the same
@@ -11249,7 +11453,7 @@ function updateEnemies(dt0){
         const approachSpeed = Math.min(ENEMY_MAX_SPEED, en.speed*approachMult);
         moveEnemy(en, dx/horizDist*approachSpeed*dt, dz/horizDist*approachSpeed*dt);
       }
-      en.cooldown -= dt;
+      en.cooldown -= dt; if(G.player.disg) dgLose(en,horizDist,dt);
       if(blind){ en._blind=(en._blind||0)+dt; if(en._blind>3.2 && !en.police){ en.state='idle'; en._blind=0; } } else en._blind=0;
       if(dist<=en.attackRange && en.cooldown<=0 && !blind){
         en.cooldown = en.cooldownMax*(0.8+Math.random()*0.4);
@@ -11389,6 +11593,7 @@ function updatePopups(dt){
 function WND(){ return G.wanted || (G.wanted = {heat:0, calm:0, spawnT:4, units:[], lvl:0}); }
 function wantedLevel(){ return Math.min(4, Math.ceil(Math.max(0, WND().heat-.001))); }
 function addHeat(n, why){
+  if(dgOn('poli')){ if(/robo de auto|baúl/.test(why||'')) return; if(n>=.3){ dgBurn(); } }
   const w=WND(), old=wantedLevel(); w.heat=Math.min(4.2, w.heat+n); w.calm=0;
   const nw=wantedLevel(); if(nw>old) showBanner('🚓 ¡La policía te busca! '+'★'.repeat(nw)+(why?' · '+why:''));
 }
@@ -11441,21 +11646,21 @@ function dismountOfficers(u){
 }
 function updateWanted(dt){
   const w=WND(), pp=G.player.group.position, lvl=wantedLevel();
-  const inCop = G.vehicle.mounted && G.vehicle.police;
+  const inCop = G.vehicle.mounted && G.vehicle.police, uni = dgOn('poli');
   w.calm += dt;
-  if(w.calm>16) w.heat = Math.max(0, w.heat - dt*(inCop?.2:.07));
+  if(w.calm>16) w.heat = Math.max(0, w.heat - dt*(uni?(inCop?.7:.35):inCop?.2:.07));
   // perderlos de vista: si ningún patrullero/oficial te tiene cerca, la búsqueda se enfría rápido
   if(lvl>0){
     let nd=1e9; w.units.forEach(u=>{ if(u.state==='chase'){ const d=Math.hypot(u.group.position.x-pp.x,u.group.position.z-pp.z); if(d<nd) nd=d; } });
     G.enemies.forEach(e=>{ if(e.police && e.alive){ const d=Math.hypot(e.group.position.x-pp.x,e.group.position.z-pp.z); if(d<nd) nd=d; } });
-    w.evadeT = nd>115 ? (w.evadeT||0)+dt : 0;
+    w.evadeT = nd>(uni?42:fame().a>25?85:115) ? (w.evadeT||0)+dt : 0;
     if(w.evadeT>5){ w.heat=Math.max(0,w.heat-dt*.8); if(!w._evMsg){ w._evMsg=true; showBanner('🔍 Te están perdiendo la pista…'); } }
     else w._evMsg=false;
     w._hadHeat=true;
   } else if(w._hadHeat){ w._hadHeat=false; w._evMsg=false; w.evadeT=0; showBanner('✅ ¡Perdiste a la policía!'); sfxDomination(); }
   const hud=document.getElementById('wantedHud');
   if(hud){ const txt = lvl>0 ? '★'.repeat(lvl)+'<span style="opacity:.3">'+'★'.repeat(4-lvl)+'</span>' : ''; if(txt!==hud._t){ hud._t=txt; hud.innerHTML=txt; hud.classList.toggle('hidden',!txt); } }
-  if(lvl>0 && !inCop){
+  if(lvl>0 && !inCop && !uni){
     w.spawnT -= dt;
     const active = w.units.filter(u=>u.state==='chase').length + G.enemies.filter(e=>e.police&&e.alive).length/2;
     if(w.spawnT<=0 && active<lvl*2){ w.spawnT = 14-lvl*2.5; spawnPoliceUnit(); }
@@ -13816,7 +14021,7 @@ function renderBiz(){
 }
 function startRobbery(b){
   closeBiz();
-  G.robbery = {b, t:0, dur:4.2};
+  G.robbery = {b, t:0, dur:4.2*(fame().m>40?.72:1)}; if(G.player.disg) dgBurn();
   G.interior.enemies.forEach(en=>{ if(en.alive && en.state==='idle') en.state='combat'; });
   showBanner('🚨 ¡ALARMA! Vaciando la caja…'); addHeat(1.3);
   document.getElementById('robBar').classList.remove('hidden');
@@ -13835,7 +14040,7 @@ function updateRobbery(dt){
   if(Math.floor(r.t*4)%2===0 && Math.random()<.1) beep(700,.08,'square',.05,500);
   if(r.t>=r.dur){
     const loot = Math.round(bizLoot(r.b)*(.85+Math.random()*.4));
-    G.player.money += loot; r.b.robbedAt = G.clock.elapsedTime; G.stats.robberies=(G.stats.robberies||0)+1;
+    G.player.money += loot; r.b.robbedAt = G.clock.elapsedTime; G.stats.robberies=(G.stats.robberies||0)+1; deed('robo');
     sfxMoney(); spawnDamagePopup(pp.clone().add(new THREE.Vector3(0,2.2,0)), '+$'+loot, '#ffd700');
     endRobbery('💰 ¡Robo exitoso! +$'+loot+' · Salí antes de que lleguen más');
     saveGame(true);
@@ -13961,9 +14166,9 @@ function updateHUD(){
 function setupOptions(){
   const S = G.settings, $ = id=>document.getElementById(id);
   $('optSens').value = S.sens; $('optVol').value = S.volume; $('optQuality').value = S.quality; $('optDiff').value = S.difficulty;
-  $('optInvert').checked = S.invertY; $('optFaceMove').checked = S.faceMove!==false; $('optClean').checked = S.clean!==false; $('optFps').checked = S.fps; $('optHaptics').checked = S.haptics; $('optGamepad').checked = S.gamepad!==false; $('optAutoFull').checked = S.autoFull!==false; $('optGpSens').value = S.gpSens||1;
-  const upd = ()=>{ S.sens=+$('optSens').value; S.volume=+$('optVol').value; S.difficulty=$('optDiff').value; S.invertY=$('optInvert').checked; S.faceMove=$('optFaceMove').checked; S.clean=$('optClean').checked; updateDeviceMode(); S.fps=$('optFps').checked; S.haptics=$('optHaptics').checked; S.gamepad=$('optGamepad').checked; S.autoFull=$('optAutoFull').checked; S.gpSens=+$('optGpSens').value; applySettingsToGame(); saveSettings(); };
-  ['optSens','optVol','optDiff','optInvert','optFaceMove','optClean','optFps','optHaptics','optGamepad','optAutoFull','optGpSens'].forEach(id=> $(id).addEventListener('input', upd));
+  $('optInvert').checked = S.invertY; $('optFaceMove').checked = S.faceMove!==false; $('optClean').checked = S.clean!==false; $('optFinisher').checked = S.finisher!==false; $('optFps').checked = S.fps; $('optHaptics').checked = S.haptics; $('optGamepad').checked = S.gamepad!==false; $('optAutoFull').checked = S.autoFull!==false; $('optGpSens').value = S.gpSens||1;
+  const upd = ()=>{ S.sens=+$('optSens').value; S.volume=+$('optVol').value; S.difficulty=$('optDiff').value; S.invertY=$('optInvert').checked; S.faceMove=$('optFaceMove').checked; S.clean=$('optClean').checked; S.finisher=$('optFinisher').checked; updateDeviceMode(); S.fps=$('optFps').checked; S.haptics=$('optHaptics').checked; S.gamepad=$('optGamepad').checked; S.autoFull=$('optAutoFull').checked; S.gpSens=+$('optGpSens').value; applySettingsToGame(); saveSettings(); };
+  ['optSens','optVol','optDiff','optInvert','optFaceMove','optClean','optFinisher','optFps','optHaptics','optGamepad','optAutoFull','optGpSens'].forEach(id=> $(id).addEventListener('input', upd));
   $('optQuality').addEventListener('change', ()=>{ S.quality=$('optQuality').value; applyQuality(S.quality); saveSettings(); });
   bindTap($('saveBtn'), ()=>saveGame(false));
   bindTap($('fullBtn'), toggleFull);
@@ -14073,7 +14278,7 @@ function triggerGameOver(){
   G.player.dead=true; dropRide(); clearWanted();
   G.menuState='gameover';
   sfxDeath();
-  const penalty = Math.round(G.player.money*0.2);
+  const penalty = Math.round(G.player.money*(hasPay('jue')?.06:.2)); if(G.player.disg) dgOff(true); if(KC.on) kcEnd();
   G.player.money -= penalty;
   document.getElementById('goPenalty').textContent = penalty>0?('Perdiste $'+penalty+' en el quilombo.'):'';
   document.getElementById('gameOverScreen').classList.remove('hidden');
@@ -14579,7 +14784,7 @@ function updateProps(dt){
     if(anyG || ready){ const st=G.sites['prop_'+d.id]; if(st&&st.built){ st._vt=(st._vt||0)-dt; if(st._vt<=0){ st._vt=.8; updateLotVisuals(d,st); } } }
     // raids on drug stashes once per in-game day
     s.raidT=(s.raidT||0)+dt; if(s.raidT>DAY_LENGTH){ s.raidT=0; const dr=goodsUsed(d,true);
-      if(dr>0 && Math.random()<Math.max(.03,.2-.035*plv(d,'seg'))){ const frac=Math.max(.05,.4-.07*plv(d,'seg')); let lost=0; for(const k in s.goods){ if(CROPS[k].ill && s.goods[k]>0){ const l=Math.ceil(s.goods[k]*frac); s.goods[k]-=l; lost+=l; } }
+      if(dr>0 && Math.random()<Math.max(.03,.2-.035*plv(d,'seg'))) if(hasPay('com')&&Math.random()<.8){ pays().com.lo-=5; pmsg('👮',PAYS.com.n,'Iban a allanar '+d.name+'. Lo paré, me debés una.'); } else { const frac=Math.max(.05,.4-.07*plv(d,'seg')); let lost=0; for(const k in s.goods){ if(CROPS[k].ill && s.goods[k]>0){ const l=Math.ceil(s.goods[k]*frac); s.goods[k]-=l; lost+=l; } }
         pmsg('🚨',d.name,'Allanamiento: perdiste '+lost+' unidades de mercadería ilegal. Mejorá la seguridad.'); addHeat(.4,'allanamiento'); } }
   });
   // markets
@@ -14691,7 +14896,7 @@ function harvestPlot(d,i,quiet){ const s=pst(d.id), p=s.plots[i], C=CROPS[p.c]; 
    CELULAR
    ============================================================ */
 const PH_APPS=[
-  {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'cre',e:'👥',n:'Banda',c:'#b8860b'}, {id:'gue',e:'⚔️',n:'Guerra',c:'#b3202c'}, {id:'des',e:'🎯',n:'Desafíos',c:'#e0457b'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
+  {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'cre',e:'👥',n:'Banda',c:'#b8860b'}, {id:'gue',e:'⚔️',n:'Guerra',c:'#b3202c'}, {id:'con',e:'💼',n:'Contactos',c:'#3a6ea5'}, {id:'dis',e:'🎭',n:'Disfraces',c:'#6d4c9f'}, {id:'des',e:'🎯',n:'Desafíos',c:'#e0457b'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
   {id:'ban',e:'🏦',n:'Banco',c:'#5e5ce6'}, {id:'dea',e:'🕵️',n:'Dealer',c:'#8e44ad'}, {id:'mer',e:'🥕',n:'Mercado',c:'#e67e22'}, {id:'bol',e:'📈',n:'Bolsa',c:'#16a085'},
   {id:'tax',e:'🚕',n:'Taxi',c:'#f1c40f'}, {id:'new',e:'📰',n:'Noticias',c:'#7f8c8d'}, {id:'lin',e:'🔦',n:'Linterna',c:'#34495e'}, {id:'clm',e:'🌤️',n:'Clima',c:'#2e86de'},
   {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'sal',e:'💪',n:'Salud',c:'#e84393'}, {id:'mar',e:'🏷️',n:'Marcas',c:'#ff9f0a'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
@@ -14720,7 +14925,7 @@ function netWorth(){
   return {wallet:G.player.money, cash, goods, props, stocks, total:G.player.money+cash+goods+props+stocks};
 }
 function spark(h,up){ const mn=Math.min(...h), mx=Math.max(...h), w=96, ht=26; const pts=h.map((v,i)=>(i/(h.length-1)*w).toFixed(1)+','+(ht-(v-mn)/Math.max(.001,mx-mn)*(ht-3)-1.5).toFixed(1)).join(' '); return '<svg width="'+w+'" height="'+ht+'" viewBox="0 0 '+w+' '+ht+'"><polyline fill="none" stroke="'+(up?'#34c759':'#ff5a5f')+'" stroke-width="2" points="'+pts+'"/></svg>'; }
-function dealerPrice(k){ return Math.round(cropPrice(k)*.8); }
+function dealerPrice(k){ return Math.round(cropPrice(k)*(hasPay('adu')?.92:.8)); }
 function allGoods(ill){ const o={}; propsOwned().forEach(d=>{ const g=pst(d.id).goods; for(const k in g) if(g[k]>0 && !!CROPS[k].ill===!!ill) o[k]=(o[k]||0)+g[k]; }); return o; }
 function newsList(){
   const out=[], w=G.weather?G.weather.k:0, hr=G.timeOfDay*24, wl=wantedLevel();
@@ -14772,7 +14977,8 @@ const PH_RENDER={
     PROPS.forEach(d=>{ const q=propPos(d); if(q) dst.push({n:PKIND_ICON[d.kind]+' '+d.name,x:q.gx,z:q.gz,p:d.id}); });
     SITES.forEach(d=>dst.push({n:(SITE_ICON[d.id]||'📍')+' '+d.name,x:d.x,z:d.z+14}));
     return '<p class="pdim">El taxi te lleva a cualquier lugar. Tarifa según distancia.</p>'+dst.map((q,i)=>{ const dist=Math.hypot(pp.x-q.x,pp.z-q.z), fee=Math.round(12+dist*.015); return '<div class="pitem"><span>'+q.n+'<br><small class="pdim">'+navDistText(dist)+'</small></span>'+pbtn('taxigo',fmt$(fee),i,fee,'gold',G.player.money<fee)+'</div>'; }).join(''); },
-  new(){ return newsList().map(t=>'<div class="pmsg"><div>'+t+'</div></div>').join(''); },
+  con(){ return contApp(); }, dis(){ return disgApp(); },
+  new(){ return frontPage()+newsList().map(t=>'<div class="pmsg"><div>'+t+'</div></div>').join(''); },
   lin(){ return '<div class="pcard center"><div class="pbig">'+(G.torchOn?'🔦 ENCENDIDA':'🔦 Apagada')+'</div><p class="pdim">Ilumina de frente de noche. En moto, el faro se prende solo.</p>'+pbtn('torch',G.torchOn?'Apagar':'Encender','','','gold')+'</div>'; },
   clm(){ const w=G.weather?G.weather.k:0, hr=G.timeOfDay*24, ph=hr<5?'Madrugada':hr<8?'Amanecer':hr<12?'Mañana':hr<15?'Mediodía':hr<19?'Tarde':hr<21?'Atardecer':'Noche';
     return '<div class="pcard center"><div class="pbig">'+phoneTime()+'</div><div class="pdim">'+ph+' · '+(w>.5?'🌧️ Lluvia':w>.15?'⛅ Nublado':'☀️ Despejado')+'</div>'+phBar(G.timeOfDay,'#ffd23f')+'<div class="pdim">'+Math.round(12+Math.sin((G.timeOfDay-.35)*6.28)*7-w*4)+' °C · Un día dura '+Math.round(DAY_LENGTH/60)+' min</div></div>'; },
@@ -14805,7 +15011,7 @@ function phoneTravel(x,z,label,fee,barrioId){
   const loading=$q('travelLoading'); $q('travelLoadingText').textContent='🚕 Viajando a '+label+'...'; loading.classList.add('show'); G.menuState='travel';
   setTimeout(()=>{ dropRide(); G.vehicle.mounted=false; pl.group.position.set(x,0,z); pl.velY=0; pl.grounded=true; refreshGlobalBuildingLists(); loading.classList.remove('show'); G.menuState='none'; if(!isTouchDevice) safeRequestPointerLock($q('gameCanvas')); },900);
 }
-const PHACT={
+const PHACT={ ...CITACT,
   ...WARACT,
   app(p){ PH.app=p; if(p==='msg'){ G.phone.unread=0; updatePhoneBadge(); } if(p==='map'){} },
   home(){ PH.app=null; },
@@ -15064,7 +15270,7 @@ function animate(){
   if(G.crashed) return;
   try{
     let dt = Math.min(0.05, G.clock.getDelta());
-    if(G.hitStop>0){ G.hitStop-=dt; dt*=.12; }   // congelado breve al conectar un golpe fuerte
+    if(G.hitStop>0){ G.hitStop-=dt; dt*=.12; } if(KC.on&&G.menuState==='none') dt=kcStep(dt);   // congelado breve al conectar un golpe fuerte
     pollGamepad(dt);
 
     // Keeps looping the city even while a menu is open or before Play — cheap
@@ -15092,11 +15298,12 @@ function animate(){
       sys(updateWorldStreaming,dt);
       sys(updateDiscovery,dt);
       sys(updateInteractionHint,dt);
-      sys(updateWar,dt); sys(updateStreet,dt); sys(updateChallenges,dt); sys(updateStunts,dt);
+      sys(updateWar,dt); sys(updateCity,dt); sys(updateStreet,dt); sys(updateChallenges,dt); sys(updateStunts,dt);
       { const h = document.getElementById('hint'); const ib = document.getElementById('interactBtn');
         if(ib) ib.classList.toggle('ready', h.classList.contains('show') && h.textContent.indexOf('🔒')!==0 && !(h.classList.contains('info') && document.body.classList.contains('clean'))); }
       sys(updateCameraSmoothing,dt);
       sys(updateFollowCamera,dt);
+      if(KC.on) sys(kcCam,dt);
       sys(applyShake,dt);
       sys(updatePopups,dt);
       sys(updateHUD,dt);
@@ -15110,6 +15317,7 @@ function animate(){
     }
 
     G.renderer.render(G.scene, G.camera);
+    if(G._snap>0&&G.menuState==='none'&&(G._snap-=dt)<=0) ddSnap();
   }catch(err){
     // A crash here used to leave a frozen/black canvas with zero feedback.
     // Now it always surfaces a diagnosable error instead.
