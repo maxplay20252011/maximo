@@ -140,3 +140,62 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 127. Los links rotos, cortados o modificados se rechazan sin romper nada.
 128. La policía no se mete en los desafíos.
 129. Corregido: los paneles mostraban una pastilla vacía donde no había precio.
+
+## Ronda 23 · calle viva
+
+130. Calles irregulares: cada distrito corre sus calles y las manzanas ya no miden todas lo mismo (de unos 50 a 95 metros).
+131. Las rayas centrales se ajustan al largo real de cada cuadra.
+132. Las paradas de colectivo quedan en el medio de su cuadra aunque cambie el largo.
+133. La plaza-parque y las zonas enemigas se acomodan al tamaño real de su manzana.
+134. Partidas guardadas: si el barrio cambia, tus negocios pasan a edificios equivalentes con su nivel; no se pierde ninguno.
+135. Perros callejeros de seis razas en las veredas: mestizo, ovejero, salchicha, dogo, labrador y caniche.
+136. Gatos que se escapan si te acercás de golpe.
+137. Bandadas de palomas que levantan vuelo cuando pasás.
+138. Podés acariciar a los perros de la calle; a la tercera caricia lo podés adoptar.
+139. Tu perro te sigue, se sienta cuando parás y se guarda en la partida.
+140. Tu perro muerde al que te ataca.
+141. Tu perro te trae balas, botiquines y plata que quedaron tirados.
+142. Tu perro gruñe cuando hay enemigos cerca que todavía no te vieron.
+143. Tu perro desentierra plata, balas, botiquines y objetos para vender.
+144. Cinco niveles de perro: cuanto más juegan, más sabe hacer.
+145. App «Mi perro»: comida, hambre, nombre, color de collar y dejarlo en casa.
+146. Ladridos y maullidos sintetizados, con tono distinto según la raza.
+147. Tormentas eléctricas: rayos dibujados en el cielo con fogonazo que ilumina la calle.
+148. El trueno llega después del rayo, según la distancia.
+149. Un rayo puede cortar la luz de un barrio: se apagan farolas y ventanas hasta que vuelve.
+150. Con el barrio sin luz, robar una caja no dispara la alarma.
+151. La gente abre paraguas de colores cuando llueve.
+152. Las gotas hacen ondas en el piso.
+153. Paracaídas: podés saltar del helicóptero, el avión o el jet en pleno vuelo.
+154. Caída libre con pose propia y paracaídas que se maneja en el aire.
+155. Blanco de aterrizaje con premio según la puntería.
+156. La nave que abandonás cae, echa humo y explota; después vuelve a su lugar.
+157. Si caés sobre un techo con el paracaídas, resbalás hasta el borde y no quedás trabado.
+158. Modo foto: el juego se congela, girás la cámara con el dedo y acercás con dos.
+159. Seis filtros de foto: normal, cine negro, foto vieja, neón, verano y frío.
+160. Seis poses para Fran en las fotos.
+161. Las fotos se guardan o comparten desde el celular, con el distrito y la hora.
+162. Galería con tus últimas ocho fotos en la app «Cámara».
+163. La Timba: salón de juego nuevo al borde de la ruta, con mesas, máquinas, barra y crupieres.
+164. Veintiuno contra la casa, con doblar y pago de 3 a 2.
+165. Carta en la manga: podés hacer trampa, y si te ven hay pelea con los patovicas.
+166. Ruleta de un solo cero con rueda que gira, colores, par e impar, docenas y pleno.
+167. Tragamonedas con seis figuras y pagos a la vista.
+168. Carrera de carpinchos con favoritos y pagos distintos cada vez.
+169. Interiores del Barrio Origen con farolitos y paredes crema.
+170. Interiores de Norte con arañas de cristal y detalles dorados.
+171. Interiores de Sur con caños industriales y terminaciones naranjas.
+172. Interiores de Este con tubos de neón y paredes violetas.
+173. Interiores de Oeste con banderines de colores y madera.
+174. Interiores del Puerto con boyas colgantes y azul marino.
+175. Interiores de Colinas con vigas de madera y velas.
+176. Interiores de Costanera con tablas de surf colgadas.
+177. Interiores de Mirador con lámparas de anillos dorados.
+178. Interiores del Central con cortinados bordó y oro.
+179. Los ventiladores y adornos del techo ya no tapan la cámara: desaparecen si quedan pegados a la vista.
+180. Cielorraso en la guarida, el banco y la Timba, que se ve de adentro y nunca tapa la cámara.
+181. Las lámparas de los bares cuelgan más alto y no tapan a los personajes.
+182. Corregido: había dos aplicaciones del celular con el mismo nombre; una ahora se llama «Mi fuerte».
+183. Subir a una nave ya no pone un cartel grande en pantalla: es un aviso chico.
+184. Seis logros nuevos: perro, hallazgos, paracaídas, puntería, fotos y tres coronas.
+185. Los paneles de la Timba son compactos: en el celular se ve la mesa y los botones sin tener que bajar.
