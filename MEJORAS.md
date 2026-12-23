@@ -199,3 +199,76 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 183. Subir a una nave ya no pone un cartel grande en pantalla: es un aviso chico.
 184. Seis logros nuevos: perro, hallazgos, paracaídas, puntería, fotos y tres coronas.
 185. Los paneles de la Timba son compactos: en el celular se ve la mesa y los botones sin tener que bajar.
+
+## Ronda 24 — La ciudad por arriba y por dentro
+
+186. Los techos se pueden caminar: cada casa, edificio y torre tiene su altura real y no te caés a través.
+187. Escaleras amarillas en más de veinte edificios por barrio para subir desde la vereda.
+188. Pose propia para trepar la escalera, mano por mano, con el arma guardada.
+189. Bajar por la escalera es una deslizada rápida.
+190. Trepar bordes: si la pared llega hasta tus brazos, saltás contra ella y te subís.
+191. Saltar de un edificio a otro, con caída si no llegás.
+192. Las paredes más altas que vos frenan de verdad también arriba, sin atravesarlas.
+193. Las terrazas escalonadas de las torres se pueden subir por partes.
+194. Caer de alto lastima según la altura; menos de unos siete metros no hace nada.
+195. Si rodás justo al caer, el golpe duele mucho menos.
+196. Dos tirolesas por barrio, de un techo alto a otro más bajo.
+197. La tirolesa tiene roldana, correas rojas y manijas, y silba más fuerte cuanto más rápido vas.
+198. Un ascensor «MIRADOR» por barrio que sube a la azotea más alta.
+199. Baranda en el borde del mirador.
+200. Salto desde el mirador con paracaídas: se abre en el aire con el botón de saltar.
+201. El paracaídas ahora puede aterrizar en los techos.
+202. Desde el mirador se descubren los bolsos del barrio y quedan marcados en el minimapa.
+203. Treinta bolsos escondidos en los techos, tres por barrio, con plata adentro.
+204. Premio extra cada diez bolsos y uno grande por encontrar los treinta.
+205. Los bolsos encontrados quedan guardados en la partida.
+206. Sogas con ropa colgada en las azoteas.
+207. Reposeras con sombrilla en las azoteas.
+208. Parrillas con carne en las azoteas.
+209. Palomares con palomas en las azoteas.
+210. Huertas con tomates en las azoteas.
+211. Los equipos de aire de las azoteas ya no se enciman de cualquier manera: van alineados de a dos.
+212. Corregido: tanques de agua que quedaban metidos dentro del cuarto de máquinas o de otro tanque.
+213. Arriba de un techo, los enemigos de abajo no te ven si estás lejos del borde.
+214. Los enemigos que sí te ven desde la calle ahora tiran hacia arriba.
+215. La policía te pierde antes si estás en los techos.
+216. En los techos no aparecen avisos ni botines de la calle que tenés abajo.
+217. Volquetes en la vereda, hasta nueve por barrio, para esconderse adentro.
+218. Escondido en el volquete la policía te pierde y la búsqueda baja más rápido.
+219. Si alguien te vio meterte en el volquete, te sacan.
+220. La primera vez que te metés en un volquete puede haber una billetera, balas o un botiquín.
+221. Radio en los vehículos con siete emisoras y música sintetizada propia.
+222. Emisora de tango: Tango del Barrio 98.3.
+223. Emisora de cumbia: La Cumbiera 101.1.
+224. Emisora de rock: Rock Galpón 95.9.
+225. Emisora electrónica: Neón FM 104.7.
+226. Emisora de folclore: Pampa Folclore 89.3.
+227. Emisora de trap: Bajo Mundo Trap 106.3.
+228. AM Noticias 750: pasa en texto chico las noticias reales de tu partida.
+229. Los locutores comentan lo que hacés: robos, saltos, tu perro, los negocios que comprás.
+230. Cada auto robado viene con la radio en la emisora que escuchaba su dueño.
+231. La radio se cambia con K o tocando el ícono arriba del velocímetro, sin sumar botones en pantalla.
+232. Aplicación Radio en el celular, con opción de auriculares para escuchar a pie.
+233. La emisora elegida y los auriculares quedan guardados.
+234. Truco mano a mano a quince, con las cuarenta cartas españolas y su valor correcto.
+235. Envido, real envido y falta envido, con sus respuestas y puntajes.
+236. Truco, retruco y vale cuatro, con quiero, no quiero y «el envido está primero».
+237. Parda, mano y mazo resueltos según el reglamento.
+238. Los rivales calculan su mano, mienten y suben la apuesta.
+239. Seis rivales con estilo propio, de Don Cacho al Rey del Truco.
+240. Cada rival tiene una maña que lo delata: mirarla ayuda a saber cuándo miente.
+241. El Rey del Truco solo se sienta con quien ya les ganó a los otros cinco.
+242. El tanteador lleva los porotos dibujados en cuadraditos, como en papel.
+243. Se juega al truco en La Timba y en la mesa del fondo de los locales de comida.
+244. Si cerrás el panel en medio de un partido, al volver sigue donde estaba.
+245. En el celular acostado, la mesa y los botones del truco entran enteros sin deslizar.
+246. Laburo de colectivero: subí a un colectivo y tocá la bocina para hacer el recorrido.
+247. Cada barrio tiene su número de línea y un recorrido de ocho paradas.
+248. Los pasajeros esperan en la parada, te hacen seña, caminan hasta la puerta y pagan el boleto.
+249. Llegar a horario y sin golpes paga más; los pasajeros se quejan si chocás.
+250. Premio por terminar el recorrido completo.
+251. Cuatro refugios de colectivo más por barrio y postes de parada donde no hay refugio.
+252. Corregido: guardar una foto no hacía nada cuando el juego corre dentro de otra página; ahora dice cómo guardarla.
+253. Siete logros nuevos: bolsos, salto al vacío, tirolesa, truco y colectivo.
+254. En el celular los avisos dejaron de ser un bloque amarillo: son una línea chica sobre fondo transparente.
+255. En vertical los avisos largos se leen enteros, en dos renglones, en vez de cortarse.
