@@ -2231,6 +2231,7 @@ const PLAYER_WEAPON_ASSET = { palo:'franPalo', bate:'franBate', pistola:'franPis
 // group traveled this frame — no changes needed in the enemy/ally/
 // pedestrian AI loops. Entries prune themselves once their group has been
 // removed from the scene (death, district streamed out, reset).
+const MEMPOSE={ llora:i=>[-2.0+Math.sin(i*2)*.05,-2.0+Math.sin(i*2)*.05,1.3,1.3,-1.45,-1.45], lee:()=>[-1.05,-1.05,1.08,1.08,-.7,-.7], filma:i=>[-.05,-1.45+Math.sin(i*1.3)*.04,1,1.1,-.15,-.35], barre:i=>[-.7+Math.sin(i*4)*.25,-.95+Math.sin(i*4)*.25,1.3,1.3,-.5,-.35], toca:i=>[-1.0,-.55+Math.sin(i*7)*.14,1.12,1.3,-1.05,-1.2], mesa:i=>[-.75+Math.sin(i*1.4)*.12,-.75-Math.sin(i*1.4)*.12,1.05,1.05,-.55,-.55] };
 const RIG_LIST = [];
 const _rq=new THREE.Quaternion(), _re=new THREE.Euler(), _rm=new THREE.Matrix4(), _rv0=new THREE.Vector3(), _rv1=new THREE.Vector3(), _rv2=new THREE.Vector3(), _rv3=new THREE.Vector3(), _rv4=new THREE.Vector3(), _rv5=new THREE.Vector3();
 function registerRig(group, limbs){
@@ -2271,6 +2272,8 @@ function updateRigs(dt0){
       else if(r.swY!==undefined){ r.model.position.y=r.swY; r.model.rotation.x=0; r.swY=undefined; } }
     if(r.pose==='hail'){ const tr=Math.sin(r.idle*7)*.3; L.armR.rotation.x+=(-2.8-L.armR.rotation.x)*k; L.armR.rotation.z+=(-.2+tr-L.armR.rotation.z)*k; L.armL.rotation.x*=.9; L.foreR.rotation.x*=.9; L.legL.rotation.x*=.8; L.legR.rotation.x*=.8; continue; }
     if(r.pose==='manos'){ const tr=Math.sin(r.idle*9)*.04; L.armL.rotation.x+=(-2.75+tr-L.armL.rotation.x)*k; L.armR.rotation.x+=(-2.75-tr-L.armR.rotation.x)*k; L.armL.rotation.z+=(.25-L.armL.rotation.z)*k; L.armR.rotation.z+=(-.25-L.armR.rotation.z)*k; L.foreL.rotation.x+=(-.5-L.foreL.rotation.x)*k; L.foreR.rotation.x+=(-.5-L.foreR.rotation.x)*k; L.legL.rotation.x*=.8; L.legR.rotation.x*=.8; continue; }
+    if(r.pose==='copia') continue;
+    const PZ=MEMPOSE[r.pose]; if(PZ){ const w=PZ(r.idle), q=(o,k2,v)=>{ o.rotation[k2]+=(v-o.rotation[k2])*k; }; q(L.armL,'x',w[0]); q(L.armR,'x',w[1]); q(L.armL,'z',r.restL*w[2]); q(L.armR,'z',r.restR*w[3]); q(L.foreL,'x',w[4]); q(L.foreR,'x',w[5]); L.legL.rotation.x*=.8; L.legR.rotation.x*=.8; L.shinL.rotation.x*=.8; L.shinR.rotation.x*=.8; continue; }
     if(r.pose==='moto' && G.vehicle && G.vehicle.group){
       // seated ON the bike: hips on the seat, hands reaching the grips, feet on the pegs (aimed with a tiny IK)
       const kk = Math.min(1, dt*10), m = r.model, bike = G.vehicle.group, pg = r.group;
@@ -2331,7 +2334,7 @@ function updateRigs(dt0){
       L.armL.rotation.z += ((r.restL + br + r.amp*0.04) - L.armL.rotation.z)*k;
       L.armR.rotation.z += ((r.restR - br - r.amp*0.04) - L.armR.rotation.z)*k;
     }
-    if(gun){ eL=-.04; eR=-.38; } else if(blade) eL=-.55;
+    if(gun){ eL=-.04; eR=-.38; } else if(blade) eL=-.55; if(r.pose==='tapa'){ L.armL.rotation.x=L.armR.rotation.x=-2.7; L.armL.rotation.z=.12; L.armR.rotation.z=-.12; eL=eR=-.45; }
     if(r.group===G.player.group){ const pl3=G.player; if(pl3.swingT<=0 && G.combatT>0 && !armed){ eL=eR=-1.75; L.armL.rotation.x+=(-.62-L.armL.rotation.x)*k; L.armR.rotation.x+=(-.62-L.armR.rotation.x)*k; } }   // guardia
     L.shinL.rotation.x += (kL-L.shinL.rotation.x)*k; L.shinR.rotation.x += (kR-L.shinR.rotation.x)*k;
     L.foreL.rotation.x += (eL-L.foreL.rotation.x)*k; L.foreR.rotation.x += (eR-L.foreR.rotation.x)*k;
@@ -4821,6 +4824,8 @@ function bizServiceActions(b){
   if(t==='gasolinera') acts.push(...carServiceActions({fuel:true,repair:true,cheap:true}));
   if(t==='taller') acts.push(...carServiceActions({repair:true,tune:true,paint:true,fuel:true}));
   if(MENUS[t]) acts.push(...menuActions(t));
+  if(t==='farmacia') acts.push(farAct());
+  if(t==='tienda'||t==='panaderia'||t==='supermercado') acts.push(...fiaAct(b));
   if(t==='gimnasio') acts.push({name:'🏋️ Entrenar con pesas', desc:'Bajás ~1 kg y subís tu estado físico (energía máxima).', cost:30, label:'Entrenar', action:()=>{ const pl=fitState(); pl.weight=Math.max(46,pl.weight-1.1); pl.fit=Math.min(100,pl.fit+3.5); pl.fed=Math.max(0,pl.fed-12); applyBodyShape(); showBanner('💪 Entrenaste: estado físico '+Math.round(pl.fit)+'/100 · '+pl.weight.toFixed(1)+' kg'); }});
   return acts;
 }
@@ -5006,8 +5011,8 @@ function runOverStuff(dt){
       G.stats.kills = (G.stats.kills||0);
       launchBody(g, h.vx, h.vz, h.vy, ()=>{
         if(q.lethal){ // stays on the ground: you can loot the body
-          makeCorpse(q,b);
-        } else { q.state='fleeing'; q.timer=4; q.fleeDir={x:fx,z:fz}; }
+          makeCorpse(q,b); vecDie(q,b);
+        } else { vecMem(q,'auto'); q.state='fleeing'; q.timer=4; q.fleeDir={x:fx,z:fz}; }
       }, q.lethal);
       KNOCKS[KNOCKS.length-1].hold = q.lethal ? 1.8 : 1.4;
       showBanner(q.lethal ? '🚗💥 ¡Atropellaste a alguien!' : '🚗 ¡Lo tiraste!'); addHeat(q.lethal?1.1:.5, 'atropello');
@@ -5090,14 +5095,14 @@ function updateStreet(dt){
     if(E.st===0){ const g=q.group.position; E.x=g.x; E.z=g.z; const d=evFlat(g,p); if(q.dead||q.gone||q.state==='down'||(d<1.7&&!G.vehicle.mounted)){ E.st=1; if(q.state!=='down'&&!q.dead&&!q.gone){ q.state='down'; launchBody(q.group,(g.x-p.x)*2,(g.z-p.z)*2,2.4,()=>{ q.state='fleeing'; q.timer=5; const l=evFlat(g,G.player.group.position)||1; q.fleeDir={x:(g.x-G.player.group.position.x)/l,z:(g.z-G.player.group.position.z)/l}; }); playAt('golpeFuerte',g.x,g.z,{g:.6}); }
         q.thief=false; q.crowd=true; q.baseSpeed=1.2; q.group.remove(E.bag); const B=evBag('bolso'); B.position.set(g.x+.7,0,g.z+.5); G.scene.add(B); E.bagG=B; E.x=B.position.x; E.z=B.position.z; toast('👜 ¡Lo tenés! Levantá el bolso'); return; } if(E.t>E.life||d>150){ endEvent('👜 El chorro se escapó'); } }
     else if(E.st===1){ E.bagG.userData.bag.rotation.y+=dt*1.5; if(evFlat(E.bagG.position,p)<1.8){ G.scene.remove(E.bagG); E.bagG=null; E.st=2; E.life=E.t+75; E.x=E.vx; E.z=E.vz; sfxMoney(); toast('👜 Devolvelo… o alejate y quedate con todo'); } else if(E.t>E.life+40) endEvent(); }
-    else { const d=Math.hypot(p.x-E.vx,p.z-E.vz); if(d<3){ sayBubble(E.vic,'¡Gracias, mi amor! Sos un ángel.',1.9); if((pl.medkits||0)<5) pl.medkits=(pl.medkits||0)+1; WND().heat=Math.max(0,WND().heat-1); evPay(60*evMult(),E.vx,E.vz,'😇 Buen gesto: +respeto, un botiquín y menos policía',14); deed('heroe'); endEvent(); } else if(E.t>E.life||d>130){ evPay(150*evMult(),p.x,p.z,'😈 Te quedaste con el bolso',0); addHeat(.2); endEvent(); } }
+    else { const d=Math.hypot(p.x-E.vx,p.z-E.vz); if(d<3){ sayBubble(E.vic,'¡Gracias, mi amor! Sos un ángel.',1.9); if((pl.medkits||0)<5) pl.medkits=(pl.medkits||0)+1; WND().heat=Math.max(0,WND().heat-1); evPay(60*evMult(),E.vx,E.vz,'😇 Buen gesto: +respeto, un botiquín y menos policía',14); deed('heroe'); vecHero(barrioAt(E.vx,E.vz)||barrioAt(p.x,p.z)); endEvent(); } else if(E.t>E.life||d>130){ evPay(150*evMult(),p.x,p.z,'😈 Te quedaste con el bolso',0); addHeat(.2); endEvent(); } }
   } else if(E.k==='valija'){
     if(E.st===0){ E.g.userData.bag.rotation.y=Math.sin(E.t*2)*.12; if(evFlat(E.g.position,p)<1.9&&!G.vehicle.mounted){ const r=E.r!=null?E.r:Math.random(); G.stats.events=(G.stats.events||0)+1; playSnd('baulAbre',{g:.5});
         if(r<.52){ evPay((90+Math.random()*190)*evMult(),E.x,E.z,'🧳 ¡Estaba llena de plata!',2); G.stats.events--; endEvent(); } else if(r<.7){ const B=bagOf(), k=['joyas','reloj','lingote'][Math.floor(Math.random()*3)]; if(countOf(B)<BAG_CAP){ B[k]=(B[k]||0)+1; toast('🧳 Adentro había: '+TITEMS[k].e+' '+TITEMS[k].n); sfxMoney(); } else evPay(200,E.x,E.z,'🧳 Había algo de valor: lo vendiste',0); endEvent(); }
         else if(r<.86){ E.st=1; E.f=2.6; toast('💣 ¡ES UNA TRAMPA! ¡CORRÉ!'); } else { for(let i=0;i<3;i++){ const a=i*2.1, en=spawnTypedEnemy(ensureWild(),E.x+Math.cos(a)*9,E.z+Math.sin(a)*9,['bandida','bandidoMonte','pandillero'][i],Object.assign({},WILD_STATS,{hp:45})); en.state='combat'; en.boundsCenter={x:E.x,z:E.z}; en.boundsRadius=45; } toast('⚠️ ¡Era una emboscada!'); endEvent(); } return; } if(E.t>E.life||evFlat(E.g.position,p)>170) endEvent(); }
     else { E.f-=dt; E.bp=(E.bp||0)-dt; if(E.bp<=0){ E.bp=Math.max(.07,E.f*.16); beep(1400,.05,'square',.16,1400); emitFx(E.x,.7,E.z,2,0xff3030,1.5,.2,1); } if(E.f<=0){ const x=E.x,z=E.z; endEvent(); G.shake=.7; playAt('explosion',x,z,{g:.95}); emitFx(x,1,z,50,0xff8a2a,10,.8,3); emitFx(x,1,z,26,0x333333,6,1.2,2.5); const d=Math.hypot(p.x-x,p.z-z); if(d<8) damagePlayer(Math.round(65*(1-d/9))); else { G.player.power+=4; toast('😮‍💨 ¡Zafaste por un pelo!'); } G.enemies.slice().forEach(e=>{ const q=Math.hypot(e.group.position.x-x,e.group.position.z-z); if(e.alive&&q<8) damageEnemy(e,90); }); carsExplosionDamage(x,z,8,70); panicPeds(x,z,30); } }
   } else if(E.k==='patota'){
-    const al=E.en.filter(e=>e.alive); if(!al.length){ sayBubble(E.vic,'¡Me salvaste la vida! Tomá.',1.9); if(Math.random()<.35) dropPickup('med',E.vx+.8,E.vz); evPay((85+E.en.length*30)*evMult(),E.vx,E.vz,'💪 Salvaste a un vecino: el barrio te respeta',10); deed('heroe'); endEvent(); return; }
+    const al=E.en.filter(e=>e.alive); if(!al.length){ sayBubble(E.vic,'¡Me salvaste la vida! Tomá.',1.9); if(Math.random()<.35) dropPickup('med',E.vx+.8,E.vz); evPay((85+E.en.length*30)*evMult(),E.vx,E.vz,'💪 Salvaste a un vecino: el barrio te respeta',10); deed('heroe'); vecHero(barrioAt(E.vx,E.vz)||barrioAt(p.x,p.z)); endEvent(); return; }
     if(al.some(e=>e.state==='combat')) al.forEach(e=>{ e.state='combat'; }); else if(evFlat({x:E.vx,z:E.vz},p)<24){ E.hp=(E.hp||0)-dt; if(E.hp<=0){ E.hp=.9+Math.random(); playAt('golpe',E.vx,E.vz,{g:.35,R:50}); } }
     if(E.t>E.life||Math.hypot(p.x-E.vx,p.z-E.vz)>170) endEvent();
   }
@@ -5373,7 +5378,7 @@ function saveGame(silent){
       weapons:Object.keys(pl.weapons).reduce((o,k)=>{ const w=pl.weapons[k]; o[k]={owned:w.owned,mag:w.mag,reserve:w.reserve}; return o; },{}),
       pois:(G.pois||[]).reduce((o,p)=>{ o[p.id]=p.state==='active'?'idle':p.state; return o; },{}),
       barrios:G.barrios.filter(b=>!b.home).map(b=>({id:b.id, owned:b.owned, disc:b.discovered, ctl:b.controlled, stash:b.stash?!!b.stash.collected:false, bi:b.buildings?b.buildings.filter(x=>x.owned).map(x=>[x.id,x.type,x.level||1,Math.round(x.doorTrigger.x),Math.round(x.doorTrigger.z),x.isBossLair?1:0]):(b._savedInfo||[]), bl:b.buildings?b.buildings.filter(x=>x.owned).map(x=>x.id):(b._savedOwned||[]), lv:b.buildings?b.buildings.filter(x=>x.owned&&(x.level||1)>1).map(x=>[x.id,x.level]):(b._savedLevels||[]), zc:b.zones?b.zones.filter(z=>z.state==='done').map(z=>z.id):(b._savedZones||[])})),
-      props:G.props||{}, phone:G.phone||null, life:{w:pl.weight,f:pl.fit,fed:pl.fed,o:pl.outfit||{},ow:pl.owned||{}}, bag:pl.bag||{}, ch:pl.ch||null, crew:crew(), crewN:pl.crewN||0, fallen:pl.fallen||[], war:warSave(), trk:trunkSaved(), wr:pl.wr||[], disg:pl.disg&&pl.disg.k!=='gua'?{k:pl.disg.k,b:pl.disg.b}:null, pay:pl.pay||{}, payT:pl.payT, payX:pl.payX||{}, deeds:deeds(), fame:fame(), dog:pl.dog||null, fotos:pl.fotos||[], bolsos:pl.bolsos||[], radio:pl.radio||0, auri:!!pl.auri, truco:pl.truco||null, horse:pl.horse||null, fish:pl.fish||null, trea:pl.trea||null, pk:{t:pl.tik||0,p:pl.pase||0,s:pl.sort||0,o:pl.oso||0,r:pl.rides||{},k:pl.kartB||0,l:pl.labe||0}, fort:pl.fort||null, duel:pl.duel||null, den:pl.den||null, gol:pl.gol||null, dyn:pl.dyn?vengeSave():null, taxi:pl.taxi||null, brands:pl.brandsSeen||{}, garage:pl.garage||[],
+      props:G.props||{}, phone:G.phone||null, life:{w:pl.weight,f:pl.fit,fed:pl.fed,o:pl.outfit||{},ow:pl.owned||{}}, bag:pl.bag||{}, ch:pl.ch||null, crew:crew(), crewN:pl.crewN||0, fallen:pl.fallen||[], war:warSave(), trk:trunkSaved(), wr:pl.wr||[], disg:pl.disg&&pl.disg.k!=='gua'?{k:pl.disg.k,b:pl.disg.b}:null, pay:pl.pay||{}, payT:pl.payT, payX:pl.payX||{}, deeds:deeds(), fame:fame(), mem:memSave(), dog:pl.dog||null, fotos:pl.fotos||[], bolsos:pl.bolsos||[], radio:pl.radio||0, auri:!!pl.auri, truco:pl.truco||null, horse:pl.horse||null, fish:pl.fish||null, trea:pl.trea||null, pk:{t:pl.tik||0,p:pl.pase||0,s:pl.sort||0,o:pl.oso||0,r:pl.rides||{},k:pl.kartB||0,l:pl.labe||0}, fort:pl.fort||null, duel:pl.duel||null, den:pl.den||null, gol:pl.gol||null, dyn:pl.dyn?vengeSave():null, taxi:pl.taxi||null, brands:pl.brandsSeen||{}, garage:pl.garage||[],
       sites:SITES.map(d=>{ const st=siteState(d.id); return [d.id, d.bldKey&&st.bld ? !!st.bld.owned : !!st.owned, d.bldKey&&st.bld ? (st.bld.level||1) : st.level]; }) };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
     if(!silent) showBanner('💾 Partida guardada');
@@ -5393,7 +5398,7 @@ function applySave(){
   Object.keys(d.weapons||{}).forEach(k=>{ if(pl.weapons[k]) Object.assign(pl.weapons[k], d.weapons[k]); });
   if(d.pois) (G.pois||[]).forEach(p=>{ if(d.pois[p.id]) p.state=d.pois[p.id]; });
   if(d.props) G.props=d.props; if(d.phone){ G.phone=Object.assign(phoneDefaults(),d.phone); ['stocks','hist','pos'].forEach(k=>{ const o=G.phone[k]; if(o&&o.GLOR!==undefined){ if(o.ORIG===undefined||k==='pos') o.ORIG=o.GLOR; delete o.GLOR; } }); }   // migración: la acción GLOR pasó a ORIG
-  if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage; applyBagSave(d); pl.taxi=d.taxi||null; pl.ch=d.ch||null; pl.crew=(d.crew||[]).filter(c=>c&&JOBS[c.job]&&FOLK[c.fid]&&TRAITS[c.tr]); pl.crew.forEach(c=>{ if(c.st==='def') c.st='casa'; }); pl.crewN=d.crewN||0; pl.fallen=d.fallen||[]; pl.war=d.war||null; pl.wr=(d.wr||[]).filter(q=>q&&G.barrios.some(b=>b.id===q.b)); pl.disg=d.disg&&pl.wr.some(q=>q.k===d.disg.k&&q.b===d.disg.b)?{k:d.disg.k,b:d.disg.b,s:0}:null; pl.pay={}; for(const k in d.pay||{}) if(PAYS[k]) pl.pay[k]=d.pay[k]; pl.payT=d.payT; pl.payX=d.payX||{}; pl.deeds=(d.deeds||[]).filter(q=>q&&DEEDS[q.k]); pl.fame=d.fame||{a:0,m:0}; pl.den=d.den&&d.den.cars?{cars:d.den.cars.filter(c=>c&&CAR_KINDS[c.k]).slice(0,6)}:null; pl.gol=d.gol||null; pl.fort=d.fort||null; pl.dog=d.dog&&BREED[d.dog.b]?d.dog:null; pl.fotos=Array.isArray(d.fotos)?d.fotos:[]; pl.bolsos=Array.isArray(d.bolsos)?d.bolsos:[]; pl.horse=d.horse&&d.horse.n?d.horse:null; pl.fish=d.fish&&d.fish.rec?d.fish:null; pl.trea=d.trea&&isFinite(d.trea.x)?d.trea:null; { const q=d.pk||{}; pl.tik=+q.t||0; pl.pase=q.p?1:0; pl.sort=q.s?1:0; pl.oso=+q.o||0; pl.rides=q.r&&typeof q.r==='object'?q.r:{}; pl.kartB=+q.k||0; pl.labe=q.l?1:0; pl.gloT=null; } if(HRS.own){ dropHorse(HRS.own); HRS.own=null; } G.barrios.forEach(b=>{ if(b._tops) b._tops.bag=b._tops.bag.filter(q=>{ if(!pl.bolsos.includes(q.id)) return true; if(q.m.parent) q.m.parent.remove(q.m); return false; }); }); pl.radio=Math.min(7,Math.max(0,d.radio|0)); pl.auri=!!d.auri; pl.truco=d.truco&&d.truco.w?d.truco:null; dogReset(); pl.duel=d.duel||null; pl.dyn=d.dyn||null; if(pl.dyn&&pl.dyn.k) applyOutfit(); heirHud(); if(pl.disg) applyOutfit();
+  if(d.life){ fitState(); pl.weight=d.life.w; pl.fit=d.life.f; pl.fed=d.life.fed; pl.outfit=d.life.o||{}; pl.owned=d.life.ow||{}; applyBodyShape(); applyOutfit(); } if(d.brands) pl.brandsSeen=d.brands; if(d.garage) pl.garage=d.garage; applyBagSave(d); pl.taxi=d.taxi||null; pl.ch=d.ch||null; pl.crew=(d.crew||[]).filter(c=>c&&JOBS[c.job]&&FOLK[c.fid]&&TRAITS[c.tr]); pl.crew.forEach(c=>{ if(c.st==='def') c.st='casa'; }); pl.crewN=d.crewN||0; pl.fallen=d.fallen||[]; pl.war=d.war||null; pl.wr=(d.wr||[]).filter(q=>q&&G.barrios.some(b=>b.id===q.b)); pl.disg=d.disg&&pl.wr.some(q=>q.k===d.disg.k&&q.b===d.disg.b)?{k:d.disg.k,b:d.disg.b,s:0}:null; pl.pay={}; for(const k in d.pay||{}) if(PAYS[k]) pl.pay[k]=d.pay[k]; pl.payT=d.payT; pl.payX=d.payX||{}; pl.deeds=(d.deeds||[]).filter(q=>q&&DEEDS[q.k]); pl.fame=d.fame||{a:0,m:0}; memReset(); memLoad(d.mem); pl.den=d.den&&d.den.cars?{cars:d.den.cars.filter(c=>c&&CAR_KINDS[c.k]).slice(0,6)}:null; pl.gol=d.gol||null; pl.fort=d.fort||null; pl.dog=d.dog&&BREED[d.dog.b]?d.dog:null; pl.fotos=Array.isArray(d.fotos)?d.fotos:[]; pl.bolsos=Array.isArray(d.bolsos)?d.bolsos:[]; pl.horse=d.horse&&d.horse.n?d.horse:null; pl.fish=d.fish&&d.fish.rec?d.fish:null; pl.trea=d.trea&&isFinite(d.trea.x)?d.trea:null; { const q=d.pk||{}; pl.tik=+q.t||0; pl.pase=q.p?1:0; pl.sort=q.s?1:0; pl.oso=+q.o||0; pl.rides=q.r&&typeof q.r==='object'?q.r:{}; pl.kartB=+q.k||0; pl.labe=q.l?1:0; pl.gloT=null; } if(HRS.own){ dropHorse(HRS.own); HRS.own=null; } G.barrios.forEach(b=>{ if(b._tops) b._tops.bag=b._tops.bag.filter(q=>{ if(!pl.bolsos.includes(q.id)) return true; if(q.m.parent) q.m.parent.remove(q.m); return false; }); }); pl.radio=Math.min(7,Math.max(0,d.radio|0)); pl.auri=!!d.auri; pl.truco=d.truco&&d.truco.w?d.truco:null; dogReset(); pl.duel=d.duel||null; pl.dyn=d.dyn||null; if(pl.dyn&&pl.dyn.k) applyOutfit(); heirHud(); if(pl.disg) applyOutfit();
   (d.sites||[]).forEach(([id,own,lv])=>{ const df=SITES.find(q=>q.id===id); if(!df) return; const st=siteState(id); if(df.bldKey){ st.bld=st.bld||{id:'site_'+id, type:id==='gimnasio'?'gimnasio':'gimnasio', w:22,d:18,floors:1,siteBuilding:true,barrio:null,enemiesRemaining:0,x:df.x,z:df.z,doorTrigger:{x:df.x,z:df.z+10.3}}; st.bld.owned=own; st.bld.level=lv; } else { st.owned=own; st.level=lv; } });
   (d.barrios||[]).forEach(s=>{
     const b=G.barrios.find(x=>x.id===s.id); if(!b) return;
@@ -5415,7 +5420,7 @@ function applySavedBuildings(b){
   b._savedOwned = null; b._savedInfo = null;
 }
 function resetFeatures(){
-  const pl=G.player; pl.bag={}; pl.taxi=null; pl.ch=null; endTaxiJob(); endEvent(); G.street.t=55;
+  const pl=G.player; pl.bag={}; pl.taxi=null; pl.ch=null; endTaxiJob(); endEvent(); G.street.t=55; memReset();
   G.dying.forEach(d=>G.scene.remove(d.g)); G.dying.length=0;
   G.pickups.forEach(p=>G.scene.remove(p.m)); G.pickups.length=0;
   G.grenades.forEach(g=>G.scene.remove(g.m)); G.grenades.length=0;
@@ -7437,6 +7442,14 @@ const SK=[0xe8b890,0xd9a07a,0xc08258,0x8d5a3a,0xf2cba8], HR=[0x1a120c,0x3a2414,0
 const FOLK={
   // Barrio Origen
   jubilado:{b:'vecino',n:'Don Anselmo',t:[0x8a7a5a,0x5a6a7a,0x7a4a3a],l:{pat:5,top2:0x3a342a,sl:1,pant:0x4a4640,shoe:0x3a2a1c,hair:0xdedede},a:['boina:6a5a44','bigote:dedede','lentes'],s:['En mis tiempos este barrio era otra cosa, pibe.','¿Un truquito en la plaza?','Dormí con las persianas bajas, que hay movimiento.']},
+  mimo:{b:'vecino',n:'Mimo',t:[0xfafafa],l:{pat:6,top2:0x15161a,sl:1,pant:0x15161a,shoe:0x15161a,skin:0xf8f6f2},a:['boina:15161a','panuelo:c22030'],s:['…','(…)']},
+  inspectora:{b:'vecina',n:'Inspectora Robles',t:[0x8a7450],l:{pat:4,top2:0xe8e2d4,sl:1,pant:0x2a2a32,shoe:0x15161a},a:['fedora:6a5638:2a2018','cola:2a1a10'],s:['Tengo paciencia.','Vos tenés costumbres.']},
+  fan:{b:'vecino',n:'Fan de Fran',t:[0x1b1b22],l:{pat:0,sl:.45,pant:0x2a3a5a,shoe:0xf0f0f0},a:['sol','vincha:ffd23d'],s:['¡Aguante el Fran!','Tengo la misma remera que vos, mirá.','¡Somos doce en el club de fans!','¿Me adoptás?']},
+  musico:{b:'vecino',n:'Músico callejero',t:[0x7a3a2a],l:{pat:5,top2:0xd8b070,sl:.7,pant:0x3a4a6a,shoe:0x4a2a18},a:['fedora:3a2a1a:c8903a','barba:3a2414'],s:['Una monedita para el arte.']},
+  vidente:{b:'vecina',n:'La vidente',t:[0x5a1f7a],l:{pat:0,sl:.9,pant:0x3a1450,shoe:0xc9a227},a:['panuelo:b8860b','collar:ffd23d','melena:1a120c'],s:['Lo veo todo.']},
+  borracho:{b:'trabajador',n:'El Tano Vino',t:[0x6a6048],l:{pat:5,top2:0x9a8a6a,sl:.6,pant:0x4a4438,shoe:0x2a2018},a:['lana:5a3a3a','barba:8a8a8a'],s:['Hip.']},
+  cartonero:{b:'trabajador',n:'Cartonero',t:[0x2f6a4a],l:{pat:0,sl:.4,pant:0x4a4a50,shoe:0x2a2018},a:['gorraAtras:2a4a9a'],s:['¡Cartón, diario, botella!']},
+  heladero:{b:'vecino',n:'Heladero',t:[0xfafafa],l:{pat:6,top2:0xff9ad0,sl:.42,pant:0xfafafa,shoe:0xffffff},a:['barco:ffffff:ff7ab8'],s:['¡Palito, bombón, helado!']},
   canillita:{b:'vecino',n:'El canillita',t:[0xc0392b,0x2a6ab0],l:{pat:6,top2:0xf2f2f2,sl:.42,pant:0x2f4a78,shoe:0xf0f0f0},a:['gorra:2a2a2e:ffd23d'],s:['¡Diario, diario! ¡Otro robo en el centro!','Dicen que hay un tal Fran que se está quedando con todo.']},
   abuela:{b:'vecina',n:'Doña Rosa',t:[0x9a5a8a,0x5a7a9a,0xb06a5a],l:{pat:3,top2:0xf2e6d0,sl:1,pant:0x5a4a5a,shoe:0x3a2a2a,hair:0xd8d8d8},a:['rodete:d8d8d8','lentes','vestido:6a4a6a:f2e6d0'],s:['¿Comiste, nene? Estás flaquito.','¡Esas motos no dejan dormir la siesta!']},
   pibe:{b:'vecino',n:'Pibe del barrio',t:[0x3a8ad8,0xf0c020,0xd23a3a],l:{pat:1,top2:0xf6f6f6,sl:.4,pant:0x1c1c22,pl:.42,shoe:0xf2f2f2},a:[],s:['¿Sale un picadito?','¡Alta moto, amigo!']},
@@ -7579,7 +7592,7 @@ function spawnPedestrians(barrio, rand, count, opts){
     const workerShare = (barrio.layout==='industrial' || barrio.layout==='residencialMedio') ? 0.5 : 0.15;
     const cr = rand();
     const civ = cr<workerShare ? 'trabajador' : (cr<workerShare+(1-workerShare)/2 ? 'vecino' : 'vecina');
-    const fid = pickFolk(DIST_FOLK[barrio.id]||DIST_FOLK.home, rand), built = makeFolk(fid, rand);
+    const fid0 = pickFolk(DIST_FOLK[barrio.id]||DIST_FOLK.home, rand), vec=(role==='peaton'||role==='quieto')&&!(opts&&opts.fan)?vecPick(barrio):null, fid=opts&&opts.fan?'fan':vec?vec.fid:fid0, built = makeFolk(fid, vec?makeSeededRandom(hashString('look_'+vec.k)):rand);
     const group = new THREE.Group(); group.add(built.model);
     if(fid==='pibe' || rand()<.05) built.model.scale.multiplyScalar(.8);
     let x, z, node=null, face=0;
@@ -7601,7 +7614,7 @@ function spawnPedestrians(barrio, rand, count, opts){
     barrio.detailGroup.add(group);
     const p = {
       group, role, node, prev:null, target:null, baseSpeed: role==='peaton' ? 0.95+rand()*0.6 : 0,
-      state:'idle', timer:0, fleeDir:null, talkCooldown:0, civ, fid, model:built.model, jit:(rand()-.5)*1.3, crowd:!!(opts&&opts.crowd),
+      state:'idle', timer:0, fleeDir:null, talkCooldown:0, civ, fid, model:built.model, jit:(rand()-.5)*1.3, crowd:!!(opts&&opts.crowd), v:vec,
     };
     if(node){ p.prev = node; p.node = cornerNext(barrio, node, null); const tp=cornerPos(barrio,p.node); p.target={x:tp.x+p.jit,z:tp.z+p.jit*.6}; }
     barrio.pedestrians.push(p);
@@ -7636,7 +7649,7 @@ function updatePedestrians(dt){
       if(p.state==='down') return;   // flying / lying after being hit (see updateKnocks)
       if(p.thief){ updateThief(p,barrio,dt); return; }
       if(p.talkCooldown>0) p.talkCooldown -= dt;
-      if(p.state!=='fleeing' && p.state!=='shaken'){
+      if(p.state!=='fleeing' && p.state!=='shaken' && !p.film){
         const threat = isCombatNear(p.group.position.x, p.group.position.z);
         if(threat){
           const dx=p.group.position.x-threat.group.position.x, dz=p.group.position.z-threat.group.position.z;
@@ -7649,6 +7662,7 @@ function updatePedestrians(dt){
         }
       }
       if(p.state==='fleeing'){
+        if(p.halt>0||p.task||p.pz){ p.halt=0; p.task=null; p.film=0; p.want=0; pedPose(p,null); }
         p.timer -= dt;
         const nx = p.group.position.x + p.fleeDir.x*5*dt, nz = p.group.position.z + p.fleeDir.z*5*dt;
         if(insideAnyAABB(barrio.buildingAABBs, nx, nz)) p.timer = 0;
@@ -7665,6 +7679,7 @@ function updatePedestrians(dt){
         }
         return;
       }
+      if((p.halt>0||p.task)&&memPed(p,barrio,dt)) return;
       if(p.role!=='peaton'){ p.state='idle'; return; }
       p.state = 'walking';
       const dx=p.target.x-p.group.position.x, dz=p.target.z-p.group.position.z;
@@ -8274,7 +8289,8 @@ function findNearbyCivilian(){
 }
 function talkToCivilian(entry){
   const p = entry.civ;
-  if(p.role==='peaton' && pedGunEquipped()){ mugPed(p); return; }
+  if(p.role==='peaton' && pedGunEquipped()&&!p.want){ mugPed(p); return; }
+  if(p.v&&(p.role==='peaton'||p.role==='quieto')){ vecTalk(p,entry.barrio); return; }
   p.talkCooldown = (p.role==='comerciante') ? 1.5 : 20; // doesn't repeat the same line for a while
   const tier = entry.barrio.owned ? 'owned' : 'neutral';
   const lines = CIVIL_DIALOGUES[p.role][tier];
@@ -8318,9 +8334,9 @@ function hurtPed(q, b, dmg, fromX, fromZ, point){
   spawnDamagePopup(point||new THREE.Vector3(p.x,2,p.z), '-'+Math.round(dmg), '#ffb0b0');
   if(q.hp<=0){
     q.state='down'; launchBody(q.group, dx*5.5, dz*5.5, 2.6, null, true); KNOCKS[KNOCKS.length-1].hold=.9;
-    makeCorpse(q,b); deed('homi',b&&b.id); addHeat(.9,'homicidio'); G.stats.kills=(G.stats.kills||0);
+    makeCorpse(q,b); vecDie(q,b); deed('homi',b&&b.id); addHeat(.9,'homicidio'); G.stats.kills=(G.stats.kills||0);
     if(Math.random()<.5) dropPickup('cash', p.x+dx*.8, p.z+dz*.8, {value:1+Math.floor(Math.random()*5), life:50});
-  } else { q.fleeDir={x:dx,z:dz}; q.state='fleeing'; q.timer=5+Math.random()*3; q.wait=0; }
+  } else { vecMem(q,'golpe'); q.fleeDir={x:dx,z:dz}; q.state='fleeing'; q.timer=5+Math.random()*3; q.wait=0; }
   panicPeds(p.x,p.z,16,q); addHeat(.12);
   return true;
 }
@@ -8345,7 +8361,7 @@ function mugPed(q){
   showBanner(cash>6 ? '🔫 ¡Asaltaste a un peatón! +$'+cash : '🔫 Ya no tiene nada… +$'+cash);
   const dx=p.x-pl.group.position.x, dz=p.z-pl.group.position.z, d=Math.hypot(dx,dz)||1;
   q.fleeDir={x:dx/d,z:dz/d}; q.state='fleeing'; q.timer=7; q.wait=0;
-  panicPeds(p.x,p.z,14,q); addHeat(.8,'asalto');
+  panicPeds(p.x,p.z,14,q); addHeat(.8,'asalto'); vecMem(q,'asalto');
 }
 
 /* Picks positions/types/footprints for every conquerable building in a
@@ -9773,7 +9789,7 @@ function updateInteractionHint(){
   G.nearRecruit = null;
   G.nearStash = null;
   G.nearCivilian = null; G.nearTrunk = null;
-  G.nearCar = null; G.nearPoi = null; G.nearRouteShop = null; G.nearDesk = null; G.nearZone = null; G.nearPolice = null; G.nearSite = null; G.nearProp = null; G.nearStation = null; G.nearRide = null; G.nearCorpse = null;
+  G.nearCar = null; G.nearPoi = null; G.nearRouteShop = null; G.nearDesk = null; G.nearZone = null; G.nearPolice = null; G.nearSite = null; G.nearProp = null; G.nearStation = null; G.nearRide = null; G.nearCorpse = null; G.nearMem = null;
   if(G.interior.active){
     const et = G.interior.exitTrigger, dk = G.interior.desk;
     if(et && Math.hypot(pp.x-et.x, pp.z-et.z) < 3){
@@ -9829,10 +9845,11 @@ function updateInteractionHint(){
   if(rshop){ G.nearRouteShop=rshop; hint.textContent=key+' para comprar el combo de ruta ($90) 🛒 · '+rshop.label; hint.classList.add('show'); return; }
   const corpse = findNearbyCorpse();
   if(corpse){ G.nearCorpse=corpse; hint.textContent = key+' para saquear el cuerpo 💀💰'; hint.classList.add('show'); return; }
+  { const q=memSpot(); if(q){ G.nearMem=q; hint.textContent=key+q.t; hint.classList.add('show'); return; } }
   const civilian = findNearbyCivilian();
   if(civilian){
     G.nearCivilian = civilian;
-    hint.textContent = (civilian.civ.role==='peaton' && pedGunEquipped()) ? key+' para asaltar 🔫' : key+' para hablar 💬';
+    hint.textContent = (civilian.civ.role==='peaton' && pedGunEquipped() && !civilian.civ.want) ? key+' para asaltar'+(civilian.civ.v?' a '+civilian.civ.v.n:'')+' 🔫' : vecHint(civilian.civ,key);
     hint.classList.add('show');
     return;
   }
@@ -9913,6 +9930,7 @@ function tryInteract(){
   if(G.nearPoi){ interactPoi(G.nearPoi); return; }
   if(G.nearRouteShop){ useRouteShop(G.nearRouteShop); return; }
   if(G.nearCorpse){ lootCorpse(G.nearCorpse); G.nearCorpse=null; return; }
+  if(G.nearMem){ const q=memSpot(); if(q) q.f(); return; }
   if(G.nearCivilian){ talkToCivilian(G.nearCivilian); return; }
   if(G.nearProp){ openPropWin(G.nearProp); return; }
   if(G.nearSite){ openSitePanel(G.nearSite); return; }
@@ -10861,6 +10879,7 @@ function damageEnemy(en, dmg, hitPoint){
 
 function killEnemy(en){
   if(en.turret){ turretDie(en); return; }
+  if(en.cap){ capFall(en); return; }
   en.alive=false;
   en.hp=0;
   startDeath(en);
@@ -11289,7 +11308,7 @@ function deed(k,b,n){
   const D=DEEDS[k], p=G.player.group.position; if(!D) return; if(!b){ const q=barrioAt(G.interior.active&&G.interior.building?G.interior.building.x:p.x,G.interior.active&&G.interior.building?G.interior.building.z:p.z); b=q?q.id:''; }
   const F=fame(), T=G.stats.tm||0; F.a=Math.max(-100,Math.min(100,F.a+(D.a||0))); F.m=Math.min(100,F.m+(D.m||0)*(1-F.m/140));
   const L=deeds(), o=L.find(d=>d.k===k&&d.b===b&&T-d.t<150&&(d.n||'')===(n||'')); if(o){ o.c++; o.t=T; return; }
-  L.unshift({k,b,n:n||'',c:1,t:T,v:Math.floor(Math.random()*9)}); if(L.length>14) L.pop(); if(['blindado','explo','jefe','robo','guerra','poli'].includes(k)) G._snap=.35;
+  L.unshift({k,b,n:n||'',c:1,t:T,v:Math.floor(Math.random()*9)}); if(DIAT[k]) diaAdd(ddFill(DIAT[k],{b,n})); if(L.length>14) L.pop(); if(['blindado','explo','jefe','robo','guerra','poli'].includes(k)) G._snap=.35;
 }
 function ddLine(bid){
   const L=deeds(); if(!L.length) return ''; const N=L.filter(d=>d.b===bid), A=N.length&&Math.random()<.7?N:L, d=A[Math.floor(Math.random()*Math.min(5,A.length))]; const S=DEEDS[d.k].s; return ddFill(S[Math.floor(Math.random()*S.length)],d);
@@ -11383,13 +11402,318 @@ const CITACT={
 };
 let _dgH='';
 function updateCity(dt){
-  const pl=G.player, p=pl.group.position; if(KC.cd>0) KC.cd-=dt; if(KC.nT>0) KC.nT-=dt; G.stats.tm=(G.stats.tm||0)+dt;
+  const pl=G.player, p=pl.group.position; if(KC.cd>0) KC.cd-=dt; if(KC.nT>0) KC.nT-=dt; G.stats.tm=(G.stats.tm||0)+dt; updateMem(dt);
   const v=Math.hypot(p.x-DG.x,p.z-DG.z)/Math.max(.001,dt); DG.x=p.x; DG.z=p.z; if(v<60) DG.v+=(v-DG.v)*Math.min(1,dt*6);
   const D=pl.disg; if(D){ if(D.f>0) D.f-=dt; else D.s=Math.max(0,D.s-dt*9); if(pl.swim) dgOff(); }
   const s=D?'🎭 '+Math.round(D.s/10)*10+'%':''; if(s!==_dgH){ _dgH=s; const e=document.getElementById('dgHud'); if(e){ e.textContent=s; e.classList.toggle('hidden',!s); e.classList.toggle('hot',!!D&&D.s>55); } }
   updatePays(dt);
   _ggT-=dt; if(_ggT<=0){ _ggT=2.5; const b=barrioAt(p.x,p.z); if(b&&b.detailBuilt&&!G.interior.active){ const n=deeds().filter(d=>d.b===b.id).reduce((a,d)=>a+Math.min(3,d.c),0), want=Math.min(8,n*2+(b.owned?3:0)); if((b._gg||[]).length<want) ggSpray(b); } }
 }
+/* ============================================================
+   MEMORIA — vecinos con nombre y familia que se acuerdan de vos, capitanes que
+   vuelven, la inspectora que te estudia, rumores, velorios y tu diario
+   ============================================================ */
+const VN={m:['Raúl','Héctor','Osvaldo','Miguel','Damián','Leandro','Ezequiel','Rubén','Hugo','Marcelo','Gastón','Julián','Oscar','Norberto','Adrián','Sergio','Matías','Walter','Ariel','Germán','Ismael','Tobías','Benicio','Ramiro'],
+  f:['Marta','Susana','Graciela','Noelia','Silvina','Rosa','Carla','Elena','Mirta','Andrea','Lucía','Paula','Verónica','Norma','Camila','Beatriz','Agustina','Liliana','Sofía','Irma','Daniela','Olga','Julieta','Teresa']};
+const VAP=['Sosa','Benítez','Acosta','Villalba','Godoy','Cabrera','Peralta','Ríos','Maidana','Figueroa','Arce','Toledo','Barrios','Miranda','Vera','Páez','Molina','Cáceres','Ponce','Leiva','Bustos','Navarro','Duarte','Aguirre','Campos','Ferrari','Bianchi','Rossi'];
+const VMAX=90, _vecL={};
+function vecsOf(bid){   // siempre los mismos vecinos en cada barrio, repartidos en familias
+  if(_vecL[bid]) return _vecL[bid]; const r=makeSeededRandom(hashString('vecinos_'+bid)), pool=DIST_FOLK[bid]||DIST_FOLK.home, ap=VAP.slice().sort(()=>r()-.5).slice(0,13), L=[], used={};
+  for(let i=0;i<VMAX;i++){ const fid=pickFolk(pool,r), f=FOLK[fid].b==='vecina', A=ap[i%ap.length]; let n='', q=0; do{ n=VN[f?'f':'m'][Math.floor(r()*24)]; q++; }while(used[n+A]&&q<20); used[n+A]=1; L.push({k:bid+i,b:bid,n,ap:A,fid,f,bd:Math.floor(r()*9)}); }
+  return _vecL[bid]=L;
+}
+const vecBy=k=>{ const m=/^([a-z]+)(\d+)$/.exec(k||''); return m&&DIST_FOLK[m[1]]?vecsOf(m[1])[+m[2]]:null; };
+const vecN=v=>v.n+' '+v.ap, memDay=()=>{ const p=G.player; return p?p.day||(p.day=1):1; }, memM=()=>{ const p=G.player; return p?p.mem||(p.mem={}):{}; };
+const memOf=v=>memM()[v.k]||(memM()[v.k]={r:0,l:'',d:0,h:0}), memR=v=>{ const q=memM()[v.k]; return q?q.r:0; }, isBd=v=>v.bd===memDay()%9;
+const VK={ asalto:-34, golpe:-26, auto:-40, familia:-30, ayuda:38, propina:9, regalo:24, charla:2, firma:6, perdon:22, velorio:16, filma:-6, susto:-12 };
+const VLN={
+  asalto:['Vos me asaltaste {D}. ¿Y ahora me hablás?','Me sacaste la plata {D}. No me olvido más.','Tengo la cara tuya grabada desde que me robaste.'],
+  golpe:['Todavía me duele lo que me hiciste {D}.','{D} me pegaste. ¿Qué querés ahora?'], auto:['¡Me pasaste por arriba con el auto {D}!','Desde que me atropellaste {D}, cruzo rezando.'],
+  familia:['{V} era de mi familia. Vos sabés lo que hiciste.','No me hables. {V} no vuelve más por tu culpa.','En casa hay una silla vacía. La de {V}.'],
+  ayuda:['Lo que hiciste por mí {D} no se paga con nada.','Le conté a toda mi familia cómo me ayudaste.','Mientras yo viva, en esta cuadra tenés un amigo.'],
+  propina:['Gracias por la mano que me diste {D}.','Con lo que me diste {D} le compré zapatillas al nene.'], regalo:['Te acordaste de mi cumpleaños. Nadie se acuerda.','Tengo tu regalo en la repisa.'],
+  charla:['Otra vez por acá, qué bueno.','Hablamos {D}, ¿no? Me hiciste reír.'], firma:['Colgué tu firma en la cocina.','Mostré tu autógrafo y no me creyeron.'], perdon:['Me pediste perdón {D}. Yo no soy de guardar rencor.','Lo pasado, pisado. Pero no lo repitas.'],
+  velorio:['Gracias por venir a despedir a {V}.','No me olvido de que estuviste con nosotros en el velorio.'], filma:['Ya borré el video, te lo juro.'], susto:['{D} me hiciste pasar un susto bárbaro.'],
+};
+function memWhen(d){ const n=memDay()-(d||0); return n<=0?'hoy':n===1?'ayer':n<7?'hace '+n+' días':'hace tiempo'; }
+function vecMem(q,kind,who){   // q: vecino (o peatón) · guarda qué pasó y cuánto pesa
+  const v=q&&(q.k&&q.ap?q:q.v); if(!v) return; const m=memOf(v); if(kind==='charla'&&m.d===memDay()&&m.l) { m.r=Math.min(100,m.r+(m.ch===memDay()?0:2)); m.ch=memDay(); return; }
+  const w=VK[kind]||0; m.r=Math.max(-100,Math.min(100,m.r+w)); if(kind!=='charla'||!m.l){ m.l=kind; m.d=memDay(); m.v=who||''; } if(w>0&&kind!=='charla') m.h=(m.h||0)+1;
+  if(w>0&&m.r>=60&&m.h>=3&&!m.am){ m.am=1; pmsg('🤝',vecN(v),'Anotá mi número. Si veo algo raro en '+barrioN2(v.b)+', te aviso.'); diaAdd('Me hice amigo de '+vecN(v)+'.'); }
+  const M=memM(), K=Object.keys(M); if(K.length>230){ K.filter(k=>!M[k].x).sort((a,b)=>Math.abs(M[a].r)-Math.abs(M[b].r)).slice(0,30).forEach(k=>{ delete M[k]; }); }
+}
+const barrioN2=id=>{ const b=G.barrios.find(q=>q.id===id); return b?b.name:'el barrio'; };
+const vecMood=r=>r>=60?'te quiere':r>=20?'te aprecia':r<=-50?'te odia':r<=-15?'te tiene bronca':'no te conoce mucho', vecFace=r=>r>=60?'😍':r>=20?'🙂':r<=-50?'😡':r<=-15?'😒':'😐';
+function vecLine(v){
+  const m=memM()[v.k], r=Math.random(); if(isBd(v)&&r<.6) return ['Hoy es mi cumpleaños y nadie se acordó.','¡Hoy cumplo años! ¿Hay regalo?'][Math.floor(r*3)%2];
+  if(m&&m.l&&(r<.75||Math.abs(m.r)>40)){ const L=VLN[m.l]||VLN.charla; const t=L[Math.floor(Math.random()*L.length)].replace('{D}',memWhen(m.d)).replace('{V}',m.v||'mi familiar'); return t.charAt(0).toUpperCase()+t.slice(1); }
+  const u=rumLine(); if(u&&r<.6) return u; const d=ddTalk(v.fid,v.b); return d||FOLK[v.fid].s[Math.floor(Math.random()*FOLK[v.fid].s.length)];
+}
+function vecPick(b){
+  const M=memM(), on={}; b.pedestrians.forEach(p=>{ if(p.v&&!p.gone) on[p.v.k]=1; }); const F=vecsOf(b.id).filter(v=>!on[v.k]&&!(M[v.k]&&M[v.k].x)); if(!F.length) return null;
+  const H=F.filter(v=>M[v.k]&&(Math.abs(M[v.k].r)>=20||isBd(v))); return H.length&&Math.random()<.45?H[Math.floor(Math.random()*H.length)]:F[Math.floor(Math.random()*F.length)];
+}
+function vecDie(q,b){
+  const v=q.v; if(!v) return; const M=memM(), m=memOf(v), known=!!m.l; m.x=1; m.d=memDay(); let fam=0; vecsOf(v.b).forEach(w=>{ if(w!==v&&w.ap===v.ap&&!(M[w.k]&&M[w.k].x)){ vecMem(w,'familia',v.n); fam++; } });
+  if(fam&&(known||Math.random()<.5)){ G.player.vel={v:v.k,b:v.b,d:memDay()+1}; } diaAdd('Murió '+vecN(v)+', de '+barrioN2(v.b)+'. Su familia sabe que fui yo.');
+}
+function vecHero(b,q){ const v=q||vecPick(b); if(!v) return; vecMem(v,'ayuda'); vecsOf(v.b).forEach(w=>{ if(w!==v&&w.ap===v.ap) memOf(w).r=Math.min(100,memOf(w).r+14); }); setTimeout(()=>pmsg('💌',vecN(v),'Soy a quien ayudaste recién. Mi familia y yo no nos vamos a olvidar.'),2600); }
+
+/* ---- gestos y tareas de la gente ---- */
+function pedPose(p,pose){ if(!p.rig||p.rig.group!==p.group) p.rig=RIG_LIST.find(r=>r.group===p.group); if(p.rig) p.rig.pose=pose; p.pz=pose; if(!pose&&p.prop){ p.group.remove(p.prop); p.prop=null; } }
+const memProp=(k)=>new THREE.Mesh(propGeo('mp_'+k,()=>mergeGeoms(k==='fono'?[gBox(.09,.17,.015,.2,1.46,.44,0x14161a),gBox(.075,.145,.006,.2,1.46,.43,0x7ad0ff)]:k==='escoba'?[gTube([.12,1.25,.2],[.16,.12,.62],.016,0x9a7040,6),gBox(.34,.16,.09,.165,.09,.64,0xd8b050)]:k==='gorro'?[gCylY(0,.085,.24,14,0,1.98,-.02,0xff5aa0),gEll(.03,.03,.03,0,2.1,-.02,0xffe060)]:[gBox(.62,.42,.02,0,1.28,.4,0xe8e4d8),gBox(.5,.05,.004,0,1.42,.411,0x2a2a2e),gBox(.22,.2,.004,-.13,1.26,.411,0x8a8a90),gBox(.2,.02,.004,.14,1.32,.411,0x55555a),gBox(.2,.02,.004,.14,1.26,.411,0x55555a)])),goodsMat());
+function pedAct(p,pose,t,prop){ p.halt=t; pedPose(p,pose); if(prop){ if(p.prop) p.group.remove(p.prop); p.prop=memProp(prop); p.group.add(p.prop); } }
+function memPed(p,b,dt){   // true: esta persona está ocupada con algo y no camina
+  if(p.halt>0){ p.halt-=dt; const q=p.look||G.player.group.position, g=p.group.position; p.group.rotation.y+=angDiff(p.group.rotation.y,Math.atan2(q.x-g.x,q.z-g.z))*Math.min(1,dt*7); if(p.halt<=0){ p.look=null; if(p.pz) pedPose(p,null); if(p.film) memFilmed(p); } return true; }
+  const T=p.task; if(!T) return false; const g=p.group.position, dx=T.x-g.x, dz=T.z-g.z, d=Math.hypot(dx,dz);
+  if(d>.5&&!T.on){ T.w=(T.w||0)+dt; const nx=g.x+dx/d*1.7*dt, nz=g.z+dz/d*1.7*dt; if(T.w>14||insideAnyAABB(b.buildingAABBs,nx,nz)){ p.task=null; memResume(p,b); return false; } g.x=nx; g.z=nz; p.group.rotation.y+=angDiff(p.group.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*8); return true; }
+  if(!T.on){ T.on=1; pedPose(p,T.pose); if(T.prop){ p.prop=memProp(T.prop); p.group.add(p.prop); } } T.t-=dt; if(T.pose==='barre') p.group.rotation.y+=dt*.25; if(T.t<=0){ p.task=null; pedPose(p,null); memResume(p,b); } return true;
+}
+function memResume(p,b){ if(p.role!=='peaton') return; p.prev=null; p.node=nearestCorner(b,p.group.position.x,p.group.position.z); const c=cornerPos(b,p.node); p.target={x:c.x+p.jit,z:c.z+p.jit*.6}; }
+
+/* ---- hablar ---- */
+function vecHint(p,key){ const v=p.v, now=G.clock.elapsedTime; if(!v) return key+' para hablar 💬'; if(p.want) return key+' para firmarle a '+v.n+' ✍️'; return key+(p._tk>now?' para pedirle algo a '+v.n:' para hablar con '+vecN(v)+' '+(isBd(v)?'🎂':vecFace(memR(v)))); }
+function vecTalk(p,b){
+  const v=p.v, now=G.clock.elapsedTime; p.talkCooldown=.7; p._said=now+30; if(p.want){ p.want=0; vecMem(v,'firma'); fame().a=Math.min(100,fame().a+1); sayBubble(p.group,'¡Gracias, Fran! ¡No me lavo más la mano!',1.9); pedAct(p,'hail',2.4); return; }
+  if(p._tk>now){ p._tk=0; p.halt=2; vecMenu(p,b); return; } p._tk=now+9; pedAct(p,null,8); const t=vecLine(v); vecMem(v,'charla'); sayBubble(p.group,t,CHAR_ASSETS[FOLK[v.fid].b].h);
+}
+function vecMenu(p,b){
+  const v=p.v, m=memOf(v), D=memDay(), say=t=>{ closeBiz(); pedAct(p,null,6); sayBubble(p.group,t,1.9); };
+  openPanel({mini:1,title:vecN(v),sub:FOLK[v.fid].n.toUpperCase()+' · '+vecMood(m.r).toUpperCase(),info:()=>vecFace(m.r)+' '+(m.l?'Se acuerda: <b>'+({asalto:'le robaste',golpe:'le pegaste',auto:'le pasaste por arriba',familia:'perdió a '+(m.v||'un familiar')+' por vos',ayuda:'le salvaste el pellejo',propina:'le diste una mano',regalo:'le hiciste un regalo',charla:'charlaron',firma:'le firmaste un autógrafo',perdon:'le pediste perdón',velorio:'fuiste al velorio de '+(m.v||'su familiar'),filma:'te filmó',susto:'se llevó un susto'}[m.l])+'</b> ('+memWhen(m.d)+')':'Todavía no se conocen.')+' · Familia '+v.ap,
+    actions:()=>{ const A=[];
+      if(isBd(v)&&m.bd!==D) A.push({name:'🎂 Regalo de cumpleaños',desc:'Hoy cumple años. Un detalle vale más que cien favores.',cost:30,label:'Regalar',action:()=>{ m.bd=D; vecMem(v,'regalo'); G.player.hp=Math.min(G.player.maxHp,G.player.hp+40); say('¡Te acordaste! Tomá, comé un pedazo de torta.'); }});
+      if(m.r<0) A.push({name:'🙏 Pedir perdón',desc:'Con plata y mirando a los ojos.',cost:50,label:'Pedir perdón',disabled:m.pd===D,action:()=>{ m.pd=D; vecMem(v,'perdon'); say(m.r<-20?'La plata la agarro. El perdón, vemos.':'Está bien. Pero no me falles de nuevo.'); }});
+      A.push({name:'🤲 Darle una mano',desc:'Una vez por día.',cost:20,label:m.pr===D?'Ya le diste hoy':'Dar $20',disabled:m.pr===D,action:()=>{ m.pr=D; vecMem(v,'propina'); fame().a=Math.min(100,fame().a+1); say('Dios te lo pague, Fran.'); }});
+      A.push({name:'👀 ¿Quién pasó por acá?',desc:'Desde la ventana se ve todo.',cost:m.r>=60?0:10,label:'Preguntar',disabled:m.r<=-50,action:()=>say(vecInfo(b))});
+      A.push({name:'🗣️ Contarle un rumor',desc:G.player.rum?'Ya hay uno dando vueltas: dejalo correr.':'Mañana lo sabe todo el mundo. Y lo van a agrandar.',cost:0,label:'Contar',disabled:!!G.player.rum||m.r<=-50,action:()=>rumMenu(p)});
+      if(m.r>=60) A.push({name:'🤝 Pedirle un favor',desc:wantedLevel()?'Que diga que te vio en la otra punta.':'Que te guarde algo de comer.',cost:0,label:m.fv===D?'Mañana de nuevo':'Pedir',disabled:m.fv===D,action:()=>{ m.fv=D; if(wantedLevel()){ WND().heat=Math.max(0,WND().heat-1.4); say('Quedate tranquilo: les dije que te fuiste para el otro lado.'); } else { G.player.hp=Math.min(G.player.maxHp,G.player.hp+60); say('Pasá, que hay guiso. Siempre hay un plato para vos.'); } }});
+      A.push({name:'👋 Seguir camino',desc:'',cost:0,label:'Chau',action:()=>closeBiz()}); return A; }});
+}
+const dirTxt=(dx,dz)=>Math.abs(dx)>Math.abs(dz)?(dx>0?'el este':'el oeste'):(dz>0?'el sur':'el norte');
+function vecInfo(b){
+  const p=G.player.group.position, c=G.enemies.find(e=>e.alive&&e.cap&&Math.hypot(e.group.position.x-p.x,e.group.position.z-p.z)<320); if(c) return 'Vi a '+capOf(c.cap).n+' por '+dirTxt(c.group.position.x-p.x,c.group.position.z-p.z)+', con gente armada.';
+  const L=[]; if(b.stash&&!b.stash.collected) L.push(()=>{ b._stashRevealed=true; return 'Escondieron algo hacia '+dirTxt(b.stash.x-p.x,b.stash.z-p.z)+'. Te lo marqué en el mapa.'; });
+  const I=inspS(); if(I.k>15) L.push(()=>'Una inspectora anduvo preguntando por vos. Dice que siempre te escapás para '+(inspTop(b.id)||'el mismo lado')+'.');
+  const E=b.enemyList.filter(e=>e.alive); if(E.length) L.push(()=>{ const e=E[Math.floor(Math.random()*E.length)].group.position; return 'Quedan '+E.length+' de la banda en la calle. Los más cercanos, hacia '+dirTxt(e.x-p.x,e.z-p.z)+'.'; });
+  const S=G.street.ev; if(S&&S.x!=null) L.push(()=>'Hay movimiento raro hacia '+dirTxt(S.x-p.x,S.z-p.z)+'.'); if(!L.length) return 'Hoy no pasó nadie. Hasta los perros están aburridos.'; return L[Math.floor(Math.random()*L.length)]();
+}
+
+/* ---- rumores que corren y se agrandan ---- */
+const RUM=[
+  {t:'Que donaste plata para la escuela',s:['Dicen que donaste plata para la escuela.','¿Es cierto que pagaste la escuela entera?','Mi primo jura que construiste tres escuelas con tus propias manos.'],f:()=>{ fame().a=Math.min(100,fame().a+9); return 'el barrio te quiere un poco más'; }},
+  {t:'Que nunca erraste un tiro',s:['Dicen que nunca erraste un tiro.','Me contaron que le pegaste a una moneda en el aire.','Mi cuñado vio cómo apagaste una vela a siete cuadras.'],f:()=>{ fame().m=Math.min(100,fame().m+12); return 'ahora te tienen más miedo'; }},
+  {t:'Que te vas a retirar',s:['¿Así que te retirás?','Dicen que te compraste un campo y criás gallinas.','Yo sé de buena fuente que ahora sos monje.'],f:()=>{ inspS().k=Math.max(0,inspS().k-22); fame().m=Math.max(0,fame().m-8); return 'la inspectora aflojó un poco'; }},
+  {t:'Que los jefes duermen con la luz prendida',s:['Dicen que los jefes duermen con la luz prendida por vos.','¿Viste que uno de los jefes duerme con un osito?','El osito del jefe tiene guardaespaldas, me lo dijo mi tía.'],f:()=>{ const L=warFoes(); if(L.length){ const id=L[Math.floor(Math.random()*L.length)]; warR(id).s=Math.max(10,warR(id).s-10); return bossOf(id)+' quedó en ridículo y perdió gente'; } return 'todos se rieron un rato'; }},
+  {t:'Que hay plata enterrada en la plaza',s:['Dicen que hay plata enterrada en la plaza.','Anoche había veinte personas con palas.','Encontraron un cofre, un avión y una pirámide, me dijeron.'],f:()=>{ const n=60+Math.floor(Math.random()*90); G.player.money+=n; return 'alguien encontró algo y te mandó tu parte: +$'+n; }},
+  {t:'Que tenés un hermano gemelo',s:['¿Es verdad que tenés un gemelo?','El gemelo es el malo, vos sos el bueno. ¿O al revés?','Ya son cinco los gemelos. Uno trabaja en el correo.'],f:()=>{ WND().heat=0; inspS().r=0; memPosters(true); return 'los testigos se confunden y sacaron los retratos'; }},
+];
+function rumMenu(p){ openPanel({mini:1,title:'¿Qué rumor?',sub:'ELEGÍ BIEN: NO SE PUEDE DESMENTIR',info:'Tarda un día en correr.',actions:()=>RUM.map((q,i)=>({name:q.t,desc:'',cost:0,label:'Contar',action:()=>{ G.player.rum={i,d:memDay(),by:vecN(p.v),s:-1}; closeBiz(); pedAct(p,null,4); sayBubble(p.group,'¿En serio? Quedate tranquilo, no se lo cuento a nadie…',1.9); diaAdd('Largué un rumor: '+q.t.toLowerCase()+'.'); }}))}); }
+function rumLine(){ const R=G.player.rum; return R&&R.s>=0&&RUM[R.i]?RUM[R.i].s[Math.min(2,R.s)]:''; }
+function rumDay(){ const R=G.player.rum; if(!R||!RUM[R.i]) return; R.s=memDay()-R.d-1; if(R.s===0){ const t=RUM[R.i].f(); pmsg('🗣️',R.by,'Se me escapó lo que me contaste… '+t+'.'); } if(R.s>3){ diaAdd('El rumor terminó en leyenda: “'+RUM[R.i].s[2]+'”'); G.player.rum=null; } }
+
+/* ---- tu diario, que se escribe solo ---- */
+const DIAT={robo:'Asalté una caja en {B}.',jefe:'Cayó {N}. {B} ya no es de nadie más.',toma:'Me quedé con un edificio en {B}.',perdio:'Perdí un negocio en {B}. Lo voy a recuperar.',poli:'Hubo tiros con la policía en {B}.',blindado:'Vacié un camión de caudales en {B}.',guerra:'Aguantamos el ataque de {N}.',amigo:'Enterramos a {N}.',explo:'Volaron cosas por el aire en {B}.',heroe:'Le di una mano a un vecino de {B}.'};
+function diaAdd(t){ const L=G.player.dia||(G.player.dia=[]); if(L[0]&&L[0].t===t) return; L.unshift({d:memDay(),h:phoneTime(),t}); if(L.length>40) L.pop(); }
+
+/* ---- capitanes: se escapan, suben de rango y vuelven con la cicatriz que les hiciste ---- */
+const CAPN={norte:'“Raqueta” Anchorena',sur:'“Yunque” Barraza',este:'“Cable” Montiel',oeste:'“Rayo” Quintero',puerto:'“Ancla” Medrano',colinas:'“Navaja” Olmos',costa:'“Salitre” Ibáñez',mirador:'“Corbata” Lynch',central:'“Hielo” Santoro'};
+const CAPR=['Soldado','Teniente','Capitán','Mano derecha','Leyenda'], CAPS=['','parche','cicatriz','venda'];
+const caps=()=>G.player.cap||(G.player.cap={}), capOf=id=>caps()[id]||(caps()[id]={n:CAPN[id],k:0,w:0,rk:0,d:0});
+const MS={t:0,run:[],ct:0,sw:null,cd:{ov:30,film:20,mimo:60,lad:140,insp:120,amigo:150,fan:20,per:35}};
+function memTag(txt,col){ const c=document.createElement('canvas'); c.width=384; c.height=64; const q=c.getContext('2d'); q.font='800 34px "Trebuchet MS", system-ui, sans-serif'; q.textAlign='center'; q.textBaseline='middle'; q.lineWidth=7; q.strokeStyle='rgba(0,0,0,.8)'; q.strokeText(txt,192,34,370); q.fillStyle=col; q.fillText(txt,192,34,370); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false})); s.scale.set(1.9,.317,1); return s; }
+function capSpawn(id,b,x,z,hot){
+  const C=capOf(id), P=DISTRICT_ENEMY_POOL[(G.barrios.find(q=>q.id===id)||b).layout]||DISTRICT_ENEMY_POOL.industrial, pw=Math.min(90,G.player.power*.12), S={hp:62+C.rk*20+pw,dmg:7+C.rk*1.1,speed:4.5,detect:26,attackRange:17,cooldown:1.2,moneyMin:60,moneyMax:120,powerReward:14};
+  const W=hot?ensureWild():b, en=spawnTypedEnemy(W,x,z,P.elite,S,{name:C.n}); en.cap=id; en.boundsCenter={x,z}; en.boundsRadius=12; const sm=SPRITE_MODELS[P.elite], base=CHAR_ASSETS[P.elite]?P.elite:(sm?sm.base:'soldado'), mdl=en.group.children[0], wl=['bufanda:b3202c']; if(C.k&&CAPS[C.k]) wl.push(CAPS[C.k]);
+  const w=wearMesh(base,wl); if(w&&mdl) mdl.add(w); const tg=memTag(C.n.replace(/ .*/,'')+' · '+CAPR[Math.min(4,C.rk)],C.w>C.k?'#ff6a5a':'#ffd23d'); tg.position.y=2.95; en.group.add(tg); en.tag=tg;
+  for(let i=0;i<2;i++){ const a=i*3.1+.6, e=spawnTypedEnemy(W,x+Math.cos(a)*2.4,z+Math.sin(a)*2.4,P.regular[i%P.regular.length],Object.assign({},S,{hp:42+pw*.5,dmg:6,moneyMin:10,moneyMax:24,powerReward:4})); e.boundsCenter={x,z}; e.boundsRadius=12; if(hot) e.state='combat'; } if(hot) en.state='combat'; return en;
+}
+function capLine(C){ if(C.w>C.k) return ['Ya te dejé tirado una vez. Vamos por otra.','¿Volviste por más? Me encanta.'][Math.floor(Math.random()*2)]; if(C.k) return ['¿Te acordás de '+(C.wh||'aquella vez')+'? '+(C.k===1?'Este ojo me lo debés vos.':'Esta cara me la dejaste vos.'),'Me miro al espejo y me acuerdo de vos. Hoy se termina.'][Math.floor(Math.random()*2)]; return 'Soy '+C.n.replace(/ .*/,'')+'. Por esta calle no pasás.'; }
+function capGone(en){ en.alive=false; if(en.hbar) en.hbar.visible=false; const i=G.enemies.indexOf(en); if(i>=0) G.enemies.splice(i,1); const j=en.barrio.enemyList.indexOf(en); if(j>=0) en.barrio.enemyList.splice(j,1); }
+function capFall(en){   // las dos primeras veces se escapa; la tercera se rinde
+  const id=en.cap, C=capOf(id), p=en.group.position, pp=G.player.group.position, b=barrioAt(p.x,p.z), nk=C.n.replace(/ .*/,''); C.k++; capGone(en); dropPickup('cash',p.x+.6,p.z+.6,{value:60+C.rk*25,life:70}); G.player.power+=12;
+  if(C.k<3){ C.rk=Math.min(4,C.rk+1); C.d=memDay()+1; C.wh=b?b.name:'la ruta'; const d=Math.hypot(p.x-pp.x,p.z-pp.z)||1; MS.run.push({g:en.group,t:0,x:(p.x-pp.x)/d,z:(p.z-pp.z)/d}); sayBubble(en.group,['¡Esto no termina acá!','¡Me la vas a pagar, Fran!'][C.k-1],2.1); toast('🏃 '+nk+' se escapó herido. Va a volver.'); diaAdd('Le gané a '+C.n+' en '+C.wh+', pero se escapó.'); warR(id).s=Math.max(10,warR(id).s-5); }
+  else { const r=RIG_LIST.find(q=>q.group===en.group); if(r) r.pose='manos'; MS.sur={g:en.group,id,t:75}; sayBubble(en.group,'Basta. Ganaste tres veces. ¿Qué vas a hacer conmigo?',2.1); toast('🏳️ '+nk+' se rinde: decidí vos'); }
+  saveGame(true);
+}
+function surMenu(){
+  const S=MS.sur, C=capOf(S.id), nk=C.n.replace(/ .*/,''), fin=(t)=>{ C.x=1; const r=RIG_LIST.find(q=>q.group===S.g); if(r) r.pose=null; const p=S.g.position, pp=G.player.group.position, d=Math.hypot(p.x-pp.x,p.z-pp.z)||1; MS.run.push({g:S.g,t:2.5,x:(p.x-pp.x)/d,z:(p.z-pp.z)/d,w:1}); MS.sur=null; closeBiz(); toast(t); diaAdd(t.replace(/^\S+ /,'')); saveGame(true); };
+  openPanel({mini:1,title:C.n,sub:'SE RINDE',info:'Te enfrentó tres veces. '+(C.w?'Te bajó '+C.w+(C.w>1?' veces.':' vez.'):'Nunca te pudo bajar.'),actions:()=>[
+    {name:'👥 Sumalo a tu banda',desc:crew().length>=CREW_MAX?'La banda está completa.':'Conoce todos tus trucos: ahora pelea de tu lado.',cost:0,label:'Reclutar',disabled:crew().length>=CREW_MAX,action:()=>{ const c=genCrew('mato'); c.n=C.n.replace(/[“”]/g,''); c.lv=3; c.lo=78; crewAdd(c,true); fin('👥 '+nk+' ahora pelea de tu lado'); }},
+    {name:'🕊️ Dejalo ir',desc:'El barrio lo va a contar por años.',cost:0,label:'Perdonar',action:()=>{ fame().a=Math.min(100,fame().a+12); warR(S.id).rel=Math.min(100,warR(S.id).rel+18); fin('🕊️ Perdonaste a '+nk+': te respetan más'); }},
+    {name:'⛓️ Quedate con su cadena',desc:'Vale $600 y nadie se olvida.',cost:0,label:'Arrancársela',action:()=>{ G.player.money+=600; sfxMoney(); fame().m=Math.min(100,fame().m+10); fin('⛓️ Le sacaste la cadena a '+nk+': +$600'); }}]});
+}
+
+/* ---- la inspectora Robles: aprende por dónde te escapás y cómo te vestís ---- */
+const inspS=()=>G.player.insp||(G.player.insp={k:0,e:{},r:0,look:''}), memLook=()=>JSON.stringify(G.player.outfit||{});
+const DIRS=['el este','el sur','el oeste','el norte'], dirOf=(dx,dz)=>Math.abs(dx)>Math.abs(dz)?(dx>0?0:2):(dz>0?1:3), DV=[[1,0],[0,1],[-1,0],[0,-1]];
+function inspTop(bid){ const e=inspS().e[bid]; if(!e) return ''; const m=Math.max(...e); return m>=2?DIRS[e.indexOf(m)]:''; }
+const memRet=()=>G.player.insp?Math.round(G.player.insp.r)*14:0;
+function inspChase(dt){
+  const w=WND(), l=wantedLevel(), p=G.player.group.position, C=MS.ch, I=inspS();
+  if(l>0&&!C){ const b=barrioAt(p.x,p.z); MS.ch={x:p.x,z:p.z,b:b?b.id:'',t:0,v:G.vehicle.mounted?G.vehicle.group:null}; return; } if(!C) return; C.t+=dt;
+  if(l===0){ MS.ch=null; if(G.player.dead||C.t<6) return; const dx=p.x-C.x, dz=p.z-C.z; I.k=Math.min(100,I.k+7); if(C.b&&Math.hypot(dx,dz)>80){ const e=I.e[C.b]||(I.e[C.b]=[0,0,0,0]); e[dirOf(dx,dz)]++; } if(I.look===memLook()||!I.look) I.r=Math.min(3,I.r+1); I.look=memLook();
+    if(I.k>=14&&!I.hi){ I.hi=1; pmsg('🕵️','Inspectora Robles','Me asignaron tu caso. Tengo paciencia, y vos tenés costumbres.'); diaAdd('Una tal inspectora Robles tomó mi caso.'); } return; }
+  const V=G.vehicle.mounted&&G.vehicle.kind==='car'?G.vehicle.group:null; if(V&&C.v&&V!==C.v&&(C.vc||0)<C.t){ let nd=1e9; w.units.forEach(u=>{ if(u.state==='chase') nd=Math.min(nd,Math.hypot(u.group.position.x-p.x,u.group.position.z-p.z)); }); if(nd>38){ w.heat=Math.max(.05,w.heat-.9); toast('🔁 Cambiaste de auto: perdieron la descripción'); } C.vc=C.t+20; } if(V) C.v=V;
+  if(l>=2&&!C.blk&&C.b&&!G.interior.active){ const b=barrioAt(p.x,p.z), e=I.e[C.b], dx=p.x-C.x, dz=p.z-C.z; if(b&&b.detailBuilt&&b.id===C.b&&e&&Math.hypot(dx,dz)>55){ const k=dirOf(dx,dz); if(e[k]>=2&&inspBlock(b,p,k)){ C.blk=1; e[k]=Math.max(0,e[k]-1); toast('🕵️ Control policial: Robles sabía que ibas a pasar por acá'); } } }
+}
+function inspBlock(b,p,k){
+  const [vx,vz]=DV[k], w=WND(); for(let d=80;d<=130;d+=10){ const x=vx?p.x+vx*d:gridSnap(b,p.x,true), z=vz?p.z+vz*d:gridSnap(b,p.z,false); if(barrioAt(x,z)!==b||landSdf(x,z)>-6) continue; const q=resolveBuildingCollision(x,z,3); if(Math.hypot(q.x-x,q.z-z)>.05) continue;
+    [-1,1].forEach(s=>{ const st=copStyleAt(x,z), g=makePoliceCar(st), gx=x+(vz?s*3.4:0), gz=z+(vx?s*3.4:0); g.rotation.order='YXZ'; g.position.set(gx,0,gz); g.rotation.y=(vz?Math.PI/2:0)+s*.28; G.scene.add(g); const u={kind:'car',swat:false,cop:st.k,group:g,state:'parked',t:0,heading:g.rotation.y+Math.PI,speed:0,officers:1,stuck:0,avoid:0,avoidH:0,rider:null,lvl:wantedLevel(),born:G.clock.elapsedTime}; w.units.push(u); dismountOfficers(u); }); return true; }
+  return false;
+}
+/* retratos en las esquinas: cuanto más te ven, más se parecen */
+function memPosterTex(r){ const O=G.player.outfit||{}, c=document.createElement('canvas'); c.width=256; c.height=352; const q=c.getContext('2d'), hx=v=>'#'+new THREE.Color(typeof v==='number'?v:0x1a120c).getHexString(); q.fillStyle='#efe6cf'; q.fillRect(0,0,256,352); q.strokeStyle='#2a2420'; q.lineWidth=6; q.strokeRect(8,8,240,336); q.fillStyle='#8a1c1c'; q.font='900 44px Georgia'; q.textAlign='center'; q.fillText('SE BUSCA',128,56,220);
+  q.fillStyle='#cfc4a8'; q.fillRect(38,72,180,190); q.save(); q.beginPath(); q.rect(38,72,180,190); q.clip(); if(r<3&&'filter' in q) q.filter='blur('+(r<2?5:2)+'px)'; q.fillStyle='#1c1c22'; q.beginPath(); q.ellipse(128,276,82,56,0,0,7); q.fill(); q.fillStyle='#d9a07a'; q.fillRect(108,206,40,40); q.beginPath(); q.ellipse(128,164,46,60,0,0,7); q.fill(); q.fillStyle=hx(O.hairC); q.beginPath(); q.ellipse(128,122,50,34,0,Math.PI,0); q.fill(); q.fillRect(78,118,14,36); q.fillRect(164,118,14,36); if(O.beard){ q.beginPath(); q.ellipse(128,204,40,26,0,0,Math.PI); q.fill(); }
+  q.fillStyle='#1a1614'; [106,150].forEach(x=>{ q.beginPath(); q.ellipse(x,160,6,5,0,0,7); q.fill(); q.fillRect(x-12,144,24,5); }); q.fillRect(114,194,28,4); q.restore(); q.fillStyle='#2a2420'; q.font='700 24px Georgia'; q.fillText(r<2?'“Un tal Fran”':'FRAN',128,294); q.font='700 22px Georgia'; q.fillText('$'+r*2500,128,324); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function memPosters(clear){
+  const I=inspS(), r=Math.round(I.r), p=G.player.group.position, L=MS.po||(MS.po=[]), b=barrioAt(p.x,p.z); for(let i=L.length-1;i>=0;i--){ const o=L[i]; if(clear||!r||o.r!==r||Math.hypot(o.x-p.x,o.z-p.z)>230){ if(o.g.parent) o.g.parent.remove(o.g); L.splice(i,1); } } if(!L.length&&MS.pm){ MS.pm.map.dispose(); MS.pm.dispose(); MS.pm=null; }
+  if(clear||!r||!b||!b.detailBuilt||L.length>=r*2||G.interior.active) return; const c=evCorner(b,p.x,p.z,18,120); if(!c||L.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<30)) return; if(!MS.pm) MS.pm=new THREE.MeshStandardMaterial({map:memPosterTex(r),roughness:.95});
+  const g=new THREE.Group(), f=new THREE.Mesh(propGeo('afiche',()=>mergeGeoms([gCylY(.04,.05,2.1,8,-.5,1.05,0,0x4a4a50),gCylY(.04,.05,2.1,8,.5,1.05,0,0x4a4a50),gBox(1.08,1.42,.05,0,1.42,0,0x5a5a62)])),goodsMat()); f.castShadow=true; g.add(f); [1,-1].forEach(s=>{ const m=new THREE.Mesh(propGeo('aficheP',()=>new THREE.PlaneGeometry(.96,1.32)),MS.pm); m.position.set(0,1.42,s*.03); if(s<0) m.rotation.y=Math.PI; g.add(m); }); g.position.set(c.x,0,c.z); g.rotation.y=Math.atan2(b.x+gridSnap(b,c.x,true)-b.x-c.x,.01+gridSnap(b,c.z,false)-c.z); G.scene.add(g); L.push({g,x:c.x,z:c.z,r});
+}
+function inspMenu(){
+  const N=MS.ins, I=inspS(), bye=t=>{ closeBiz(); sayBubble(N.g,t,1.9); N.t=Math.min(N.t,4.5); };
+  openPanel({mini:1,title:'Inspectora Robles',sub:'TE VIENE SIGUIENDO',info:'Sabe sobre vos: <b>'+Math.round(I.k)+'%</b>'+(I.r?' · Los retratos se parecen <b>'+['','poco','bastante','mucho'][Math.round(I.r)]+'</b>':''),actions:()=>[
+    {name:'☕ Invitarle un café',desc:'Hasta el más duro afloja con un cortado.',cost:80,label:'Invitar',action:()=>{ I.k=Math.max(0,I.k-22); bye('El café, sí. La causa sigue. Pero gracias.'); }},
+    {name:'🎭 Darle una pista falsa',desc:'Si te cree, olvida tus caminos. Si no, peor.',cost:0,label:'Mentir',action:()=>{ if(Math.random()<.55){ I.e={}; I.k=Math.max(0,I.k-10); bye('Mmm. Voy a revisar la otra punta de la ciudad, entonces.'); } else { I.k=Math.min(100,I.k+10); bye('Mentís mal, Fran. Tocás la nariz.'); } }},
+    {name:'😠 Mandarla a pasear',desc:'La policía se entera.',cost:0,label:'Amenazar',action:()=>{ I.k=Math.min(100,I.k+6); fame().m=Math.min(100,fame().m+5); addHeat(.7,'amenazaste a una inspectora'); bye('Anotado. Con testigos.'); }}]});
+}
+
+/* ---- cosas que pasan ---- */
+function memFilmed(p){ p.film=0; const n=800+Math.floor(Math.random()*Math.random()*90000), S=G.player; S.vid=(S.vid||0)+n; fame().m=Math.min(100,fame().m+2); toast('🤳 Subieron un video tuyo: '+n.toLocaleString('es-AR')+' vistas'); }
+const PAIR=[['¿Viste cómo subió el pan?','Lo que subió es la cara del panadero.'],['Mi yerno se compró otra moto.','Y todavía te debe la primera.'],['Dicen que va a llover.','Con esta rodilla ya lo sabía ayer.'],['Mi hija quiere ser detective.','Que empiece por encontrar mis llaves.'],['Anoche no dormí nada.','Yo tampoco: vivís arriba mío.'],['¿Lo de Fran será cierto?','Bajá la voz, que está ahí nomás.'],['Se casó la de la farmacia.','¿Con quién?','Con el que le compraba aspirinas.'],['El perro habló.','No fue el perro, fue tu cuñado.']];
+function memTalkers(L,p,b){
+  const A=L.filter(q=>q.v&&!q.halt&&!q.task&&!q.thief&&(q.state==='walking'||q.state==='idle')&&q.role!=='comerciante'&&q.role!=='informante'); for(let i=0;i<A.length;i++) for(let j=0;j<i;j++){ const x=A[i].group.position, y=A[j].group.position, d=Math.hypot(x.x-y.x,x.z-y.z); if(d<1||d>5) continue; const m=Math.hypot(x.x-p.x,x.z-p.z); if(m<3||m>13) continue;
+    const T=PAIR[Math.floor(Math.random()*PAIR.length)].slice(); if(Math.random()<.5) T.push(vecInfo(b)); [A[i],A[j]].forEach((q,n)=>{ q.halt=T.length*3.4+1; q.look=n?x:y; q._said=G.clock.elapsedTime+40; }); MS.conv={T,i:0,t:0,a:[A[i],A[j]]}; return true; } return false;
+}
+function memNpc(fid,x,z){ const r=makeFolk(fid,Math.random), g=new THREE.Group(); g.add(r.model); g.position.set(x,0,z); G.scene.add(g); registerRig(g,r.limbs); return {g,limbs:r.limbs,rig:RIG_LIST[RIG_LIST.length-1],t:0}; }
+function memWalk(N,x,z,sp,dt,stop){ const g=N.g.position, dx=x-g.x, dz=z-g.z, d=Math.hypot(dx,dz); if(d>(stop||.4)){ const nx=g.x+dx/d*sp*dt, nz=g.z+dz/d*sp*dt, q=resolveBuildingCollision(nx,nz,.35); g.x=q.x; g.z=q.z; } N.g.rotation.y+=angDiff(N.g.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*8); return d; }
+function memFuneral(){   // el entierro se hace al día siguiente, en una esquina del barrio
+  const V=G.player.vel, p=G.player.group.position, h=G.timeOfDay*24, F=MS.fun; if(F&&(!V||h<8||h>19||Math.hypot(F.x-p.x,F.z-p.z)>190||V.d!==memDay())){ G.scene.remove(F.g); F.P.forEach(n=>G.scene.remove(n.g)); MS.fun=null; if(V&&V.d<memDay()) G.player.vel=null; return; }
+  if(V&&V.d<memDay()){ G.player.vel=null; return; } if(F||!V||V.d!==memDay()||h<8||h>19||G.interior.active) return; const b=barrioAt(p.x,p.z); if(!b||b.id!==V.b||!b.detailBuilt) return; const v=vecBy(V.v), c=evCorner(b,p.x,p.z,34,110); if(!v||!c) return;
+  const g=new THREE.Group(), m=new THREE.Mesh(propGeo('cajon',()=>mergeGeoms([gBox(.72,.44,1.95,0,.92,0,0x4a2a18),gBox(.78,.07,2.02,0,1.17,0,0x5c3620),gBox(.1,.012,.7,0,1.215,-.25,0xd8b04a),gBox(.36,.012,.1,0,1.215,-.4,0xd8b04a),gBox(.5,.6,.12,0,.42,-.6,0x2a2a2e),gBox(.5,.6,.12,0,.42,.6,0x2a2a2e)].concat([-1,1].map(s=>gCylY(.02,.03,1.1,8,s*.75,.55,-1.1,0xc8b060)),[-1,1].map(s=>gCylY(.035,.035,.24,8,s*.75,1.2,-1.1,0xf6f0dc)),[...Array(16)].map((_,i)=>gEll(.09,.07,.09,Math.cos(i*.785)*(.34+(i%2)*.1),.62+(i%3)*.05,1.2+Math.sin(i*.785)*.3,[0xffffff,0xd62850,0xf2d060][i%3]))))),goodsMat()); m.castShadow=true; g.add(m); g.position.set(c.x,0,c.z); G.scene.add(g);
+  const K=vecsOf(V.b).filter(w=>w.ap===v.ap&&w!==v&&!(memM()[w.k]&&memM()[w.k].x)), P=[]; for(let i=0;i<7;i++){ const a=i/7*6.28+.3, w=K[i], f=w?w.fid:pickFolk(DIST_FOLK[V.b]||DIST_FOLK.home,Math.random), n=memNpc(f,c.x+Math.cos(a)*2.3,c.z+Math.sin(a)*2.6); n.g.rotation.y=Math.atan2(c.x-n.g.position.x,c.z-n.g.position.z); n.rig.pose='llora'; n.v=w; P.push(n); } MS.fun={g,P,x:c.x,z:c.z,v}; toast('🕯️ Hoy despiden a '+vecN(v)+' acá cerca');
+}
+function funAct(){ const F=MS.fun, V=G.player.vel; V.ok=1; F.P.forEach(n=>{ if(n.v) vecMem(n.v,'velorio',F.v.n); }); const f=F.P.find(n=>n.v)||F.P[0]; sayBubble(f.g,['Hay que tener cara para venir. Pero viniste.','Eso no lo devuelve. Igual… gracias por dar la cara.'][Math.floor(Math.random()*2)],1.9); fame().a=Math.min(100,fame().a+3); diaAdd('Fui al velorio de '+vecN(F.v)+'. Nadie me echó.'); saveGame(true); }
+function memSpot(){   // con quién o con qué se puede hacer algo ahora mismo
+  const p=G.player.group.position, D=(o,r)=>Math.hypot((o.x!=null?o.x:o.position.x)-p.x,(o.z!=null?o.z:o.position.z)-p.z)<r, L=MS; if(L.sur&&D(L.sur.g.position,2.8)) return {t:' para decidir qué hacés con '+capOf(L.sur.id).n.replace(/ .*/,''),f:surMenu};
+  if(L.lad&&L.lad.st===2&&D(L.lad.g.position,3)) return {t:' para hablar con el pibe',f:ladMenu}; if(L.ins&&D(L.ins.g.position,3)) return {t:' para hablar con la inspectora 🕵️',f:inspMenu}; if(L.mim&&L.mim.st===1&&D(L.mim.g.position,3)) return {t:' para darle una moneda al mimo · $5',f:mimPay};
+  if(L.fun&&!G.player.vel.ok&&D(L.fun,4.6)) return {t:' para dar el pésame 🕯️',f:funAct}; const o=(L.po||[]).find(q=>D(q,2)); if(o) return {t:' para arrancar el cartel',f:()=>{ G.scene.remove(o.g); L.po.splice(L.po.indexOf(o),1); const I=inspS(); I.r=Math.max(0,I.r-.5); noiseBurst(.16,.3,900,6000,0); toast(I.r<=0?'🖼️ No queda ningún retrato tuyo':'🖼️ Cartel arrancado'); }}; const P=L.per; if(P&&!(P.cd>0)&&D(P.g.position,P.k==='musico'||P.k==='borracho'?2.6:3.1)) return {t:(P.k==='heladero'&&P.en&&P.en.some(e=>e.alive))?' para hablar con el heladero':PER[P.k].h+(P.k==='heladero'&&memX().hel?' gratis':''),f:perAct}; return null;
+}
+function ladMenu(){ const N=MS.lad, end=t=>{ closeBiz(); sayBubble(N.g,t,1.75); N.st=3; N.t=0; N.rig.pose=null; }; openPanel({mini:1,title:'Ladrón novato',sub:'SE EQUIVOCÓ DE PERSONA',info:'Tiembla tanto que se le cayó la navaja. Era de plástico.',actions:()=>[
+  {name:'🕊️ Dejarlo ir',desc:'Todos empezamos mal.',cost:0,label:'Perdonar',action:()=>{ fame().a=Math.min(100,fame().a+5); end('¡Gracias, Fran! Mañana mismo busco trabajo.'); }}, {name:'💵 Darle para comer',desc:'$25 y un consejo.',cost:25,label:'Ayudar',action:()=>{ fame().a=Math.min(100,fame().a+9); G.stats.pibe=(G.stats.pibe||0)+1; end('Nadie me ayudó nunca. No me olvido más.'); }},
+  {name:'👥 Darle laburo',desc:crew().length>=CREW_MAX?'La banda está completa.':'Coraje no le falta.',cost:0,label:'Sumarlo',disabled:crew().length>=CREW_MAX,action:()=>{ const c=genCrew(); c.lo=88; crewAdd(c); end('¿En serio? ¡Mi vieja no lo va a poder creer!'); }}]}); }
+function mimPay(){ if(G.player.money<5) return; G.player.money-=5; const N=MS.mim; N.st=2; N.t=0; N.rig.pose='hail'; sfxMoney(); sayBubble(N.g,'…',1.8); fame().a=Math.min(100,fame().a+1); }
+function memEvents(dt){   // se llama cuatro veces por segundo
+  const pl=G.player, p=pl.group.position, C=MS.cd, foot=!G.vehicle.mounted&&!pl.mini&&!pl.hid&&p.y<1.5, b=barrioAt(p.x,p.z); for(const k in C) if(C[k]>0) C[k]-=dt; if(G.interior.active||!b||!b.detailBuilt||pl.dead) return;
+  const L=b.pedestrians.filter(q=>!q.gone&&!q.dead&&q.state!=='down'), now=G.clock.elapsedTime, near=G.enemies.some(e=>e.alive&&e.state==='combat'&&Math.hypot(e.group.position.x-p.x,e.group.position.z-p.z)<45); if(near) MS.ct=14; else if(MS.ct>0) MS.ct-=dt; const busy=near||wantedLevel()>0||evBlocked();
+  // saludan, piden una firma o cruzan la calle según lo que recuerdan
+  if(foot&&!near) for(const q of L){ if(!q.v||q.halt>0||q.task||q.thief||q._gr>now||q.state==='fleeing') continue; const g=q.group.position, d=Math.hypot(g.x-p.x,g.z-p.z); if(d>7.5) continue; const r=memR(q.v); q._gr=now+45; q._said=now+20;
+    if(r<=-45&&q.role==='peaton'){ const l=d||1; q.fleeDir={x:(g.x-p.x)/l,z:(g.z-p.z)/l}; q.state='fleeing'; q.timer=2.4; sayBubble(q.group,['Es él. ¡Crucemos!','No, no, otra vez no…','¡A mí no te acerques!'][Math.floor(Math.random()*3)],1.9); break; }
+    if(r<=-15){ sayBubble(q.group,vecLine(q.v),1.9); q.halt=1.6; break; } if(r>=20){ pedAct(q,'hail',2.2); sayBubble(q.group,r>=60?['¡Fran querido! ¿Cómo andás?','¡Vení a comer el domingo!','¡Ahí va mi amigo!'][Math.floor(Math.random()*3)]:['¡Buenas, Fran!','¡Chau, Fran!','¿Todo bien, vecino?'][Math.floor(Math.random()*3)],1.9); break; }
+    if(fame().a>30&&!q.v._f&&Math.random()<.12){ q.v._f=1; q.want=1; pedAct(q,null,9); sayBubble(q.group,'¡Sos el Fran! ¿Me firmás algo?',1.9); break; } }
+  if(MS.pv&&Math.random()<dt*.25){ const V=G.vehicle.group.position, q=L.find(q=>q.v&&memR(q.v)<=-20&&!q.halt&&q.state==='walking'&&Math.hypot(q.group.position.x-V.x,q.group.position.z-V.z)<4); if(q&&!G.vehicle.mounted){ q.look={x:V.x,z:V.z}; q.halt=2; sayBubble(q.group,'¡Ptú!',1.9); emitFx(V.x,.9,V.z,4,0xdfeaf0,1,.3,1); } }
+  // te filman durante los tiros
+  if(near&&C.film<=0){ const q=L.find(q=>!q.film&&!q.halt&&!q.task&&q.state!=='fleeing'&&(d=>d>15&&d<36)(Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z))); if(q){ C.film=55; q.film=1; pedAct(q,'filma',8,'fono'); } }
+  L.forEach(q=>{ if(q.film&&Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z)<2.8){ q.film=0; q.halt=.1; sayBubble(q.group,'¡Ya lo borro, ya lo borro!',1.9); vecMem(q,'filma'); } });
+  // después de un tiroteo salen a limpiar
+  if(MS.kc!==G.stats.kills){ if(MS.kc!=null&&near) MS.sw={x:p.x,z:p.z,n:(MS.sw&&Math.hypot(MS.sw.x-p.x,MS.sw.z-p.z)<50?MS.sw.n:0)+1}; MS.kc=G.stats.kills; }
+  if(MS.sw&&MS.sw.n>=3&&MS.ct<=0&&!wantedLevel()){ const S=MS.sw; MS.sw=null; L.filter(q=>q.v&&q.role==='peaton'&&!q.halt&&!q.task).sort((x,y)=>Math.hypot(x.group.position.x-S.x,x.group.position.z-S.z)-Math.hypot(y.group.position.x-S.x,y.group.position.z-S.z)).slice(0,3).forEach((q,i)=>{ const c=nearestCorner(b,S.x,S.z), k=cornerPos(b,c); q.task={x:k.x+(i-1)*1.6,z:k.z+(i%2)*1.2,t:26,pose:'barre',prop:'escoba'}; }); }
+  if(foot&&!busy&&C.ov<=0&&!(MS.conv)&&memTalkers(L,p,b)) C.ov=50;
+  memRain(L); if(busy) return; if(!MS.per&&C.per<=0&&foot){ C.per=110; perSpawn(b,p); }
+  // tus amigos te avisan
+  if(C.amigo<=0){ C.amigo=200+Math.random()*120; const A=vecsOf(b.id).filter(v=>memM()[v.k]&&memM()[v.k].am&&!memM()[v.k].x); if(A.length&&!G.street.ev){ const v=A[Math.floor(Math.random()*A.length)]; if(Math.random()<.6&&startEvent('valija')){ G.street.ev.r=.2; pmsg('📞',vecN(v),'Fran, dejaron una valija tirada acá cerca. Andá antes que otro.'); } else if(startEvent('caudales')) pmsg('📞',vecN(v),'Está pasando un camión de caudales por la cuadra. Yo no dije nada.'); } }
+  // el club de fans del Oeste
+  if(b.id==='oeste'&&fame().a>22&&C.fan<=0&&L.filter(q=>q.fid==='fan').length<3){ C.fan=6; const c=evCorner(b,p.x,p.z,26,80); if(c) spawnPedestrians(b,Math.random,1,{role:'peaton',node:c.node,crowd:true,fan:true}); }
+  if(!foot) return;
+  if(!MS.mim&&C.mimo<=0&&(b.id==='este'||b.id==='central'||b.id==='costa')&&DG.v>1){ C.mimo=260; const c=evCorner(b,p.x,p.z,9,24); if(c){ MS.mim=memNpc('mimo',c.x,c.z); MS.mim.st=0; } }
+  if(!MS.lad&&C.lad<=0&&pl.money>80){ C.lad=520; const c=evCorner(b,p.x,p.z,12,30); if(c){ MS.lad=memNpc('pibe',c.x,c.z); MS.lad.st=0; } }
+  if(!MS.ins&&C.insp<=0&&inspS().k>=20){ C.insp=300; const c=evCorner(b,p.x,p.z,15,34); if(c){ MS.ins=memNpc('inspectora',c.x,c.z); MS.ins.pr=memProp('diario'); MS.ins.g.add(MS.ins.pr); MS.ins.rig.pose='lee'; MS.ins.t=70; } }
+  if(MS.amb&&!G.enemies.some(e=>e.cap)){ const id=MS.amb, c=evCorner(b,p.x,p.z,24,48); if(c){ MS.amb=null; capSpawn(id,b,c.x,c.z,true); toast('⚠️ '+capOf(id).n.replace(/ .*/,'')+' te estaba esperando'); } }
+}
+function memDayTick(){   // cambia el día
+  const pl=G.player, D=pl.day=memDay()+1; rumDay(); const I=inspS(); I.k=Math.max(0,I.k-3); const L=Object.keys(caps()).filter(id=>{ const C=caps()[id]; return C.k>0&&!C.x&&C.d<=D; }); if(L.length&&Math.random()<.45){ MS.amb=L[Math.floor(Math.random()*L.length)]; if(Math.random()<.6) pmsg('🔪',capOf(MS.amb).n,'Ya estoy curado. ¿Y vos, dormís bien?'); }
+  const M=memM(), bd=Object.keys(M).map(vecBy).filter(v=>v&&!M[v.k].x&&M[v.k].r>=20&&isBd(v))[0]; if(bd) setTimeout(()=>pmsg('🎂','Recordatorio','Hoy cumple años '+vecN(bd)+', de '+barrioN2(bd.b)+'.'),4000);
+  const V=pl.vel; if(V&&V.d===D){ const v=vecBy(V.v); if(v) setTimeout(()=>pmsg('🕯️','La Voz del Barrio','Hoy, de 8 a 19, despiden a '+vecN(v)+' en '+barrioN2(V.b)+'.'),7000); }
+  const F=pl.fia; if(F) for(const k in F) if(F[k].n>0&&D-F[k].d>=2&&!F[k].av){ F[k].av=1; fame().a=Math.max(-100,fame().a-4); pmsg('📒','Almacén de '+barrioN2(k),'La libreta está en $'+F[k].n+'. ¿Pasás a pagar?'); }
+}
+function memNight(){   // los que te tienen bronca, de noche, te pinchan las gomas
+  const h=G.timeOfDay*24, D=memDay(); if((h>22||h<4)&&MS.nt!==D){ MS.nt=D; const M=memM(), E=Object.keys(M).filter(k=>M[k].r<=-45&&!M[k].x), V=G.vehicle; if(E.length&&V&&!V.mounted&&!V.unit&&!V.flat&&Math.random()<.4){ const p=G.player.group.position, q=V.group.position; if(Math.hypot(p.x-q.x,p.z-q.z)>18){ V.flat=E[Math.floor(Math.random()*E.length)]; } } }
+  const V=G.vehicle; if(V&&V.flat&&V.mounted&&!V._ft){ V._ft=1; const v=vecBy(V.flat); toast('🔪 Gomas pinchadas'+(v?': fue '+vecN(v):'')+' · celular → Memoria'); diaAdd('Me pincharon las gomas.'); }
+}
+function updateMem(dt){
+  const pl=G.player, p=pl.group.position, t=G.timeOfDay; if(MS.lt!=null&&t<MS.lt-.0001&&MS.ld===pl.day) memDayTick(); MS.lt=t; MS.ld=pl.day; const V=G.vehicle; MS.pv=!!V&&!V.mounted;
+  if(V&&V.flat&&V.mounted&&V.v){ const m=9; if(Math.abs(V.v)>m) V.v+=(Math.sign(V.v)*m-V.v)*Math.min(1,dt*3); if(V.heading!=null) V.heading+=Math.sin(G.clock.elapsedTime*5)*.006*Math.min(1,Math.abs(V.v)/6); }
+  for(let i=MS.run.length-1;i>=0;i--){ const R=MS.run[i], g=R.g.position; R.t+=dt; const s=R.w?2.2:6.4, q=resolveBuildingCollision(g.x+R.x*s*dt,g.z+R.z*s*dt,.45); if(Math.hypot(q.x-g.x,q.z-g.z)<s*dt*.4){ const a=Math.random()<.5?1.3:-1.3, c=Math.cos(a), n=Math.sin(a), x=R.x; R.x=x*c-R.z*n; R.z=x*n+R.z*c; } g.x=q.x; g.z=q.z; R.g.rotation.y=Math.atan2(-R.x,-R.z); if(R.t>7||Math.hypot(g.x-p.x,g.z-p.z)>60){ emitFx(g.x,.8,g.z,12,0x9a9a9a,2,.7,.6); G.scene.remove(R.g); MS.run.splice(i,1); } }
+  const S=MS.sur; if(S){ S.t-=dt; const q=S.g.position; S.g.rotation.y=Math.atan2(-(p.x-q.x),-(p.z-q.z)); if(S.t<=0||Math.hypot(q.x-p.x,q.z-p.z)>90){ capOf(S.id).x=1; G.scene.remove(S.g); MS.sur=null; toast('🏳️ Se fue por su cuenta. No vuelve más.'); } }
+  const Q=MS.conv; if(Q){ Q.t-=dt; if(Q.t<=0){ if(Q.i>=Q.T.length||Q.a.some(q=>q.dead||q.gone||q.state==='fleeing')) MS.conv=null; else { sayBubble(Q.a[Q.i%2].group,Q.T[Q.i],1.9); Q.i++; Q.t=3.4; } } }
+  const N=MS.mim; if(N){ N.t+=dt; if(N.st===0){ const d=memWalk(N,p.x,p.z,3.4,dt,1.9); if(d<2.2){ N.st=1; N.t=0; N.rig.pose='copia'; } else if(N.t>14||d>50) N.st=9; } else if(N.st===1){ const y=pl.group.rotation.y, tx=p.x+Math.cos(y)*1.9, tz=p.z-Math.sin(y)*1.9, q=resolveBuildingCollision(tx,tz,.35); N.g.position.x+=(q.x-N.g.position.x)*Math.min(1,dt*6); N.g.position.z+=(q.z-N.g.position.z)*Math.min(1,dt*6); N.g.position.y=p.y; const R=RIG_LIST.find(r=>r.group===pl.group); if(R){ ['armL','armR','legL','legR','foreL','foreR','shinL','shinR'].forEach(k=>{ const a=N.limbs[k], c=R.limbs[k]; if(a&&c){ a.rotation.x+=(c.rotation.x-a.rotation.x)*Math.min(1,dt*9); a.rotation.z+=(c.rotation.z-a.rotation.z)*Math.min(1,dt*9); } }); N.g.rotation.y+=angDiff(N.g.rotation.y,y+(R.lean<0?Math.PI:0))*Math.min(1,dt*9); } if(N.t>50||G.vehicle.mounted||p.y>1.5) { N.st=2; N.t=0; N.rig.pose=null; } } else if(N.st===2){ if(N.t>2.2){ N.rig.pose=null; N.g.position.y=0; memWalk(N,N.g.position.x*2-p.x,N.g.position.z*2-p.z,1.6,dt); } if(N.t>9) N.st=9; } if(N.st===9){ G.scene.remove(N.g); MS.mim=null; } }
+  const D=MS.lad; if(D){ D.t+=dt; if(D.st===0){ const d=memWalk(D,p.x,p.z,4.4,dt,2); if(d<2.3){ D.st=1; D.t=0; sayBubble(D.g,'¡Quieto! ¡Dame la plata!',1.75); } else if(D.t>12||G.vehicle.mounted) D.st=9; } else if(D.st===1){ memWalk(D,p.x,p.z,3,dt,2); if(D.t>2.1){ D.t=0; if(pl.power+fame().m*2<60){ const n=Math.min(60,Math.round(pl.money*.08)); pl.money-=n; D.st=3; toast('🧢 Un pibe te sacó $'+n); } else { D.st=2; D.rig.pose='manos'; sayBubble(D.g,'¿F-Fran? Perdón, perdón, no te reconocí…',1.75); } } } else if(D.st===2){ if(D.t>25||Math.hypot(D.g.position.x-p.x,D.g.position.z-p.z)>30){ D.st=3; D.t=0; D.rig.pose=null; } } else if(D.st===3){ if(D.t>1.6) memWalk(D,D.g.position.x*2-p.x,D.g.position.z*2-p.z,4.6,dt); if(D.t>9) D.st=9; } if(D.st===9){ G.scene.remove(D.g); MS.lad=null; } }
+  const I=MS.ins; if(I){ I.t-=dt; const q=I.g.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(d>16&&d<60&&!G.vehicle.mounted){ I.rig.pose=null; memWalk(I,p.x,p.z,2.1,dt,14); } else { I.rig.pose='lee'; I.g.rotation.y+=angDiff(I.g.rotation.y,Math.atan2(p.x-q.x,p.z-q.z))*Math.min(1,dt*5); } if(I.t<=0||d>75||wantedLevel()>1){ G.scene.remove(I.g); MS.ins=null; } }
+  G.enemies.forEach(e=>{ if(!e.cap) return; const q=e.group.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(e.tag) e.tag.visible=d<34; if(e.state==='combat'&&!e._hi&&d<26){ e._hi=1; sayBubble(e.group,capLine(capOf(e.cap)),2.2); } });
+  if(MS.prev&&MS.prev.length){ MS.pvT=(MS.pvT||2)-dt; if(MS.pvT<=0){ MS.pvT=5; showDialogueLine('Anteriormente',MS.prev.shift()); } }
+  perTick(dt); MS.t-=dt; if(MS.t>0) return; MS.t=.25; memEvents(.25); inspChase(.25); memNight(); MS.s=(MS.s||0)+1; if(MS.s%8) return; memFuneral(); memPosters();
+  const L=memLook(), W=inspS(); if(W.r>0&&W.look&&W.look!==L){ W.look=L; W.r=0; memPosters(true); toast('💈 Con ese look los retratos ya no sirven'); }
+  // aparece el capitán del barrio
+  const b=barrioAt(p.x,p.z); if(!b||!b.detailBuilt||b.home||b.owned||G.interior.active||evBlocked()||!CAPN[b.id]){ MS.cT=0; return; } const C=capOf(b.id), R=warR(b.id); if(C.x||C.d>memDay()||R.dn||R.al||R.tr>0||G.enemies.some(e=>e.cap)) return; MS.cT=(MS.cT||0)+2; if(MS.cT<26) return; const c=evCorner(b,p.x,p.z,48,120); if(c){ MS.cT=-120; capSpawn(b.id,b,c.x,c.z,false); }
+}
+function memDeath(){ const p=G.player.group.position, e=G.enemies.find(e=>e.cap&&e.alive&&e.state==='combat'&&Math.hypot(e.group.position.x-p.x,e.group.position.z-p.z)<45); if(!e) return; const C=capOf(e.cap), b=barrioAt(p.x,p.z); C.w++; C.rk=Math.min(4,C.rk+1); C.d=memDay()+1; C.wh=b?b.name:'la ruta'; diaAdd(C.n+' me dejó tirado en '+C.wh+'.'); setTimeout(()=>pmsg('🔪',C.n,'Te dejé tirado en '+C.wh+'. Me ascendieron por eso. Gracias.'),6000); if(e.alive) killSilently(e); }
+function memSave(){ const p=G.player; return {m:memM(),d:memDay(),c:caps(),i:inspS(),y:p.dia||[],r:p.rum||null,v:p.vel||null,f:p.fia||null,w:p.vid||0,x:p.mx||null,t:Date.now()}; }
+function memLoad(q){
+  const p=G.player, ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}; q=ob(q); p.mem={}; const m=ob(q.m); for(const k in m) if(vecBy(k)&&m[k]&&isFinite(m[k].r)) p.mem[k]=m[k]; p.day=Math.max(1,q.d|0); p.cap={}; const c=ob(q.c); for(const k in c) if(CAPN[k]&&c[k]) p.cap[k]=Object.assign({n:CAPN[k],k:0,w:0,rk:0,d:0},c[k],{n:CAPN[k]}); const i=ob(q.i); p.insp={k:+i.k||0,e:ob(i.e),r:+i.r||0,look:i.look||'',hi:i.hi?1:0}; p.dia=Array.isArray(q.y)?q.y.slice(0,40):[]; p.rum=q.r&&RUM[q.r.i]?q.r:null; p.vel=q.v&&vecBy(q.v.v)?q.v:null; p.fia=ob(q.f); p.vid=+q.w||0; { const x=ob(q.x); p.mx={lost:+x.lost||0,bor:+x.bor||0,hel:x.hel?1:0,far:+x.far||0,fd:+x.fd||0}; } MS.lt=null;
+  if(q.t&&Date.now()-q.t>36*36e5&&p.dia.length){ MS.prev=p.dia.slice(0,3).reverse().map(x=>x.t); MS.pvT=3; }
+}
+/* libreta del almacén */
+function fiaAct(b){ const id=barrioIdOf(b), F=G.player.fia||(G.player.fia={}), q=F[id]||(F[id]={n:0,d:memDay()}), A=[]; if(q.n) A.push({name:'📒 Pagar la libreta',desc:'Debés $'+q.n+' desde '+memWhen(q.d)+'.',cost:q.n,label:'Pagar',action:()=>{ q.n=0; q.av=0; fame().a=Math.min(100,fame().a+3); toast('📒 Libreta en cero: te ganaste la confianza'); }}); if(q.n<150&&fame().a>-25) A.push({name:'📒 Anotámelo en la libreta',desc:'Un sándwich y un botiquín fiados. Quedás debiendo $'+(q.n+50)+'.',cost:0,label:'Fiado',action:()=>{ if(!q.n) q.d=memDay(); q.n+=50; const pl=G.player; pl.hp=Math.min(pl.maxHp,pl.hp+35); if((pl.medkits||0)<5) pl.medkits=(pl.medkits||0)+1; toast('📒 Anotado: debés $'+q.n); }}); return A; }
+/* ---- app ---- */
+function memApp(){
+  const pl=G.player, M=memM(), T=MS.tab||'gente', tab=(k,n)=>pbtn('memtab',n,k,'',T===k?'gold':''); let h='<p class="pdim">Día '+memDay()+' en la ciudad'+(pl.vid?' · Tus videos: '+pl.vid.toLocaleString('es-AR')+' vistas':'')+'</p><div class="prow">'+tab('gente','Vecinos')+tab('caps','Capitanes')+tab('insp','Inspectora')+tab('diario','Diario')+'</div>';
+  if(G.vehicle&&G.vehicle.flat) h+='<div class="pcard"><b>🔪 Tenés las gomas pinchadas</b>'+pbtn('memgom','Llamar al gomero · $40','','','gold',pl.money<40)+'</div>';
+  if(T==='gente'){ const K=Object.keys(M).map(k=>[vecBy(k),M[k]]).filter(q=>q[0]&&q[1].l&&!q[1].x).sort((a,b)=>Math.abs(b[1].r)-Math.abs(a[1].r)).slice(0,24), dead=Object.keys(M).filter(k=>M[k].x).length; if(pl.rum) h+='<div class="pcard"><b>🗣️ Rumor</b><div class="pdim">'+RUM[pl.rum.i].t+' · '+(pl.rum.s<0?'mañana lo sabe todo el barrio':'“'+rumLine()+'”')+'</div></div>';
+    h+=K.length?K.map(([v,m])=>'<div class="pcard"><b>'+vecFace(m.r)+' '+vecN(v)+(m.am?' 🤝':'')+(isBd(v)?' 🎂':'')+'</b> <span class="pdim">'+FOLK[v.fid].n+' · '+barrioN2(v.b)+'</span>'+phBar((m.r+100)/200,m.r>=20?'#34c759':m.r<=-15?'#e63946':'#8a8f98')+'</div>').join(''):'<div class="pcard">Todavía no conocés a nadie. Acercate a un vecino y hablale: cada uno tiene nombre, familia y memoria.</div>'; if(dead) h+='<p class="pdim">🕯️ Ya no están: '+dead+'</p>'; }
+  else if(T==='caps'){ const K=Object.keys(CAPN); h+=K.map(id=>{ const C=caps()[id]; if(!C||!(C.k||C.w)) return '<div class="pcard"><b>❔ Capitán de '+barrioN2(id)+'</b><div class="pdim">Todavía no te lo cruzaste.</div></div>'; return '<div class="pcard"><b>'+(C.x?'🏳️':'🔪')+' '+C.n+'</b> <span class="pdim">'+CAPR[Math.min(4,C.rk)]+' · '+barrioN2(id)+'</span><div class="pdim">Le ganaste '+C.k+' · Te ganó '+C.w+(C.x?' · Fuera de juego':C.k?' · Le quedó '+['','un parche en el ojo','una cicatriz','la cabeza vendada'][Math.min(3,C.k)]:'')+'</div></div>'; }).join(''); }
+  else if(T==='insp'){ const I=inspS(); h+='<div class="pcard"><b>🕵️ Inspectora Robles</b><div class="pdim">Lo que sabe de vos</div>'+phBar(I.k/100,I.k>60?'#e63946':'#ffd23d')+'<div class="pdim">'+(I.r>0?'Hay retratos tuyos: arrancalos o cambiá de peinado, barba o ropa.':'No hay retratos tuyos en la calle.')+'</div></div>'; const E=Object.keys(I.e).filter(inspTop); h+=E.length?'<div class="pcard"><b>Tus costumbres</b>'+E.map(b=>'<div class="pdim">'+barrioN2(b)+': siempre escapás hacia '+inspTop(b)+'</div>').join('')+'<div class="pdim">Ahí te van a esperar. Probá otro camino.</div></div>':'<div class="pcard"><div class="pdim">Todavía no te encontró un patrón. No te escapes siempre por el mismo lado.</div></div>'; }
+  else { const L=pl.dia||[]; h+=L.length?L.map(q=>'<div class="pcard"><span class="pdim">Día '+q.d+' · '+q.h+'</span><br>'+q.t+'</div>').join(''):'<div class="pcard">El diario se escribe solo con lo que vas haciendo.</div>'; }
+  return h;
+}
+const MEMACT={ memtab(k){ MS.tab=k; }, memgom(){ const V=G.vehicle; if(!V||!V.flat||G.player.money<40) return; G.player.money-=40; V.flat=null; V._ft=0; sfxMoney(); toast('🛞 Gomas nuevas'); } };
+/* ---- personajes de la calle: músico, vidente, borracho, cartonero, heladero ---- */
+const memX=()=>G.player.mx||(G.player.mx={lost:0,bor:0,hel:0,far:0,fd:0});
+const PER={
+  musico:{e:'🎸',h:' para darle $5 al músico y que cante tu historia',p:()=>[gEll(.2,.24,.06,-.08,1.05,.3,0xb8742a),gEll(.15,.17,.062,-.02,1.28,.3,0xb8742a),gCylZ(.055,.01,12,-.07,1.08,.362,0x1a120c),gTube([.02,1.32,.3],[.46,1.66,.28],.022,0x4a2a18,6),gBox(.1,.13,.03,.5,1.7,.28,0x2a1a10),gBox(.62,.08,.3,0,.05,.85,0x2a1a1c),gBox(.56,.02,.24,0,.09,.85,0xb3202c)]},
+  vidente:{e:'🔮',h:' para que te lean la suerte · $25',p:()=>[gCylY(.52,.52,.05,20,0,.78,.75,0x5a1f7a),gCylY(.5,.56,.72,20,0,.4,.75,0x6d2a94),gEll(.15,.15,.15,0,.97,.75,0x9ad8ff),gCylY(.09,.12,.05,14,0,.83,.75,0xd8b04a),gBox(.12,.006,.18,.26,.81,.86,0xf2e8c8),gBox(.12,.006,.18,-.27,.81,.8,0xf2e8c8)]},
+  borracho:{e:'🍷',h:' para escuchar lo que sabe',p:()=>[gCylY(.045,.05,.2,10,.24,1.02,.28,0x1f5a2a),gCylY(.018,.03,.1,8,.24,1.17,.28,0x1f5a2a)]},
+  cartonero:{e:'📦',h:' para ver qué encontró',p:()=>[gBox(.95,.07,1.3,0,.5,1.1,0x7a7a80),gBox(.8,.42,.95,0,.75,1.15,0xb98a55),gBox(.6,.3,.6,.08,1.1,1.1,0xa87a48),gBox(.9,.04,.05,0,.95,.44,0x55555a),gCylX(.26,.07,16,-.5,.27,1.15,0x1a1a1e),gCylX(.26,.07,16,.5,.27,1.15,0x1a1a1e)]},
+  heladero:{e:'🍦',h:' para pedir un helado',p:()=>[gBox(1,.72,.7,0,.68,.85,0xfafafa),gBox(1.02,.12,.72,0,.86,.85,0xff7ab8),gBox(1.06,.06,.76,0,1.06,.85,0x6ad0e0),gCylX(.2,.06,14,-.52,.2,.85,0x1a1a1e),gCylX(.2,.06,14,.52,.2,.85,0x1a1a1e),gCylY(.02,.02,1.2,6,0,1.65,.85,0xd0d0d0),gCylY(.02,1,.32,12,0,2.34,.85,0xff7ab8)]},
+};
+function perPick(){ const X=memX(), h=G.timeOfDay*24, L=['musico','vidente','borracho']; if(X.lost>40) L.push('cartonero','cartonero'); if(h>10&&h<20) L.push('heladero'); return L.filter(k=>k!==MS.lp)[Math.floor(Math.random()*(L.length-(L.includes(MS.lp)?L.filter(k=>k===MS.lp).length:0)))]||'musico'; }
+function perSpawn(b,p,k){
+  const c=evCorner(b,p.x,p.z,22,60); if(!c) return; k=k||perPick(); MS.lp=k; const N=MS.per=memNpc(k,c.x,c.z); N.k=k; N.g.rotation.y=Math.atan2(p.x-c.x,p.z-c.z); const m=new THREE.Mesh(propGeo('per_'+k,()=>mergeGeoms(PER[k].p())),goodsMat()); m.castShadow=true; N.g.add(m); N.rig.pose=k==='musico'?'toca':k==='borracho'?null:'mesa';
+  if(k==='heladero'&&!memX().hel){ N.en=[0,1].map(i=>{ const e=spawnTypedEnemy(ensureWild(),c.x+(i?1.6:-1.6),c.z+1.4,i?'pandillero':'bandidoMonte',Object.assign({},WILD_STATS,{hp:34,dmg:6})); e.boundsCenter={x:c.x,z:c.z}; e.boundsRadius=10; return e; }); }
+}
+function perEnd(){ const N=MS.per; if(!N) return; if(N.en) N.en.forEach(e=>{ if(e.alive) killSilently(e); }); G.scene.remove(N.g); MS.per=null; }
+function perSong(){ const L=deeds().filter(d=>DIAT[d.k]), d=L[0], b=d?barrioN2(d.b):'el barrio'; if(!d) return ['♪ Nadie sabe de dónde vino, ♪','♪ ni quién le enseñó a andar… ♪','♪ pero anoten bien su nombre: ♪','♪ de ese Fran van a hablar. ♪'];
+  const V={robo:['cayó con la mano en la caja','y salió contando de a mil'],jefe:['al más pesado de todos','lo sacó a pasear de perfil'],toma:['le puso su nombre a la esquina','y el dueño dijo que sí'],perdio:['perdió una esquina peleando','mas no perdió la nariz'],poli:['la yuta venía de a siete','y se volvieron de a dos'],blindado:['llovieron billetes del cielo','y el barrio abrió el corazón'],guerra:['vinieron con fierros de noche','y se fueron sin decir adiós'],amigo:['despidió a un hermano del alma','y no le tembló la voz'],explo:['tembló la vajilla en las casas','del estruendo que se oyó'],heroe:['le dio la mano a un vecino','sin preguntarle quién es']}[d.k];
+  return ['♪ Un día en '+b+' ♪','♪ '+V[0]+' ♪','♪ '+V[1]+'… ♪','♪ ¡así es Fran, sí señor! ♪']; }
+function perAct(){
+  const N=MS.per, X=memX(), pl=G.player, p=pl.group.position, b=barrioAt(p.x,p.z), say=t=>sayBubble(N.g,t,1.95); if(N.cd>0) return; N.cd=4;
+  if(N.k==='musico'){ if(pl.money<5){ say('Hoy la primera va gratis, hermano.'); } else pl.money-=5; N.song=perSong(); N.si=0; N.st=0; N.cd=16; fame().a=Math.min(100,fame().a+2); }
+  else if(N.k==='vidente'){ if(pl.money<25){ say('Los astros no fían, corazón.'); return; } pl.money-=25; N.cd=12; const D=memDay(), C=Object.keys(caps()).map(id=>caps()[id]).find(c=>c.k>0&&!c.x&&c.d<=D+1), V=pl.vel, W=G.weather; if(V&&V.d>D){ say('Mañana vas a ver gente de negro. Si vas, andá con flores.'); } else if(C&&Math.random()<.6){ MS.amb=Object.keys(caps()).find(id=>caps()[id]===C); say('Veo a '+C.n.replace(/ .*/,'')+' esperándote en una esquina. Pronto.'); } else if(W.k<.2&&Math.random()<.5){ MS.prof={t:45,k:'lluvia'}; say('Antes de que cantes una canción entera, se larga a llover.'); } else { MS.prof={t:35,k:'valija'}; say('Alguien va a olvidar una valija cerca tuyo. Muy pronto.'); } }
+  else if(N.k==='borracho'){ X.bor++; if(X.bor%5===0){ const c=evCorner(b,p.x,p.z,26,70); if(c){ for(let i=0;i<4;i++) dropPickup('cash',c.x+Math.cos(i*1.6),c.z+Math.sin(i*1.6),{value:70,life:240}); say('En serio te digo: hay plata tirada hacia '+dirTxt(c.x-p.x,c.z-p.z)+'. Esta vez es verdad.'); return; } } say(['Hay un tesoro hacia '+['el norte','el sur','el este','el oeste'][X.bor%4]+'. Lo vi con estos ojos… hip.','Yo fui campeón del mundo. Dos veces. El mismo día.','El intendente es mi hijo. O mi padre. Hip.','Ese auto era mío. Y ese también. Y la calle.'][X.bor%4]); }
+  else if(N.k==='cartonero'){ if(X.lost>0){ const n=Math.max(10,Math.round(X.lost*.5)); X.lost=0; pl.money+=n; sfxMoney(); say('Encontré esto donde caíste. Es tuyo, yo no soy de esos.'); toast('📦 Recuperaste $'+n+' de lo que habías perdido'); fame().a=Math.min(100,fame().a+1); } else say('Hoy, puro cartón. Si perdés algo, buscame.'); }
+  else if(N.k==='heladero'){ if(N.en&&N.en.some(e=>e.alive)){ say('¡Me quieren sacar el carrito!'); return; } if(!X.hel){ X.hel=1; say('¡Me salvaste! Vos no pagás un helado nunca más en tu vida.'); toast('🍦 El heladero ya no te cobra'); vecHero(b); } else say(['El de siempre, por la casa.','Doble cucurucho para el jefe.','¿Dulce de leche? Ni lo pregunto.'][Math.floor(Math.random()*3)]); pl.hp=Math.min(pl.maxHp,pl.hp+45); N.cd=20; }
+  saveGame(true);
+}
+function perTick(dt){
+  const N=MS.per; if(MS.prof){ MS.prof.t-=dt; if(MS.prof.t<=0){ if(MS.prof.k==='lluvia'){ G.weather.target=1; G.weather.timer=120; MS.prof=null; } else if(!evBlocked()&&!G.street.ev&&startEvent('valija')){ G.street.ev.r=.2; MS.prof=null; } else if(MS.prof.t<-90) MS.prof=null; } }
+  if(!N) return; if(N.cd>0) N.cd-=dt; const p=G.player.group.position, q=N.g.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(d>85||G.interior.active){ perEnd(); return; }
+  if(d<9&&!N.hi){ N.hi=1; sayBubble(N.g,{musico:'♪ Una monedita para el arte… ♪',vidente:'Vos. Sí, vos. Tenés algo escrito en la mano.',borracho:'¡Eh, amigo! Tengo un dato… hip.',cartonero:memX().lost>0?'¡Jefe! Creo que esto es suyo.':'¡Cartón, diario, botella!',heladero:N.en?'¡Ayuda! ¡Me quieren robar!':'¡Heladooo! ¡Palito, bombón, helado!'}[N.k],1.95); }
+  if(N.k==='borracho') N.g.rotation.z=Math.sin(G.clock.elapsedTime*1.7)*.07;
+  if(N.k==='musico'&&d<26){ N.mt=(N.mt||0)-dt; if(N.mt<=0){ N.mt=N.song?.24:.42; N.n=((N.n||0)+1)%16; const S=[0,4,7,12,7,4,9,5,0,5,9,12,7,11,14,7], f=196*Math.pow(2,S[N.n]/12); beep(f,.22,'triangle',.045*(1-d/26),f); } if(N.song){ N.st-=dt; if(N.st<=0){ if(N.si<N.song.length){ sayBubble(N.g,N.song[N.si++],1.95); N.st=3.2; } else { N.song=null; sayBubble(N.g,'¡Gracias, maestro!',1.95); } } } }
+}
+function memRain(L){ const w=G.weather&&G.weather.k>.45; L.forEach(q=>{ if(w&&!q.wet&&q.role==='peaton'&&q.state==='walking'&&!q.halt&&!q.task&&!q.thief){ q.wet=1; q.bs0=q.baseSpeed; q.baseSpeed*=1.8; if(Math.random()<.45&&!q.prop){ pedPose(q,'tapa'); q.prop=new THREE.Mesh(propGeo('mp_techo',()=>mergeGeoms([gBox(.62,.02,.44,0,2.02,.04,0xe8e4d8),gBox(.5,.004,.06,0,2.033,.18,0x2a2a2e),gBox(.24,.004,.18,-.13,2.033,-.02,0x8a8a90)])),goodsMat()); q.group.add(q.prop); } } else if(!w&&q.wet){ q.wet=0; q.baseSpeed=q.bs0||1.2; if(q.pz==='tapa') pedPose(q,null); } }); }
+function farAct(){ const X=memX(), pl=G.player, D=memDay(); if(X.fd!==D){ X.fd=D; X.far=0; } const c=30+X.far*25; return {name:'🩹 Curar heridas sin preguntas',desc:X.far?'“¿Otra vez vos?” Hoy ya te cosió '+X.far+(X.far>1?' veces':' vez')+': sube el precio.':'El farmacéutico te lleva atrás del mostrador y no pregunta nada.',cost:c,label:'Curar',disabled:pl.hp>=pl.maxHp-1,action:()=>{ X.far++; pl.hp=pl.maxHp; toast('🩹 Como nuevo. Nadie vio nada.'); }}; }
+function memReset(){ perEnd(); ['mim','lad','ins'].forEach(k=>{ if(MS[k]) G.scene.remove(MS[k].g); MS[k]=null; }); if(MS.sur) G.scene.remove(MS.sur.g); MS.run.forEach(r=>G.scene.remove(r.g)); MS.run.length=0; if(MS.fun){ G.scene.remove(MS.fun.g); MS.fun.P.forEach(n=>G.scene.remove(n.g)); } if(MS.po&&MS.po.length) MS.po.splice(0).forEach(o=>G.scene.remove(o.g)); MS.sur=MS.fun=MS.conv=MS.ch=MS.sw=MS.amb=MS.prof=MS.prev=null; MS.lt=null; const p=G.player; p.mem={}; p.day=1; p.cap={}; p.insp=null; p.dia=[]; p.rum=p.vel=p.fia=p.mx=null; p.vid=0; }
+
 function WR(){ const pl=G.player; if(!pl.war||!pl.war.r) pl.war=warDef(); return pl.war; }
 const warR=id=>WR().r[id]||(WR().r[id]={s:45,rel:-10,tr:0,al:false,dn:0,h:0});
 const bossOf=id=>{ const R=warR(id); return R.h?HEIRS[id]:BOSS_DEFS[BOSS_LAIR_DEFS[id].bossKey].name.replace(/"(.*)"/,'“$1”'); };
@@ -11708,7 +12032,7 @@ function wantedLevel(){ return Math.min(4, Math.ceil(Math.max(0, WND().heat-.001
 function addHeat(n, why){
   if(G.riv&&G.riv.on) return;
   if(dgOn('poli')){ if(/robo de auto|baúl/.test(why||'')) return; if(n>=.3){ dgBurn(); } }
-  const w=WND(), old=wantedLevel(); w.heat=Math.min(4.2, w.heat+n); w.calm=0;
+  const w=WND(), old=wantedLevel(); w.heat=Math.min(4.2, w.heat+n*(1+memRet()/100)); w.calm=0;
   const nw=wantedLevel(); if(nw>old) showBanner('🚓 ¡La policía te busca! '+'★'.repeat(nw)+(why?' · '+why:''));
 }
 function ensureWild(){ return G.wild = G.wild || { id:'wild', layout:'wild', x:0, z:0, size:99999, enemyList:[], detailGroup:G.scene, buildingAABBs:[] }; }
@@ -14216,11 +14540,11 @@ function renderShop(){
 
 function triggerGameOver(){
   if(G.riv&&G.riv.on){ G.player.hp=1; duelEnd(false,'Te bajaron'); return; }
-  deathNote(); if(RD.on) rdOff(2); G.player.dead=true; dropRide(); clearWanted();
+  deathNote(); memDeath(); if(RD.on) rdOff(2); G.player.dead=true; dropRide(); clearWanted();
   G.menuState='gameover';
   sfxDeath();
   const penalty = Math.round(G.player.money*(hasPay('jue')?.06:.2)); if(G.player.disg) dgOff(true); if(KC.on) kcEnd();
-  G.player.money -= penalty;
+  G.player.money -= penalty; memX().lost+=penalty;
   document.getElementById('goPenalty').textContent = penalty>0?('Perdiste $'+penalty+' en el quilombo.'):'';
   document.getElementById('gameOverScreen').classList.remove('hidden');
   document.exitPointerLock();
@@ -16134,7 +16458,7 @@ function harvestPlot(d,i,quiet){ const s=pst(d.id), p=s.plots[i], C=CROPS[p.c]; 
    CELULAR
    ============================================================ */
 const PH_APPS=[
-  {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'cre',e:'👥',n:'Banda',c:'#b8860b'}, {id:'gue',e:'⚔️',n:'Guerra',c:'#b3202c'}, {id:'per',e:'🐾',n:'Mascotas',c:'#9a6a3a'}, {id:'pes',e:'🎣',n:'Pesca',c:'#1f7fb0'}, {id:'cam',e:'📷',n:'Cámara',c:'#2f8f8a'}, {id:'rad',e:'📻',n:'Radio',c:'#d8367a'}, {id:'fue',e:'🏰',n:'Mi fuerte',c:'#7a3a2a'}, {id:'gol',e:'🏦',n:'Golpes',c:'#8a6a1a'}, {id:'con',e:'💼',n:'Contactos',c:'#3a6ea5'}, {id:'dis',e:'🎭',n:'Disfraces',c:'#6d4c9f'}, {id:'des',e:'🎯',n:'Desafíos',c:'#e0457b'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
+  {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'mem',e:'🧠',n:'Memoria',c:'#6a4fb0'}, {id:'cre',e:'👥',n:'Banda',c:'#b8860b'}, {id:'gue',e:'⚔️',n:'Guerra',c:'#b3202c'}, {id:'per',e:'🐾',n:'Mascotas',c:'#9a6a3a'}, {id:'pes',e:'🎣',n:'Pesca',c:'#1f7fb0'}, {id:'cam',e:'📷',n:'Cámara',c:'#2f8f8a'}, {id:'rad',e:'📻',n:'Radio',c:'#d8367a'}, {id:'fue',e:'🏰',n:'Mi fuerte',c:'#7a3a2a'}, {id:'gol',e:'🏦',n:'Golpes',c:'#8a6a1a'}, {id:'con',e:'💼',n:'Contactos',c:'#3a6ea5'}, {id:'dis',e:'🎭',n:'Disfraces',c:'#6d4c9f'}, {id:'des',e:'🎯',n:'Desafíos',c:'#e0457b'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
   {id:'ban',e:'🏦',n:'Banco',c:'#5e5ce6'}, {id:'dea',e:'🕵️',n:'Dealer',c:'#8e44ad'}, {id:'mer',e:'🥕',n:'Mercado',c:'#e67e22'}, {id:'bol',e:'📈',n:'Bolsa',c:'#16a085'},
   {id:'tax',e:'🚕',n:'Taxi',c:'#f1c40f'}, {id:'new',e:'📰',n:'Noticias',c:'#7f8c8d'}, {id:'lin',e:'🔦',n:'Linterna',c:'#34495e'}, {id:'clm',e:'🌤️',n:'Clima',c:'#2e86de'},
   {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'sal',e:'💪',n:'Salud',c:'#e84393'}, {id:'mar',e:'🏷️',n:'Marcas',c:'#ff9f0a'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
@@ -16188,7 +16512,7 @@ function renderPhone(){
   ph.innerHTML='<div class="phStatus"><span id="phTime">'+phoneTime()+'</span><span>'+(G.torchOn?'🔦 ':'')+'📶 🔋 94%</span></div>'+(app?'<div class="phHead"><button class="phBack" data-a="home">‹ Inicio</button><b>'+title+'</b><span></span></div>':'')+'<div class="phBody" id="phBody">'+body+'</div><div class="phNav"><button data-a="home" aria-label="Inicio">●</button></div>';
 }
 const PH_RENDER={
-  gue(){ return warApp(); }, cre(){ return crewApp(); },
+  mem(){ return memApp(); }, gue(){ return warApp(); }, cre(){ return crewApp(); },
   des(){ const C=chState(), E=G.street.ev; return '<p class="pdim">Completá los tres y se renuevan con mejores premios. Rondas completadas: <b>'+C.n+'</b></p>'+C.L.map(q=>{ const c=CHL.find(k=>k.id===q.id), v=q.d?q.n:Math.max(0,Math.min(q.n,c.g()-q.b)); return '<div class="pcard"><div class="prow sp"><b>'+(q.d?'✅ ':'🎯 ')+c.t.replace('%',q.n)+'</b><span style="color:#ffd23f">$'+chPay(q,C.n)+'</span></div>'+phBar(v/q.n,q.d?'#34c759':'#ffd23f')+'<div class="pdim">'+v+' / '+q.n+'</div></div>'; }).join('')+'<div class="pcard"><b>📡 En la calle</b><p class="pdim">'+(E?EVN[E.k].i+' '+EVN[E.k].n+(E.k==='encargo'&&!E.drop?': conseguí '+EVK[E.kind]:''):'Todo tranquilo por ahora. Caminá por un barrio: siempre pasa algo.')+'</p></div>'; },
   msg(){ const P=G.phone; return (P.msgs.length?P.msgs.map(m=>'<div class="pmsg"><span class="pmi">'+m.i+'</span><div><b>'+m.w+'</b> <small class="pdim">'+m.h+'</small><br>'+m.t+'</div></div>').join('')+'<div class="prow">'+pbtn('clrmsg','Borrar todo')+'</div>':'<p class="pdim">No hay mensajes.</p>'); },
   map(){ return '<p class="pdim">Abrí el mapa grande para marcar un destino y ver la ruta.</p>'+pbtn('openmap','🗺️ Abrir mapa','','','gold'); },
@@ -16249,7 +16573,7 @@ function phoneTravel(x,z,label,fee,barrioId){
   const loading=$q('travelLoading'); $q('travelLoadingText').textContent='🚕 Viajando a '+label+'...'; loading.classList.add('show'); G.menuState='travel';
   setTimeout(()=>{ dropRide(); G.vehicle.mounted=false; pl.group.position.set(x,0,z); pl.velY=0; pl.grounded=true; refreshGlobalBuildingLists(); loading.classList.remove('show'); G.menuState='none'; if(!isTouchDevice) safeRequestPointerLock($q('gameCanvas')); },900);
 }
-const PHACT={ ...CITACT, ...GOLACT, ...DUACT, ...PERACT, ...RADACT,
+const PHACT={ ...MEMACT, ...CITACT, ...GOLACT, ...DUACT, ...PERACT, ...RADACT,
   ...WARACT,
   app(p){ PH.app=p; if(p==='msg'){ G.phone.unread=0; updatePhoneBadge(); } if(p==='map'){} },
   home(){ PH.app=null; },

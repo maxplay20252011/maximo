@@ -394,3 +394,40 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 369. Carrozas nuevas en el desfile: torta gigante, cohete con planetas, barco pirata y elefante de circo, con gente saludando.
 370. Mientras estás en una atracción se esconden disparar, saltar, correr y las armas: queda solo «Salir».
 371. Corregido: los caballos salvajes no se espantaban aunque les corrieras encima.
+
+## Ronda 27 — La ciudad se acuerda de vos
+372. Vecinos con nombre, apellido, oficio, familia y opinión propia sobre vos (90 por distrito); al apuntarles ves el nombre y cómo te miran.
+373. Memoria: cada vecino recuerda si lo asaltaste, lo ayudaste o lastimaste a un pariente, y te trata distinto.
+374. Menú de charla con cada vecino: saludar, preguntar, regalar, pedir perdón, contar un rumor.
+375. Amistades: al tercer favor queda como amigo y te avisa por celular cuando ve algo raro.
+376. Enemistades: el que humillaste te pincha las gomas del auto a la noche (se arreglan desde el celular).
+377. Rumores que viajan de barrio en barrio y se deforman cada día hasta volverse leyenda.
+378. Diario de ElFran con lo que hiciste cada día.
+379. «Anteriormente…»: un resumen corto si volvés después de día y medio sin jugar.
+380. Capitanes enemigos con nombre: se escapan dos veces, suben de rango y se acuerdan de vos.
+381. Un capitán que te ganó te lo refriega la próxima vez que se cruzan.
+382. A la tercera, el capitán se rinde: lo sumás a tu banda, lo perdonás o le sacás la cadena.
+383. La inspectora Robles: aprende para qué lado escapás en cada distrito.
+384. Retén en tu ruta de escape de siempre.
+385. Carteles de «Buscado» con tu cara: se arrancan, o dejan de servir si te cambiás el aspecto.
+386. Cambiar de ropa o de peinado confunde a la inspectora de verdad.
+387. Vecinos que te saludan, te esquivan o salen corriendo según lo que hiciste.
+388. Pedidos de autógrafo y gente que te escupe el auto.
+389. Gente que filma con el celular cuando hay lío, con vistas que suben tu fama.
+390. Después de un tiroteo salen vecinos a barrer la vereda.
+391. Conversaciones entre dos vecinos que podés escuchar de cerca para sacar datos.
+392. Club de fans en Barrio Oeste vestido como vos.
+393. Un mimo que te imita hasta que le das una moneda.
+394. Un ladrón novato que te quiere robar y se arrepiente cuando te reconoce.
+395. Libreta de fiado en el almacén: comprás y pagás después.
+396. El farmacéutico atiende heridas sin preguntar, pero cada vez cobra más.
+397. El músico callejero canta tu última hazaña.
+398. La vidente anuncia cosas que después pasan de verdad en tu partida.
+399. El borracho del barrio que miente siempre, menos una de cada cinco.
+400. El cartonero encuentra y te devuelve la mitad de la plata que perdiste al morir.
+401. Un heladero al que le salvás la vida y no te cobra nunca más.
+402. Funerales para los vecinos que mueren, con gente que te mira mal si fue tu culpa.
+403. Cumpleaños de tus conocidos avisados en el celular, con recompensa por saludar.
+404. Cuando llueve la gente corre y se tapa con diarios.
+405. App nueva «Memoria» en el celular: vecinos, diario, capitanes e inspectora.
+406. Poses nuevas para la gente: llorar, leer, filmar, barrer, tocar la guitarra, atender una mesita y taparse de la lluvia.

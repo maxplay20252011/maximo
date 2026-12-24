@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -60,19 +60,19 @@ Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `M
 ## Personajes con vida propia (51 a 100)
 
 51. Cada vecino tiene casa, trabajo y horario: lo podés seguir todo el día y tiene sentido.
-52. Amistades: si ayudás tres veces a alguien, te llama cuando ve algo raro.
-53. Enemistades: el que humillaste te pincha las gomas del auto a la noche.
+52. ✅ Amistades: si ayudás tres veces a alguien, te llama cuando ve algo raro.
+53. ✅ Enemistades: el que humillaste te pincha las gomas del auto a la noche.
 54. Los vecinos envejecen con los días del juego: el pibe de la esquina crece y te pide trabajo.
 55. Parejas que se forman, se pelean y se reconcilian en la vereda.
 56. Una embarazada que un día tenés que llevar al hospital y después te presenta al bebé.
-57. El borracho del barrio que siempre miente, menos una vez.
-58. La señora que mira por la ventana y por diez pesos te cuenta quién pasó.
-59. El almacenero que te fía y anota tu deuda en una libreta de verdad.
-60. Los rumores viajan: lo que le contás a uno lo sabe el barrio al día siguiente.
-61. Un vecino distorsiona cada rumor y termina siendo una leyenda graciosa.
-62. Nombres propios para todos: apuntás y ves nombre, oficio y qué piensa de vos.
+57. ✅ El borracho del barrio que siempre miente, menos una vez.
+58. ✅ La señora que mira por la ventana y por diez pesos te cuenta quién pasó.
+59. ✅ El almacenero que te fía y anota tu deuda en una libreta de verdad.
+60. ✅ Los rumores viajan: lo que le contás a uno lo sabe el barrio al día siguiente.
+61. ✅ Un vecino distorsiona cada rumor y termina siendo una leyenda graciosa.
+62. ✅ Nombres propios para todos: apuntás y ves nombre, oficio y qué piensa de vos.
 63. Gestos distintos según la confianza: te esquivan la mirada, saludan o te abrazan.
-64. Un cartonero que encuentra cosas que perdiste.
+64. ✅ Un cartonero que encuentra cosas que perdiste.
 65. La florista que sabe a quién visitás por las flores que comprás.
 66. El cura que guarda secretos y te pide favores raros.
 67. La maestra que te pide arreglar la escuela y después los chicos te dibujan.
@@ -85,30 +85,30 @@ Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `M
 74. Un nene perdido que hay que llevar a la casa siguiendo sus recuerdos.
 75. Viejos en la plaza que juegan a las damas y comentan tu semana.
 76. El cartero que trae cartas de personajes que dejaste en el camino.
-77. Una vidente que acierta cosas que de verdad van a pasar en tu partida.
-78. El músico callejero que compone una canción con tu última hazaña.
+77. ✅ Una vidente que acierta cosas que de verdad van a pasar en tu partida.
+78. ✅ El músico callejero que compone una canción con tu última hazaña.
 79. Gente que hace fila de verdad en el banco, la panadería y el colectivo.
-80. Vecinos que limpian la vereda después de un tiroteo.
+80. ✅ Vecinos que limpian la vereda después de un tiroteo.
 81. Ventanas que se cierran de golpe cuando entrás a la cuadra con mala fama.
-82. Alguien te pide un autógrafo y otro te escupe el auto.
+82. ✅ Alguien te pide un autógrafo y otro te escupe el auto.
 83. Turistas perdidos que te sacan fotos y preguntan por el castillo.
 84. Obreros en obra que avanzan: el edificio crece de verdad semana a semana.
-85. Un club de fans en el Barrio Oeste que se viste como vos.
+85. ✅ Un club de fans en el Barrio Oeste que se viste como vos.
 86. Mudanzas: familias que llegan y se van según lo seguro que está el barrio.
 87. Discusiones de tránsito entre conductores que bajan a los gritos.
-88. Un ladrón novato que te quiere robar a vos y se arrepiente al reconocerte.
+88. ✅ Un ladrón novato que te quiere robar a vos y se arrepiente al reconocerte.
 89. Gente que filma con el celular cuando hay lío y después aparece en las noticias.
 90. El loco de los pájaros, que conoce una entrada secreta.
 91. Vecinos que se organizan y cortan la calle si los abandonás.
 92. Reacciones al clima: corren, se tapan con diarios, sacan las reposeras.
-93. Un heladero que te debe la vida y nunca más te cobra.
+93. ✅ Un heladero que te debe la vida y nunca más te cobra.
 94. El rival de la infancia que siempre tiene un auto un poquito mejor.
 95. Un perro callejero que elige a otro vecino si lo descuidás.
-96. Conversaciones entre dos vecinos que podés escuchar de cerca para sacar datos.
-97. El farmacéutico que atiende heridas sin preguntar, pero sube el precio.
-98. Un mimo que te imita hasta que le das una moneda.
-99. Cumpleaños de tus conocidos, avisados en el celular, con recompensa por ir.
-100. Funerales reales para los vecinos importantes que mueren, con gente que te mira mal si fue tu culpa.
+96. ✅ Conversaciones entre dos vecinos que podés escuchar de cerca para sacar datos.
+97. ✅ El farmacéutico que atiende heridas sin preguntar, pero sube el precio.
+98. ✅ Un mimo que te imita hasta que le das una moneda.
+99. ✅ Cumpleaños de tus conocidos, avisados en el celular, con recompensa por ir.
+100. ✅ Funerales reales para los vecinos importantes que mueren, con gente que te mira mal si fue tu culpa.
 
 ## Tu banda (101 a 150)
 
@@ -213,7 +213,7 @@ Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `M
 196. Barrio en ruinas después de una guerra larga, que se reconstruye con tu plata.
 197. Bandera izada en el edificio más alto al ganar, visible desde lejos.
 198. Guerra fría: días de tensión sin tiros, con provocaciones.
-199. Capitanes enemigos con nombre que sobreviven, suben de rango y te recuerdan.
+199. ✅ Capitanes enemigos con nombre que sobreviven, suben de rango y te recuerdan.
 200. Un capitán que te venció muestra la cicatriz que le hiciste.
 
 ## Policía, juicios y cárcel (201 a 250)
@@ -221,9 +221,9 @@ Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `M
 201. Investigación en serio: un pizarrón policial con fotos e hilos que se llena con tus errores.
 202. Huellas: robar sin guantes deja pruebas.
 203. Testigos que podés convencer, asustar o dejar tranquilos.
-204. Un inspector propio, inteligente, que aprende tus costumbres.
-205. Si siempre escapás por el mismo lado, te esperan ahí.
-206. Retrato hablado pegado en las calles, que se parece más o menos según los testigos.
+204. ✅ Un inspector propio, inteligente, que aprende tus costumbres.
+205. ✅ Si siempre escapás por el mismo lado, te esperan ahí.
+206. ✅ Retrato hablado pegado en las calles, que se parece más o menos según los testigos.
 207. Cambiar de auto, de barba o de peinado confunde de verdad.
 208. Controles de tránsito con papeles y alcoholemia.
 209. Persecuciones con cierre de calles y pinches en el asfalto.
@@ -1549,7 +1549,7 @@ Son ideas, todavía no están hechas. Lo que ya está en el juego se lleva en `M
 1454. Ver la ciudad por los ojos de tu perro.
 1455. Controlar un día entero a cualquier peatón, con su vida completa.
 1456. El barrio como personaje: se enoja, se enferma y te perdona.
-1457. Memoria total: cada persona recuerda exactamente lo que le hiciste.
+1457. ✅ Memoria total: cada persona recuerda exactamente lo que le hiciste.
 1458. Un enemigo que aprende tu forma de pelear y te la copia.
 1459. La canción del barrio, compuesta en vivo con los sonidos de tu partida.
 1460. Destruir cualquier pared marcada y crear entradas nuevas.
