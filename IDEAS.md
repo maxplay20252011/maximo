@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (108 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -113,55 +113,55 @@ Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. E
 ## Tu banda (101 a 150)
 
 101. Elegís un nombre y un escudo para la banda, y aparece en camperas, autos y paredes.
-102. Charlas en el auto: tu gente habla entre ella según quién viaje junto.
-103. Amistades y peleas internas que tenés que resolver.
+102. ✅ Charlas en el auto: tu gente habla entre ella según quién viaje junto.
+103. ✅ Amistades y peleas internas que tenés que resolver.
 104. Misión personal para cada miembro, que mejora su habilidad si la ayudás.
-105. Asado de los domingos en la guarida: sube la moral según el corte que compres.
-106. Ascensos: nombrar segundo al mando y que tome decisiones cuando no estás.
-107. Entrenarlos en el gimnasio, el polígono o la pista.
+105. ✅ Asado de los domingos en la guarida: sube la moral según el corte que compres.
+106. ✅ Ascensos: nombrar segundo al mando y que tome decisiones cuando no estás.
+107. ✅ Entrenarlos en el gimnasio, el polígono o la pista.
 108. Vestirlos uno por uno o con uniforme.
-109. Darles un arma propia que mejoran con el uso.
-110. Apodos que se ganan por lo que hicieron: «Tres Balas», «El Mudo», «La Curva».
-111. Miedos: uno no sube a las alturas, otro no pelea bajo la lluvia.
-112. Vicios: el que apuesta te pide adelantos y a veces desaparece.
-113. Retiro digno: les ponés un kiosco y te mandan clientes.
+109. ✅ Darles un arma propia que mejoran con el uso.
+110. ✅ Apodos que se ganan por lo que hicieron: «Tres Balas», «El Mudo», «La Curva».
+111. ✅ Miedos: uno no sube a las alturas, otro no pelea bajo la lluvia.
+112. ✅ Vicios: el que apuesta te pide adelantos y a veces desaparece.
+113. ✅ Retiro digno: les ponés un kiosco y te mandan clientes.
 114. Enfermería en la guarida con días de recuperación.
-115. Mandarlos a trabajos solos y recibir el relato de cómo les fue.
-116. Órdenes rápidas manteniendo un dedo: quedate, cubrime, rodeá, silencio.
-117. Marcar un enemigo y que todos lo enfoquen.
+115. ✅ Mandarlos a trabajos solos y recibir el relato de cómo les fue.
+116. ✅ Órdenes rápidas manteniendo un dedo: quedate, cubrime, rodeá, silencio.
+117. ✅ Marcar un enemigo y que todos lo enfoquen.
 118. Ataque en pareja con cada miembro: vos lo tirás y el otro lo remata.
-119. Te cubren mientras recargás y te avisan.
-120. Te tiran un cargador cuando estás en cero.
+119. ✅ Te cubren mientras recargás y te avisan.
+120. ✅ Te tiran un cargador cuando estás en cero.
 121. Reclutar a un enemigo vencido en vez de matarlo.
-122. Entrevistas para reclutar, con tres preguntas y mentiras en el currículum.
+122. ✅ Entrevistas para reclutar, con tres preguntas y mentiras en el currículum.
 123. Oficio nuevo: Trepador, abre entradas por los techos.
-124. Oficio nuevo: Abogada, reduce condenas y destraba negocios.
-125. Oficio nuevo: Cocinero, da mejoras antes de cada golpe.
+124. ✅ Oficio nuevo: Abogada, reduce condenas y destraba negocios.
+125. ✅ Oficio nuevo: Cocinero, da mejoras antes de cada golpe.
 126. Oficio nuevo: Francotiradora, vigila desde una azotea y elimina al que marques.
-127. Oficio nuevo: Estafador, convence a los guardias de mirar para otro lado.
+127. ✅ Oficio nuevo: Estafador, convence a los guardias de mirar para otro lado.
 128. Oficio nuevo: Buzo, abre misiones bajo el agua.
-129. Oficio nuevo: Pibe de los mandados, trae cosas de cualquier tienda.
-130. Oficio nuevo: Domadora de animales, distrae perros guardianes.
+129. ✅ Oficio nuevo: Pibe de los mandados, trae cosas de cualquier tienda.
+130. ✅ Oficio nuevo: Domadora de animales, distrae perros guardianes.
 131. La habitación de cada uno en la guarida se decora sola con su vida.
-132. Celos: si siempre llevás a los mismos, los otros se enojan.
+132. ✅ Celos: si siempre llevás a los mismos, los otros se enojan.
 133. Uno puede enamorarse de alguien de una banda rival.
-134. Secuestro: un rival se lleva a uno y podés pagar, negociar o ir a buscarlo.
-135. Interrogatorio al revés: te cuentan qué dijeron cuando los agarraron.
+134. ✅ Secuestro: un rival se lleva a uno y podés pagar, negociar o ir a buscarlo.
+135. ✅ Interrogatorio al revés: te cuentan qué dijeron cuando los agarraron.
 136. Fotos grupales después de cada golpe, colgadas en la pared.
 137. Torneo interno de pulseadas con apuestas.
-138. Código de la banda: elegís tres reglas y castigan o premian a quien las cumple.
+138. ✅ Código de la banda: elegís tres reglas y castigan o premian a quien las cumple.
 139. Juramento de entrada con una prueba distinta para cada recluta.
 140. Un veterano que enseña un truco especial antes de morirse de viejo.
-141. La banda te hace un regalo sorpresa si la tratás bien mucho tiempo.
-142. Huelga: si fallás tres pagos, te esperan sentados en la puerta.
+141. ✅ La banda te hace un regalo sorpresa si la tratás bien mucho tiempo.
+142. ✅ Huelga: si fallás tres pagos, te esperan sentados en la puerta.
 143. Votación en decisiones grandes: podés imponer tu voluntad, pero cuesta.
-144. Los heridos se arrastran a cubierto en vez de quedarse tirados.
+144. ✅ Los heridos se arrastran a cubierto en vez de quedarse tirados.
 145. Se suben a los techos solos si les conviene.
 146. Usan autos, puertas y mesas para cubrirse.
-147. Festejan entre ellos al ganar, cada uno con su gesto.
-148. Te retan si hacés algo que va contra su carácter.
-149. Carta de despedida del que muere, que encontrás en su cajón.
-150. El hijo de un caído pide su lugar años después.
+147. ✅ Festejan entre ellos al ganar, cada uno con su gesto.
+148. ✅ Te retan si hacés algo que va contra su carácter.
+149. ✅ Carta de despedida del que muere, que encontrás en su cajón.
+150. ✅ El hijo de un caído pide su lugar años después.
 
 ## Guerra y territorios (151 a 200)
 
@@ -1187,13 +1187,13 @@ Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. E
 1113. Piel con sudor, lluvia y suciedad.
 1114. Ojos que siguen lo interesante de la calle.
 1115. Reflejos en vidrieras y autos.
-1116. Sombras suaves que se estiran al atardecer.
+1116. ✅ Sombras suaves que se estiran al atardecer.
 1117. Luces de autos que barren las paredes.
 1118. Neones que tiñen la vereda y a la gente.
 1119. Rayos de luz entre edificios con humo.
 1120. Agua con espuma, olas y transparencia.
-1121. Pasto que se aparta al caminar.
-1122. Árboles que se mueven distinto según el viento.
+1121. ✅ Pasto que se aparta al caminar.
+1122. ✅ Árboles que se mueven distinto según el viento.
 1123. Paredes con humedad, afiches viejos y capas de pintura.
 1124. Veredas rotas con baldosas flojas que salpican.
 1125. Fachadas con balcones, rejas y toldos únicos.
@@ -1202,15 +1202,15 @@ Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. E
 1128. Edificios históricos reconocibles desde lejos.
 1129. Vidrio que se rompe en pedazos según dónde pega.
 1130. Paredes que quedan marcadas por balas y explosiones.
-1131. Sangre discreta y opción de apagarla.
+1131. ✅ Sangre discreta y opción de apagarla.
 1132. Humo con volumen que tapa y se disipa.
 1133. Fuego con chispas y luz que tiembla.
 1134. Explosiones con onda, polvo y restos.
 1135. Lluvia que resbala por vidrios.
 1136. Polvo de derrape según el suelo.
 1137. Cielo nocturno con estrellas fuera de la ciudad y resplandor adentro.
-1138. Estilo de historieta opcional.
-1139. Estilo de película vieja opcional.
+1138. ✅ Estilo de historieta opcional.
+1139. ✅ Estilo de película vieja opcional.
 1140. Gente con cuerpos, edades y alturas variados.
 1141. Muchedumbres grandes en recitales y canchas.
 1142. Animales con movimiento natural.
@@ -1220,61 +1220,61 @@ Las que tienen ✅ ya están en el juego (26 de 1500). Las demás todavía no. E
 1146. Basura, hojas y papeles que ruedan.
 1147. Mesas con objetos reales, no bloques.
 1148. Menú principal con escena viva del estado de tu imperio.
-1149. Transición de mapa a mundo con vuelo de cámara.
-1150. Calidad automática que baja detalles lejanos antes que la fluidez.
+1149. ✅ Transición de mapa a mundo con vuelo de cámara.
+1150. ✅ Calidad automática que baja detalles lejanos antes que la fluidez.
 
 ## Cámara, controles y comodidad en el celular (1151 a 1200)
 
 1151. Botones que aparecen solo cuando sirven.
-1152. Mover, achicar y volver transparentes los controles.
-1153. Modo zurdo.
+1152. ✅ Mover, achicar y volver transparentes los controles.
+1153. ✅ Modo zurdo.
 1154. Modo una sola mano en vertical.
-1155. Pantalla completamente limpia con un gesto.
-1156. Apuntar moviendo el teléfono, si querés.
-1157. Ayuda de puntería graduable.
-1158. Disparo automático opcional al apuntar.
-1159. Rueda de armas al mantener apretado.
-1160. Gesto rápido para la última arma usada.
-1161. Tocar un lugar para caminar hasta ahí.
-1162. Doble toque para esquivar en esa dirección.
+1155. ✅ Pantalla completamente limpia con un gesto.
+1156. ✅ Apuntar moviendo el teléfono, si querés.
+1157. ✅ Ayuda de puntería graduable.
+1158. ✅ Disparo automático opcional al apuntar.
+1159. ✅ Rueda de armas al mantener apretado.
+1160. ✅ Gesto rápido para la última arma usada.
+1161. ✅ Tocar un lugar para caminar hasta ahí.
+1162. ✅ Doble toque para esquivar en esa dirección.
 1163. Botón de contexto que nunca cambia de lugar.
 1164. Paredes que se vuelven transparentes si tapan a ElFran.
 1165. Cámara que se acerca sola en lugares chicos.
-1166. Cámara de hombro intercambiable.
-1167. Primera persona opcional a pie y en auto.
-1168. Cámara cinematográfica en viajes largos.
+1166. ✅ Cámara de hombro intercambiable.
+1167. ✅ Primera persona opcional a pie y en auto.
+1168. ✅ Cámara cinematográfica en viajes largos.
 1169. Cámara lenta breve en saltos importantes.
-1170. Seguimiento de enemigo en peleas mano a mano.
-1171. Vista de techo para callejones complicados.
-1172. Mapa que se maneja con dos dedos sin trabarse.
-1173. Filtros en el mapa: negocios, misiones, amigos y secretos.
-1174. Marcar varios puntos y ordenar la ruta.
-1175. Flecha en el piso apagable.
-1176. Brújula mínima en lugar del minimapa.
-1177. Guardado en tres lugares distintos.
-1178. Guardado automático visible con un punto chiquito.
-1179. Copiar la partida a otro teléfono con un código.
-1180. Pausa instantánea si entra una llamada.
-1181. Volver exactamente donde estabas al reabrir.
-1182. Modo ahorro de batería.
-1183. Aviso si el teléfono se calienta, con opción de bajar calidad.
+1170. ✅ Seguimiento de enemigo en peleas mano a mano.
+1171. ✅ Vista de techo para callejones complicados.
+1172. ✅ Mapa que se maneja con dos dedos sin trabarse.
+1173. ✅ Filtros en el mapa: negocios, misiones, amigos y secretos.
+1174. ✅ Marcar varios puntos y ordenar la ruta.
+1175. ✅ Flecha en el piso apagable.
+1176. ✅ Brújula mínima en lugar del minimapa.
+1177. ✅ Guardado en tres lugares distintos.
+1178. ✅ Guardado automático visible con un punto chiquito.
+1179. ✅ Copiar la partida a otro teléfono con un código.
+1180. ✅ Pausa instantánea si entra una llamada.
+1181. ✅ Volver exactamente donde estabas al reabrir.
+1182. ✅ Modo ahorro de batería.
+1183. ✅ Aviso si el teléfono se calienta, con opción de bajar calidad.
 1184. Carga inicial más corta con partes en segundo plano.
-1185. Jugar sin conexión después de la primera vez.
-1186. Instalar como aplicación con ícono propio.
-1187. Íconos en pantalla que cambian según el joystick que conectes.
-1188. Teclas configurables en la computadora.
-1189. Tamaño de letra elegible.
-1190. Colores para daltonismo.
-1191. Reducir movimientos y temblores para quienes se marean.
-1192. Lectura en voz alta de menús.
-1193. Tutoriales cortos que aparecen la primera vez y nunca más.
-1194. Consejos que se adaptan a lo que te cuesta.
+1185. ✅ Jugar sin conexión después de la primera vez.
+1186. ✅ Instalar como aplicación con ícono propio.
+1187. ✅ Íconos en pantalla que cambian según el joystick que conectes.
+1188. ✅ Teclas configurables en la computadora.
+1189. ✅ Tamaño de letra elegible.
+1190. ✅ Colores para daltonismo.
+1191. ✅ Reducir movimientos y temblores para quienes se marean.
+1192. ✅ Lectura en voz alta de menús.
+1193. ✅ Tutoriales cortos que aparecen la primera vez y nunca más.
+1194. ✅ Consejos que se adaptan a lo que te cuesta.
 1195. Práctica libre de cada mecánica en la guarida.
-1196. Menú de búsqueda para encontrar cualquier opción.
-1197. Confirmar antes de gastar mucha plata.
-1198. Deshacer una compra durante diez segundos.
-1199. Mensajes de error en lenguaje humano.
-1200. Botón para reportar un problema con foto automática.
+1196. ✅ Menú de búsqueda para encontrar cualquier opción.
+1197. ✅ Confirmar antes de gastar mucha plata.
+1198. ✅ Deshacer una compra durante diez segundos.
+1199. ✅ Mensajes de error en lenguaje humano.
+1200. ✅ Botón para reportar un problema con foto automática.
 
 ## Jugar con amigos (1201 a 1250)
 

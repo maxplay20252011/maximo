@@ -431,3 +431,151 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 404. Cuando llueve la gente corre y se tapa con diarios.
 405. App nueva «Memoria» en el celular: vecinos, diario, capitanes e inspectora.
 406. Poses nuevas para la gente: llorar, leer, filmar, barrer, tocar la guitarra, atender una mesita y taparse de la lluvia.
+
+
+## Ronda 28 — La estética de todo
+407. Cielo nuevo con degradé real, nubes en capas que se mueven y brillo alrededor del sol.
+408. Color de imagen más natural: sol cálido, sombras frescas, sin tonos lavados.
+409. Sombras más nítidas que ya no tiemblan al caminar.
+410. Las sombras se estiran al amanecer y al atardecer porque el sol se mueve de verdad.
+411. Asfalto con huellas de ruedas, grietas, parches y manchas; las veredas y patios dejaron de verse iguales en todos lados.
+412. La calle se moja cuando llueve, forma charcos que brillan y tarda en secarse.
+413. Cordones con volumen en todas las veredas.
+414. Las líneas de la calle y las cebras reciben sombra y ya no brillan de noche.
+415. Árboles con hojas de verdad, de distintas especies según el barrio.
+416. Las copas, arbustos y pinos se mueven con el viento, y más fuerte cuando hay tormenta.
+417. Pasto en tres dimensiones cerca tuyo que se aparta cuando pasás.
+418. Techos con tejas y chapa en lugar de colores lisos.
+419. Rutas y caminos con textura cuatro veces más fina.
+420. Portada con la ciudad de verdad de fondo.
+421. Autos con carrocería nueva: curvas, faros, parrilla, paragolpes, molduras y parantes.
+422. Cabinas rehechas: nada asoma por afuera y se ve el asiento de atrás.
+423. Techo amarillo del taxi pegado a la chapa (antes era una tabla que sobresalía).
+424. Corregido: autos a los que les desaparecía la carrocería después de recorrer varios barrios.
+425. Corregido: al alejarte de una zona se libera memoria sin romper lo que otra zona sigue usando.
+426. Caras mejoradas: ojos en su lugar, dientes y piel con tonos más reales.
+427. Ropa con trama, pliegues y sombra en axilas, cuello y piernas; corbatas derechas.
+428. Anteojos redondos y de sol nuevos, y un peinado nuevo de melena.
+429. Borde de luz suave que separa a la gente del fondo.
+430. Interiores con luz cálida de verdad (antes quedaban azules y oscuros).
+431. Sol que entra por las ventanas y se dibuja en el piso.
+432. Rincones y muebles con sombra de apoyo: ya nada parece flotar.
+433. Pisos nuevos: parquet, mármol, porcelanato y cemento, con baldosas de tamaño real.
+434. Corregida la franja celeste que se veía abajo de las paredes en los interiores.
+435. Muebles con bordes redondeados y veta de madera o trama de tela.
+436. Sillas con patas, mostradores con paneles, butacas de cine y cajas de supermercado rehechas.
+437. Elevador del taller de dos columnas que ya no atraviesa el auto.
+438. Menos dibujos por cuadro en los interiores: las piezas chicas se unen en una sola.
+439. Desierto con arena ondulada, tierra marcada en los caminos, agaves, plantas rodadoras y esqueletos.
+440. Pantano con barro, musgo y once charcas con agua que se mueve.
+441. Totoras, nenúfares con flor, troncos con musgo y manglares con copa de hojas en el pantano.
+442. Guía del piso más fina, que se vuelve transparente cerca tuyo para no tapar la pantalla.
+443. Íconos del celular con volumen.
+444. En pantallas angostas la barra de armas y la de acciones ya no se pisan, y se esconden las armas que no tenés.
+
+
+## Ronda 29 — A tu gusto
+445. Opciones ordenadas por tema, con un buscador que también encuentra las aplicaciones del celular.
+446. Modo zurdo: joystick a la derecha y botones de ataque a la izquierda.
+447. Ayuda para apuntar en tres niveles: apagada, suave o fuerte.
+448. Disparo automático cuando tenés a un enemigo en la mira.
+449. Rueda de armas: mantené apretada el arma en el celular, o Tab en la computadora. El tiempo va más lento mientras elegís.
+450. Volver al arma anterior deslizando el dedo sobre el arma, o con la J.
+451. Cámara al hombro derecho, al izquierdo o al centro (tecla O).
+452. Primera persona a pie, con las manos y el arma a la vista (tecla V).
+453. Estilo Película vieja: sepia, grano y rayitas.
+454. Estilo Historieta: contornos negros, colores planos y trama de puntos.
+455. Sangre opcional.
+456. Colores adaptados para tres tipos de daltonismo, con enemigos en forma de triángulo en el minimapa.
+457. Menos movimiento: sin temblores ni animaciones para quienes se marean.
+458. Lectura de los menús en voz alta.
+459. Cuatro tamaños de letra.
+460. Brújula chica en lugar del minimapa, con objetivo y enemigos marcados.
+461. Flecha de guía en el piso que se puede apagar.
+462. Ahorro de batería: 30 cuadros por segundo y gráficos livianos.
+463. Puntito verde cuando la partida se guarda sola.
+464. Pasar la partida a otro teléfono con un código, y volver a la anterior si te arrepentís.
+465. Filtros en el mapa: negocios, lugares, gente y secretos.
+466. Hasta ocho paradas en el mapa, ordenadas por cercanía; al llegar a una te guía a la siguiente.
+467. Teclas a elección en la computadora.
+468. El juego pregunta antes de gastar más de la mitad de tu plata.
+469. Deshacer una compra de la tienda durante diez segundos.
+470. Errores explicados en palabras simples: qué pasó y qué hacer.
+471. Se puede instalar como aplicación, con ícono propio.
+
+
+## Ronda 30 — Con mando y con comodidad
+
+472. Todo el juego se maneja con mando: caminar, pelear, manejar, menús, celular, tienda, mapa y minijuegos.
+473. Los dibujos de los botones cambian solos según el mando que conectes (los de letras, los de figuras o los de letras cruzadas).
+474. Los carteles de la calle dicen el botón exacto del mando en vez de una tecla.
+475. Rueda de armas con el mando: mantené el botón y elegí con la palanca derecha; un toque vuelve al arma anterior.
+476. Mapa con palancas: la izquierda lo mueve, los gatillos lo acercan, un botón marca el lugar en la mira.
+477. En los minijuegos la palanca mueve una mira y el gatillo toca ahí.
+478. Apretar la palanca derecha gira la cámara; mantenerla pasa a primera persona.
+479. Se puede cambiar qué hace cada botón del mando, y volver a los de fábrica.
+480. Mandos raros o viejos: se reconocen las flechas aunque el teléfono las informe de otra forma.
+481. Moverse por los menús con las flechas ya no salta a botones que no correspondían.
+482. La lista de controles de la pausa se escribe sola con los botones de tu mando.
+483. Tres partidas separadas, para probar cosas sin perder la tuya.
+484. Al volver a abrir el juego aparecés donde estabas y mirando para el mismo lado.
+485. Botones de la pantalla que se arrastran al lugar que quieras.
+486. Tamaño y transparencia de los botones a elección.
+487. Tres dedos sobre la pantalla la dejan completamente limpia; otra vez y vuelve todo.
+488. Doble toque para esquivar.
+489. Tocar el piso para caminar hasta ahí (opcional).
+490. Apuntar moviendo el teléfono (opcional).
+491. El mapa se acerca y se aleja con dos dedos.
+492. Al volver del mapa con un destino nuevo, la cámara baja volando hasta vos.
+493. En las piñas la cámara sigue al rival (se puede apagar).
+494. Cámara de cine en viajes largos (opcional).
+495. Vista desde arriba para callejones complicados (opcional).
+496. Consejos cortos que aparecen una sola vez en la vida.
+497. Cuando caés, un consejo según lo que te viene matando.
+498. Si el teléfono pierde fluidez por calor, te ofrece bajar los gráficos.
+499. Aviso de problema con foto y datos del juego, para mandarlo vos por donde quieras: no se envía nada solo.
+500. Árboles, faroles y autos estacionados lejanos usan modelos livianos: hasta un tercio menos de dibujo por cuadro que sin eso.
+501. La gente lejana ya no proyecta sombra que no se ve, y todo va más liviano.
+502. Arreglo: la memoria ya no crece al pasear por muchos barrios.
+503. Arreglo: el selector de cámara al hombro aparecía vacío.
+504. Arreglo: el borde del mapa mostraba un corte de color en el mar.
+
+
+## Ronda 31 · Tu gente
+
+505. Órdenes rápidas para tu banda: seguime, ataquen a ese, rodeen, quédense, cúbranme y silencio. En el celular se abren apoyando dos dedos quietos; en la compu, manteniendo Y; con mando, manteniendo ▲.
+506. Marcás a un enemigo y todos van contra él.
+507. “Rodeen” manda a cada uno por un costado distinto.
+508. “Silencio”: nadie dispara hasta que empiece la pelea y te descubren desde más cerca.
+509. Apodos que se ganan peleando («Ojo de Lince», «La Pared») o sobreviviendo («Siete Vidas»).
+510. Cada persona le pone nombre a su arma y la mejora con el uso, hasta 27% más de daño.
+511. Miedos: a la lluvia, a la noche, a la policía o a los lugares cerrados. Con miedo pegan menos y lo dicen.
+512. Gustos y vicios. A quien le gusta la timba te pide adelantos: puede devolverte de más, perderlo todo o desaparecer unos días.
+513. Te cubren mientras recargás: pegan más fuerte y te avisan.
+514. Si te quedás sin balas, alguien te tira un cargador.
+515. Los caídos se arrastran lejos de los tiros en vez de quedarse quietos.
+516. Festejan al ganar, cada carácter con su gesto.
+517. Oficio nuevo: Abogado o Abogada. Baja la búsqueda policial y perdés menos plata al caer.
+518. Oficio nuevo: Cocinero o Cocinera. Arrancás las peleas con más vida y energía.
+519. Oficio nuevo: Estafador o Estafadora. Los guardias te descubren desde mucho más cerca.
+520. Oficio nuevo: Pibe o Piba de los mandados. Te trae cosas y le podés pedir botiquines, balas, granadas, chaleco o empanadas.
+521. Oficio nuevo: Domador o Domadora. Ningún animal te ataca.
+522. Entrevistas con tres preguntas antes de contratar. El currículum puede mentir, y las respuestas lo delatan.
+523. Trabajos solos: los mandás, vuelven con plata y un relato de cómo les fue, o con una herida.
+524. Peleas internas: le das la razón a uno, al otro, o dejás que lo arreglen a las piñas.
+525. Segundo al mando: resuelve peleas, refuerza las defensas y manda gente si no llegaste a mandar.
+526. Asado en la guarida con tres cortes: sube el ánimo de todos y cura más rápido.
+527. Reglas de la casa: elegís tres de cinco y la banda te premia o te castiga según las cumplas.
+528. Celos: si siempre salís con los mismos, los otros se quejan.
+529. Huelga: con tres sueldos sin pagar no sale nadie hasta que cobren.
+530. Regalo sorpresa si los tratás bien mucho tiempo.
+531. Secuestros: un rival se lleva a alguien y podés pagar, negociar o ir a buscarlo.
+532. Al volver, te cuentan qué les preguntaron. A veces trae una pista del traidor.
+533. Carta de despedida de quien muere, distinta según su carácter.
+534. Un familiar de quien murió puede venir a pedir su lugar.
+535. Retiro digno: con nivel 4 le ponés un kiosco que te deja plata.
+536. Entrenar a tu gente cuando entrás con ella al gimnasio.
+537. Charlas en el auto entre quienes viajan, en letra chica abajo.
+538. Se quejan si lastimás a un vecino, según cómo es cada uno.
+539. Arreglo: ElFran no se ponía en guardia al pelear a mano limpia; ahora sí.
+540. Arreglo: el juego no registraba cuándo estabas en combate, y varias ayudas de cámara dependían de eso.
