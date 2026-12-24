@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (108 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (122 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -229,20 +229,20 @@ Las que tienen ✅ ya están en el juego (108 de 1500). Las demás todavía no. 
 209. Persecuciones con cierre de calles y pinches en el asfalto.
 210. Helicóptero que alumbra y se pierde bajo puentes y árboles.
 211. Perros policía que siguen tu rastro, que se corta en el agua.
-212. Rendirse con las manos en alto para no morir.
-213. Esposado en el patrullero, con chance de escapar en un semáforo.
-214. Declarar en la comisaría: preguntas trampa y una coartada para sostener.
-215. Juicio con jurado, donde elegís estrategia y testigos.
-216. Cárcel jugable con patio, taller, comedor y jerarquías.
-217. Seis formas de fuga: túnel, lavandería, uniforme, motín, helicóptero o enfermería.
-218. Cavar el túnel con una cuchara, tapándolo cada noche.
-219. Trabajo en la cocina de la cárcel que permite pasar mensajes.
-220. Pandillas adentro que te ofrecen protección a cambio de favores afuera.
-221. Partido de fútbol contra los guardias.
-222. Visitas: tu madre, tu banda y a veces un enemigo.
-223. Manejar el imperio desde la celda con un celular escondido en el pan.
-224. Libertad por buena conducta con pulsera electrónica y zona limitada.
-225. Tobillera que se puede hackear por unos minutos.
+212. ✅ Rendirse con las manos en alto para no morir.
+213. ✅ Esposado en el patrullero, con chance de escapar en un semáforo.
+214. ✅ Declarar en la comisaría: preguntas trampa y una coartada para sostener.
+215. ✅ Juicio con jurado, donde elegís estrategia y testigos.
+216. ✅ Cárcel jugable con patio, taller, comedor y jerarquías.
+217. ✅ Seis formas de fuga: túnel, lavandería, uniforme, motín, helicóptero o enfermería.
+218. ✅ Cavar el túnel con una cuchara, tapándolo cada noche.
+219. ✅ Trabajo en la cocina de la cárcel que permite pasar mensajes.
+220. ✅ Pandillas adentro que te ofrecen protección a cambio de favores afuera.
+221. ✅ Partido de fútbol contra los guardias.
+222. ✅ Visitas: tu madre, tu banda y a veces un enemigo.
+223. ✅ Manejar el imperio desde la celda con un celular escondido en el pan.
+224. ✅ Libertad por buena conducta con pulsera electrónica y zona limitada.
+225. ✅ Tobillera que se puede hackear por unos minutos.
 226. Policía honesta que no se compra nunca y a la que terminás respetando.
 227. Policía corrupto que sube el precio cada vez.
 228. Asuntos Internos que investiga a tus contactos.

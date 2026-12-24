@@ -579,3 +579,25 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 538. Se quejan si lastimás a un vecino, según cómo es cada uno.
 539. Arreglo: ElFran no se ponía en guardia al pelear a mano limpia; ahora sí.
 540. Arreglo: el juego no registraba cuándo estabas en combate, y varias ayudas de cámara dependían de eso.
+
+## Ronda 32 · La cárcel
+541. Quedarte quieto cerca de la policía te deja entregarte con las manos en alto, en vez de morir.
+542. Cuando la policía te voltea, a veces te detiene en lugar de mandarte al cartel de caído.
+543. En el patrullero podés saltar en el semáforo: a veces sale bien y a veces te suman tiempo.
+544. Declaración con tres preguntas trampa: elegís una coartada y no te podés contradecir.
+545. Juicio con jurado que cambia (jubilados, comerciantes, estudiantes) y alegato a elegir, con testigo incluido.
+546. Lugar nuevo: El Penal, en su propia isla frente al Puerto, con muros, torres, alambre y muelle.
+547. Pabellón con ocho celdas, patio, cancha, pesas, taller, cocina, lavandería, enfermería y sala de visitas.
+548. Guardias que recorren, presos que juegan solos a la pelota y reflectores que barren el patio de noche.
+549. Trabajo en taller, cocina y lavandería: baja la condena y sube la conducta.
+550. Pesas y peleas en el patio dan respeto.
+551. Túnel detrás del póster, cavado con cuchara; hay que taparlo porque pasan a revisar.
+552. Seis fugas: túnel, carro de la ropa, uniforme de guardia, motín, helicóptero de tu banda y ambulancia. Hay premio por las seis.
+553. Dos grupos adentro ofrecen protección y afuera te cobran el favor.
+554. Partido de un minuto contra los guardias, con goles y premio.
+555. Visitas de tu madre, de tu banda y de un jefe rival, cada una con decisiones.
+556. Celular escondido en el pan para manejar tu imperio desde la celda, y mensajes en la bandeja.
+557. Salida antes por buena conducta, con tobillera y zona limitada. Si tenés hacker, dura mucho menos.
+558. Uniforme naranja de preso y uniforme de guardia para Fran.
+559. Las palmeras tenían hojas sueltas flotando: ahora cada hoja es una curva entera.
+560. El lugar entra en la partida guardada: si cerrás el juego preso, volvés preso, con tus armas guardadas.
