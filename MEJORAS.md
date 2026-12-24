@@ -337,3 +337,60 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 316. En los minijuegos ElFran guarda el arma y la mira desaparece.
 317. Los paneles de compra pueden tener dos opciones por renglón.
 318. Catorce logros nuevos: doma, cuatrero, carreras, penales, pesca y tesoro.
+
+
+## Ronda 26 — El Parque de Diversiones, de verdad
+
+319. La Cuca: montaña rusa con subida a cadena, caída y rulo; te subís y la viajás entera.
+320. La velocidad de la montaña rusa sale de la altura: cae rápido y sube frenando.
+321. La Noria: gira con vos arriba y se queda un rato en lo más alto para mirar.
+322. La Caída Libre: sube despacio, te deja esperando un tiempo distinto cada vez y suelta.
+323. El Barco pirata, que se hamaca cada vez más fuerte.
+324. Las Voladoras: las sillas se abren según lo rápido que gira.
+325. Las Tazas: vos girás el volante de tu taza.
+326. Si te pasás girando en las Tazas, bajás mareado y se te mueve la cámara un rato.
+327. El Pulpo: ocho brazos que suben y bajan por su cuenta.
+328. El Rotor: te pega a la pared y el piso baja.
+329. El Martillo: péndulo gigante que además gira.
+330. El Disco: va y viene por el medio tubo girando.
+331. La Calesita con caballos y sortijero: si sacás la sortija, la vuelta siguiente es gratis.
+332. Los Rápidos: botes de tronco con subida, caída y salpicada.
+333. Salís mojado de los Rápidos y vas goteando un rato.
+334. El Tren Fantasma: recorrido a oscuras, con puertas que se abren y sustos.
+335. El Trencito da la vuelta completa al parque, con humo y campana.
+336. La Telesilla cruza el parque por arriba, de punta a punta.
+337. Tiro al Blanco: disparás a blancos móviles y ganás fichas.
+338. ¿Sos fuerte?: el martillo y la campana, hay que pegar justo.
+339. La Casa Embrujada: recorrido en primera persona; tocás a los fantasmas antes de que te asusten.
+340. Los Chocadores: manejás tu autito y chocás a los demás.
+341. El Karting: tres vueltas contra cuatro rivales, con récord guardado.
+342. Camas elásticas: rebotás y hacés mortales.
+343. Laberinto de espejos que se camina: hay que llegar a la campana del centro, y cuanto antes llegues más fichas.
+344. En las atracciones podés cambiar entre verlo desde afuera y desde el asiento con un toque.
+345. ElFran va sentado, agarrado de la barra, y levanta los brazos en las caídas.
+346. En primera persona podés mirar para los costados durante el viaje.
+347. Las atracciones llevan gente arriba, y andan aunque no estés subido.
+348. Se cobra entrada por juego; si el parque es tuyo, todo gratis.
+349. Con la policía atrás no te dejan subir.
+350. Fichas: se ganan en los juegos y se cambian en el puesto de premios.
+351. Premio: algodón de azúcar que cura.
+352. Premio: racimo de globos; tres minutos saltando más alto y cayendo despacio.
+353. Premio: oso gigante que llevás en la espalda.
+354. Premio: pase libre para todo el parque.
+355. Carritos de pochoclo, panchos y helados.
+356. Caminos de adoquín que llegan a cada atracción, en lugar de juegos sueltos en el pasto.
+357. Corregido: los pies se hundían en los caminos del parque.
+358. Los visitantes caminan por los caminos, se paran, y algunos llevan globos.
+359. La calle principal tiene frentes con vidriera, toldo, puerta, ventanas con macetas y techo.
+360. Guirnaldas de luces y banderines sobre la calle principal.
+361. De noche: faroles con charco de luz y lamparitas de colores en los juegos.
+362. El puente del castillo ahora cruza todo el foso; antes llegaba a la mitad.
+363. El desfile da la vuelta en la plaza sin meterse en la fuente.
+364. Los fuegos artificiales son solo de noche.
+365. Árboles, bancos y tachos ubicados para no pisar caminos ni juegos.
+366. La flecha guía sale del parque por los caminos y el portón.
+367. Corregido: los carteles se leían al revés desde atrás, en todo el juego.
+368. Doce logros nuevos del parque.
+369. Carrozas nuevas en el desfile: torta gigante, cohete con planetas, barco pirata y elefante de circo, con gente saludando.
+370. Mientras estás en una atracción se esconden disparar, saltar, correr y las armas: queda solo «Salir».
+371. Corregido: los caballos salvajes no se espantaban aunque les corrieras encima.
