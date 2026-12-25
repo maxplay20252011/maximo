@@ -733,3 +733,27 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 ## Ronda 36.1 · Dos arreglos
 679. Arreglado: al saltar de un helicóptero o un avión en vuelo no se abría el paracaídas (dos funciones tenían el mismo nombre y una tapaba a la otra).
 680. Arreglado: la app «Armas» del celular abría la Armería en vez de las granadas, las boleadoras y el dron.
+
+## Ronda 37 · Jefes con fases y seis lugares donde pelear
+681. Arreglado (importante): en Norte, Oeste, Colinas y Costanera la guarida del jefe nunca se construía; ahora los nueve distritos la tienen siempre.
+682. Los jefes de guarida pelean en tres partes: a los dos tercios y al último tercio de su vida cambian el lugar.
+683. Cada jefe tiene sus dos trucos: apagón, incendio, derrumbe, agua con cables pelados o humo, y llama refuerzos en el último.
+684. Todo peligro avisa antes con una marca en el piso, y también lastima a los matones: se puede usar a favor.
+685. Ascensor de vidrio (Este): la cabina sube de verdad, para en los pisos, se corta el cable y al final se rompen todos los vidrios.
+686. Camión en movimiento (Sur): acoplado, ruta, autos que pasan, carteles que barren medio camión y cajas sueltas.
+687. Lavadero con espuma (Oeste): el piso patina para todos, los matones se resbalan y al final los lavarropas saltan solos.
+688. Teatro en función (Norte): público que aplaude, telones que cambian y un reflector que multiplica tu daño.
+689. Azotea con rayos (Mirador): casi a oscuras, solo ves bien cuando cae un rayo; revienta el tanque de agua.
+690. Acuario (Costanera): ocho peceras con peces que se rompen y tumban gente, y una pecera gigante que inunda la sala.
+691. Seis rivales nuevos con nombre, ropa y frases propias; te esperan en su barrio.
+692. Podés tirar gente por el vidrio del ascensor, por el costado del camión y por la baranda de la azotea. Los jefes se agarran del borde.
+693. Los rivales no mueren: se rinden. Podés pedir revancha un día por vez y mejorar tu récord.
+694. Si perdés con un rival no perdés plata: te echa a la calle.
+695. App «Rivales» en el celular: lista, récords, cómo llegar y cómo abandonar una pelea.
+696. Ganarles a los seis da $5000 y un título.
+697. Repetición: el mejor golpe de la pelea se vuelve a ver en cámara lenta, con la cámara girando alrededor (app «Pelea» o al ganar).
+698. La repetición se guarda en tu álbum de fotos y, donde el navegador deja, se baja como video.
+699. Los golpes críticos ya no se saltean una fase del jefe.
+700. Arreglado: la flecha amarilla del GPS se colaba adentro de los interiores.
+701. Los jefes tienen aplomo: ya no se quedan duros a cada golpe, solo uno de cada tres los frena.
+702. Si el jefe ya levantó el brazo, el golpe sale: hay que esquivar o bloquear. Machacar el botón ya no cuenta como bloqueo contra un jefe.

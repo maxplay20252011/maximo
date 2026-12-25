@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (216 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (224 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -412,13 +412,13 @@ Las que tienen ✅ ya están en el juego (216 de 1500). Las demás todavía no. 
 383. ✅ Escudo antimotín robado a la policía.
 384. ✅ Enemigos que se rinden, huyen o piden perdón.
 385. ✅ Un enemigo que finge estar muerto.
-386. Jefes con fases que cambian el lugar de la pelea.
-387. Pelea en un ascensor de vidrio.
-388. Pelea arriba de un camión en movimiento.
-389. Pelea en un lavadero con espuma donde todos resbalan.
-390. Pelea en un teatro en plena función.
-391. Pelea bajo la lluvia, iluminada solo por relámpagos.
-392. Tiroteo en un acuario con vidrios que se rompen.
+386. ✅ Jefes con fases que cambian el lugar de la pelea.
+387. ✅ Pelea en un ascensor de vidrio.
+388. ✅ Pelea arriba de un camión en movimiento.
+389. ✅ Pelea en un lavadero con espuma donde todos resbalan.
+390. ✅ Pelea en un teatro en plena función.
+391. ✅ Pelea bajo la lluvia, iluminada solo por relámpagos.
+392. ✅ Tiroteo en un acuario con vidrios que se rompen.
 393. ✅ Golpes que empujan de verdad y tiran a los que están atrás.
 394. ✅ Enemigos grandes que hay que cansar antes de tirar.
 395. ✅ Enemigos ágiles que trepan y saltan.
@@ -426,7 +426,7 @@ Las que tienen ✅ ya están en el juego (216 de 1500). Las demás todavía no. 
 397. ✅ Médico enemigo que levanta a los suyos.
 398. ✅ Rachas con estilo: variar golpes da más que repetir el mejor.
 399. ✅ Modo sin letal para quienes quieren jugar sin matar.
-400. Repetición corta del mejor golpe de la pelea, que podés guardar.
+400. ✅ Repetición corta del mejor golpe de la pelea, que podés guardar.
 
 ## Sigilo y astucia (401 a 450)
 
