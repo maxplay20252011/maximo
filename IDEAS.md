@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (224 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (274 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -430,56 +430,56 @@ Las que tienen ✅ ya están en el juego (224 de 1500). Las demás todavía no. 
 
 ## Sigilo y astucia (401 a 450)
 
-401. Caminar agachado con ruido que depende del piso.
-402. Tirar una moneda o una piedra para distraer.
-403. Silbar para atraer a un guardia a la esquina.
-404. Esconder cuerpos en baúles, roperos y arbustos.
-405. Sombras reales: en lo oscuro te ven menos.
-406. Apagar luces disparando, cortando cables o con la llave.
-407. Robar bolsillos con un movimiento fino del dedo.
-408. Robar llaves del cinturón de un guardia.
-409. Mirar por el ojo de la cerradura.
-410. Abrir puertas apenas y espiar.
-411. Ganzúa con sensación de cada traba.
-412. Infiltrarte adentro de una caja o un carro de lavandería.
-413. Colarte en una fiesta por la cocina llevando una bandeja.
-414. Hacerte pasar por técnico, y que te pidan arreglar algo.
-415. Imitar una firma con el dedo.
-416. Falsificar una credencial sacando la foto vos.
-417. Hipnotizar perros con comida.
-418. Dormir a los guardias con la torta que mandaste.
-419. Escuchar detrás de las paredes con un vaso.
-420. Micrófonos ocultos que después oís en el celular.
-421. Plantar pruebas en el auto de un enemigo.
-422. Hacer pelear a dos rivales con un mensaje falso.
-423. Fotografiar a alguien y negociar el silencio.
-424. Seguir a alguien sin que se dé vuelta, mezclado entre la gente.
-425. Sentarte en un banco con el diario para desaparecer.
-426. Mezclarte en una procesión, un velorio o una hinchada.
-427. Cambiar de campera en movimiento en una esquina.
-428. Espejos y vidrios que delatan tu reflejo.
-429. Cámaras que podés dejar en bucle.
-430. Guardias con rutina que notan una puerta abierta.
-431. Guardias que charlan, bostezan, van al baño y fuman.
-432. Un guardia dormido que se despierta si le robás la silla.
-433. Bajar en soga desde el techo hasta una ventana.
-434. Caminar por cornisas pegado a la pared.
-435. Cruzar de un edificio a otro por cables con equilibrio.
-436. Nadar bajo el agua para entrar por el muelle.
-437. Pasadizos entre casas viejas del Barrio Origen.
-438. Humo de una olla quemada para vaciar un edificio.
-439. Alarma de incendios como distracción.
-440. Escapar en un ataúd.
-441. Dejar una tarjeta firmada en cada robo limpio.
-442. Reputación de fantasma: enemigos que susurran que no existís.
-443. Resumen del nivel de sigilo en una frase, no en una tabla.
-444. Huellas en barro o nieve que los guardias siguen.
-445. El perfume que usás se siente a pocos metros.
-446. Celular en silencio o suena en el peor momento.
-447. Trampas simples: hilo, latas, jabón en el piso.
-448. Sustituir a un orador y tener que improvisar el discurso.
-449. Robar algo a la vista de todos con un truco de magia.
-450. Superar misiones enteras hablando, sin pelear ni esconderte.
+401. ✅ Caminar agachado con ruido que depende del piso.
+402. ✅ Tirar una moneda o una piedra para distraer.
+403. ✅ Silbar para atraer a un guardia a la esquina.
+404. ✅ Esconder cuerpos en baúles, roperos y arbustos.
+405. ✅ Sombras reales: en lo oscuro te ven menos.
+406. ✅ Apagar luces disparando, cortando cables o con la llave.
+407. ✅ Robar bolsillos con un movimiento fino del dedo.
+408. ✅ Robar llaves del cinturón de un guardia.
+409. ✅ Mirar por el ojo de la cerradura.
+410. ✅ Abrir puertas apenas y espiar.
+411. ✅ Ganzúa con sensación de cada traba.
+412. ✅ Infiltrarte adentro de una caja o un carro de lavandería.
+413. ✅ Colarte en una fiesta por la cocina llevando una bandeja.
+414. ✅ Hacerte pasar por técnico, y que te pidan arreglar algo.
+415. ✅ Imitar una firma con el dedo.
+416. ✅ Falsificar una credencial sacando la foto vos.
+417. ✅ Hipnotizar perros con comida.
+418. ✅ Dormir a los guardias con la torta que mandaste.
+419. ✅ Escuchar detrás de las paredes con un vaso.
+420. ✅ Micrófonos ocultos que después oís en el celular.
+421. ✅ Plantar pruebas en el auto de un enemigo.
+422. ✅ Hacer pelear a dos rivales con un mensaje falso.
+423. ✅ Fotografiar a alguien y negociar el silencio.
+424. ✅ Seguir a alguien sin que se dé vuelta, mezclado entre la gente.
+425. ✅ Sentarte en un banco con el diario para desaparecer.
+426. ✅ Mezclarte en una procesión, un velorio o una hinchada.
+427. ✅ Cambiar de campera en movimiento en una esquina.
+428. ✅ Espejos y vidrios que delatan tu reflejo.
+429. ✅ Cámaras que podés dejar en bucle.
+430. ✅ Guardias con rutina que notan una puerta abierta.
+431. ✅ Guardias que charlan, bostezan, van al baño y fuman.
+432. ✅ Un guardia dormido que se despierta si le robás la silla.
+433. ✅ Bajar en soga desde el techo hasta una ventana.
+434. ✅ Caminar por cornisas pegado a la pared.
+435. ✅ Cruzar de un edificio a otro por cables con equilibrio.
+436. ✅ Nadar bajo el agua para entrar por el muelle.
+437. ✅ Pasadizos entre casas viejas del Barrio Origen.
+438. ✅ Humo de una olla quemada para vaciar un edificio.
+439. ✅ Alarma de incendios como distracción.
+440. ✅ Escapar en un ataúd.
+441. ✅ Dejar una tarjeta firmada en cada robo limpio.
+442. ✅ Reputación de fantasma: enemigos que susurran que no existís.
+443. ✅ Resumen del nivel de sigilo en una frase, no en una tabla.
+444. ✅ Huellas en barro o nieve que los guardias siguen.
+445. ✅ El perfume que usás se siente a pocos metros.
+446. ✅ Celular en silencio o suena en el peor momento.
+447. ✅ Trampas simples: hilo, latas, jabón en el piso.
+448. ✅ Sustituir a un orador y tener que improvisar el discurso.
+449. ✅ Robar algo a la vista de todos con un truco de magia.
+450. ✅ Superar misiones enteras hablando, sin pelear ni esconderte.
 
 ## Autos (451 a 500)
 

@@ -758,3 +758,58 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 701. Los jefes tienen aplomo: ya no se quedan duros a cada golpe, solo uno de cada tres los frena.
 702. Si el jefe ya levantó el brazo, el golpe sale: hay que esquivar o bloquear. Machacar el botón ya no cuenta como bloqueo contra un jefe.
 703. Arreglado: al llegar a un barrio, los edificios se veían pero por un instante se podían atravesar; ahora son sólidos apenas aparecen.
+
+## Ronda 38 · Sigilo y astucia
+
+704. Te podés agachar de verdad (en el celular: deslizá el botón de saltar hacia abajo; en teclado: L; con mando: L3). Agachado hacés mucho menos ruido.
+705. El ruido depende del piso: grava, madera, alfombra, metal y charcos suenan distinto.
+706. Los guardias ven con un cono y tardan en descubrirte: en la sombra o agachado ven mucho menos.
+707. «La Sombra», un contacto nuevo en seis barrios, da seis trabajos de sigilo: la casona, la fiesta, el puerto, el hotel, la funeraria y la escribanía.
+708. Cada trabajo es un lugar armado de cero, con guardias que patrullan, charlan, bostezan, fuman, van al baño y se duermen en la silla.
+709. Rueda de trucos en el botón de granadas: moneda, silbido, carne, latas, caja de cartón y cambio de campera.
+710. Tirás una moneda y el guardia va a mirar donde cayó; silbás y viene solo.
+711. Podés dormir a un guardia por la espalda sin ruido, cargar el cuerpo y esconderlo. Si otro lo encuentra, se arma lío.
+712. Tablero de luz: cortás la luz de todo el lugar por un rato.
+713. Meter la mano en el bolsillo y sacar las llaves del cinturón, con el dedo y sin que lo note.
+714. Espiar por el ojo de la cerradura antes de entrar.
+715. Abrir la puerta apenas, y puertas que quedan abiertas para que otro las vea.
+716. Ganzúa: movés hasta sentir la traba y apretás. En celulares compatibles vibra.
+717. Escondites: caja, carro de lavandería, ropero, tacho y debajo de la mesa.
+718. Colarte a la fiesta con bandeja de mozo: nadie mira al que sirve.
+719. Entrar como técnico: agarrás las herramientas, hacés que arreglás y salís con la llave.
+720. Falsificar una firma siguiendo la línea con el dedo.
+721. Sala de fotos: te hacés una credencial y las puertas se abren.
+722. Perros que huelen y ladran: se distraen con carne.
+723. Torta con «algo»: los que la comen se duermen.
+724. Vaso contra la pared: escuchás dónde está cada uno del otro lado.
+725. Micrófonos: escondés uno y te llega la charla al celular, con datos que sirven.
+726. Plantar un paquete en el auto de un rival para que lo pare la policía.
+727. Mandar un mensaje falso para que dos bandas se peleen.
+728. Sacarle una foto a alguien haciendo lo que no debe y negociar tu silencio.
+729. Seguir a una persona sin que se dé cuenta: ni muy cerca ni muy lejos.
+730. Sentarte en un banco con el diario abierto: te buscan menos y escuchás rumores.
+731. Mezclarte con la gente (procesión, velorio, hinchada) para que te pierdan de vista.
+732. Darte vuelta la campera en un lugar sin testigos baja la búsqueda.
+733. Los espejos y vidrios también te delatan.
+734. Cámaras de seguridad con su propio cono; desde la sala las ponés en bucle.
+735. Olla quemada: el humo hace salir a todos.
+736. Alarma de incendios: vacía el edificio un rato.
+737. Nadar y bucear, con aire, para entrar al puerto por el agua.
+738. Salir de la funeraria adentro del cajón.
+739. Dejar una tarjeta con tu firma en el lugar del robo.
+740. Fama de fantasma: si nadie te ve, los guardias empiezan a hablar de un fantasma.
+741. Al terminar, el trabajo se resume en una sola frase.
+742. Dejás huellas en el barro y en el agua, y los guardias las siguen.
+743. Si te ponés perfume, los perros y los guardias cercanos te huelen.
+744. El celular te puede sonar en el peor momento: ponelo en silencio.
+745. Trampas: latas en el piso para que te avisen, o para hacerlos mirar.
+746. Dar un discurso en la fiesta: si elegís bien las frases, todos te miran a vos y nadie vigila.
+747. Truco de magia: robás algo a la vista de todos.
+748. Tres trabajos se pueden pasar enteros hablando, sin entrar de noche.
+749. Pasadizos secretos en Barrio Origen.
+750. Cables entre edificios con equilibrio.
+751. Soga desde el techo, cornisa pegado a la pared y entrada por una ventana abierta: hay ocho por barrio, una vez por día cada una.
+752. App «Astucia» en el celular: trabajos, trucos, micrófonos, mensajes falsos y récords.
+753. En los trabajos el minimapa muestra el plano del lugar.
+754. Arreglado: crecía pasto alto sobre el asfalto en el borde de los barrios.
+755. Los interiores de sigilo se aclararon para que se vean bien en la pantalla del celular.
