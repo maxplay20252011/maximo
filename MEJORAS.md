@@ -896,3 +896,33 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 829. **Arreglado: caer al mar con un avión podía dejar a ElFran en ninguna parte.**
 830. Arreglado: los trucos hechos en piso llano no sumaban puntos.
 831. Arreglado: las cubiertas de las lanchas tenían un punto inválido que podía hacerlas desaparecer.
+
+
+## Ronda 41 · Transporte
+
+832. **El subte.** Una estación en cada distrito, con boletería, molinetes, andén, vías y un vagón con gente que se recorre por dentro.
+833. En el subte se puede pagar el boleto o saltar el molinete. Si te ve el guarda, te corre y te cobra la multa.
+834. Persecuciones por los túneles: la policía baja atrás tuyo, y si te subís al tren la perdés en el andén.
+835. La valija olvidada en el andén: seguí a quien se la llevó y devolvela por una recompensa.
+836. Una puerta de servicio que te saca en otro barrio caminando por el túnel.
+837. **Vuelos de línea** entre las pistas del mapa: mostrador, cabina de pasajeros que se recorre, asiento con ventanilla, carrito de café y turbulencia.
+838. **Simulador de emergencia:** la torre te guía para aterrizar un avión con problemas, y paga según cómo lo apoyes.
+839. **El tren de larga distancia:** Estación Central con locomotora a vapor, y apeaderos en la Isla del Campo y la Isla del Desierto.
+840. El tren se recorre por dentro: pasillo, comedor y camarote con cama para dormir en el viaje.
+841. A veces asaltan el tren: si lo frenás, los pasajeros te lo pagan.
+842. **La zorra a palanca:** dos personas, dos vueltas y buen ritmo. En las curvas hay que aflojar.
+843. **La obra:** topadora que voltea las paredes marcadas y paga por cada una.
+844. Autoelevador con pallets para acomodar, y torres que se caen si las chocás.
+845. Grúa para mover contenedores con precisión; la carga se hamaca y cuanto mejor la apoyás, más paga.
+846. **El Parador:** parada de camioneros con comida, duchas y pulseadas contra cinco rivales.
+847. **La casa rodante:** se maneja, se duerme y se guarda la partida en la isla que quieras. La pedís desde el celular.
+848. **Isla Nevada:** montaña, refugio, bosque nevado y pista de trineo. Se llega en avión.
+849. Teleférico a la cumbre, con largavistas que nombran los lugares del mapa.
+850. Carrera de trineo con medallas de oro, plata y bronce.
+851. Animales propios de la nieve: pingüinos, zorros blancos y osos polares.
+852. **La balsa a cuerda:** cruza el río a pie o con el auto, tirando de la soga, con un muelle de madera en cada orilla.
+853. **Jornada de red** en un barco pesquero: rodeás el cardumen, levantás la red y vendés la pesca en el muelle.
+854. **El carro a caballo** en la estancia: repartí los fardos por los corrales sin volcarlos en las curvas.
+855. **Viajar en colectivo sentado:** se espera en la parada, vas del lado de la ventanilla y podés mirar para todos lados, con gente que conversa.
+856. **Taxi con charla:** el chofer pregunta si vas por la corta o por la linda, y contestar puede salirte a favor.
+857. Tarjeta de viajes y máquinas dentro del celular; no agrega ningún botón a la pantalla.

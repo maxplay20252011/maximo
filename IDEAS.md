@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (329 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (348 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -555,28 +555,28 @@ Las que tienen ✅ ya están en el juego (329 de 1500). Las demás todavía no. 
 517. ✅ Planeador silencioso remolcado por avioneta.
 518. ✅ Hidroavión que aterriza en el lago.
 519. ✅ Avioneta fumigadora con laburo en el campo.
-520. Avión comercial con cabina de pasajeros recorrible.
-521. Aterrizaje de emergencia guiado por la torre.
-522. Subte jugable: molinetes, andén y vagón con gente.
-523. Persecución dentro de los túneles del subte.
-524. Colarte sin pagar y correr del guarda.
-525. Viajar en colectivo sentado mirando por la ventanilla.
-526. Taxi con charla y elección de ruta corta o linda.
-527. Tren de larga distancia con camarote.
-528. Zorra de vías a palanca para dos.
-529. Carro a caballo para el campo.
+520. ✅ Avión comercial con cabina de pasajeros recorrible.
+521. ✅ Aterrizaje de emergencia guiado por la torre.
+522. ✅ Subte jugable: molinetes, andén y vagón con gente.
+523. ✅ Persecución dentro de los túneles del subte.
+524. ✅ Colarte sin pagar y correr del guarda.
+525. ✅ Viajar en colectivo sentado mirando por la ventanilla.
+526. ✅ Taxi con charla y elección de ruta corta o linda.
+527. ✅ Tren de larga distancia con camarote.
+528. ✅ Zorra de vías a palanca para dos.
+529. ✅ Carro a caballo para el campo.
 530. ✅ Tractor lento y poderoso.
-531. Topadora que atraviesa paredes marcadas.
-532. Grúa de obra para mover contenedores con precisión.
-533. Autoelevador en depósitos, con torres que se caen.
+531. ✅ Topadora que atraviesa paredes marcadas.
+532. ✅ Grúa de obra para mover contenedores con precisión.
+533. ✅ Autoelevador en depósitos, con torres que se caen.
 534. ✅ Carrito de golf para robar en el club.
-535. Teleférico a la cumbre con vista a todo el mapa.
+535. ✅ Teleférico a la cumbre con vista a todo el mapa.
 536. ✅ Lancha colectiva con paradas en el delta.
-537. Balsa a cuerda para cruzar autos por el río.
-538. Barco pesquero con jornadas de red.
+537. ✅ Balsa a cuerda para cruzar autos por el río.
+538. ✅ Barco pesquero con jornadas de red.
 539. ✅ Yate propio que sirve de guarida móvil.
-540. Casa rodante para dormir y guardar en cualquier isla.
-541. Parada de camioneros con duchas, comida y pulseadas.
+540. ✅ Casa rodante para dormir y guardar en cualquier isla.
+541. ✅ Parada de camioneros con duchas, comida y pulseadas.
 542. ✅ Mensajero en bici con entregas entre el tránsito.
 543. ✅ Carrera de lanchas de noche con boyas de luz.
 544. ✅ Carrera de barriletes en la playa.
@@ -584,7 +584,7 @@ Las que tienen ✅ ya están en el juego (329 de 1500). Las demás todavía no. 
 546. ✅ Vuelo acrobático entre aros en el cielo.
 547. ✅ Radio de control: autitos y avioncitos para espiar o jugar.
 548. ✅ Ala delta que despega de cualquier techo alto.
-549. Trineo en la isla nevada.
+549. ✅ Trineo en la isla nevada.
 550. ✅ Muelle propio donde se ven estacionadas todas tus naves.
 
 ## Los distritos, uno por uno (551 a 600)
