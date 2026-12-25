@@ -729,3 +729,7 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 676. Sonido nuevo de madera para flechas y barricadas.
 677. Arreglado: dos sistemas de recorte por distancia se pisaban y podían duplicar o esconder postes, árboles y flores al caminar.
 678. Arreglado: el humo en pisos altos salía en la planta baja.
+
+## Ronda 36.1 · Dos arreglos
+679. Arreglado: al saltar de un helicóptero o un avión en vuelo no se abría el paracaídas (dos funciones tenían el mismo nombre y una tapaba a la otra).
+680. Arreglado: la app «Armas» del celular abría la Armería en vez de las granadas, las boleadoras y el dron.
