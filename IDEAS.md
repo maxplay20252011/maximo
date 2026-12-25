@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (122 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (152 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -224,9 +224,9 @@ Las que tienen ✅ ya están en el juego (122 de 1500). Las demás todavía no. 
 204. ✅ Un inspector propio, inteligente, que aprende tus costumbres.
 205. ✅ Si siempre escapás por el mismo lado, te esperan ahí.
 206. ✅ Retrato hablado pegado en las calles, que se parece más o menos según los testigos.
-207. Cambiar de auto, de barba o de peinado confunde de verdad.
-208. Controles de tránsito con papeles y alcoholemia.
-209. Persecuciones con cierre de calles y pinches en el asfalto.
+207. ✅ Cambiar de auto, de barba o de peinado confunde de verdad.
+208. ✅ Controles de tránsito con papeles y alcoholemia.
+209. ✅ Persecuciones con cierre de calles y pinches en el asfalto.
 210. Helicóptero que alumbra y se pierde bajo puentes y árboles.
 211. Perros policía que siguen tu rastro, que se corta en el agua.
 212. ✅ Rendirse con las manos en alto para no morir.
@@ -248,13 +248,13 @@ Las que tienen ✅ ya están en el juego (122 de 1500). Las demás todavía no. 
 228. Asuntos Internos que investiga a tus contactos.
 229. Radio policial que podés escuchar con un aparato.
 230. Falsas denuncias para mandar patrulleros a la otra punta.
-231. Depósito de autos secuestrados donde podés recuperar el tuyo de noche.
+231. ✅ Depósito de autos secuestrados donde podés recuperar el tuyo de noche.
 232. Sala de pruebas en la comisaría que se puede robar para limpiar tu causa.
 233. Recompensa por tu cabeza y cazarrecompensas que aparecen.
 234. Un cazarrecompensas amable que te avisa antes.
 235. Allanamiento a tu casa con minutos para esconder todo.
 236. Escondites en la casa: doble fondo, pared falsa, heladera.
-237. Lavar el auto borra pruebas.
+237. ✅ Lavar el auto borra pruebas.
 238. Bomberos y ambulancias que llegan, trabajan y se van de verdad.
 239. Salvar a un policía herido cambia cómo te tratan un tiempo.
 240. Policías con carácter: el novato que se asusta, el veterano que apunta bien.
@@ -483,61 +483,61 @@ Las que tienen ✅ ya están en el juego (122 de 1500). Las demás todavía no. 
 
 ## Autos (451 a 500)
 
-451. Daño que cambia el manejo: dirección torcida, humo o una puerta que se vuela.
-452. Puertas, capó y baúl que se arrancan en los choques.
+451. ✅ Daño que cambia el manejo: dirección torcida, humo o una puerta que se vuela.
+452. ✅ Puertas, capó y baúl que se arrancan en los choques.
 453. Vidrios que se astillan antes de romperse.
 454. Barro, polvo y nieve que se acumulan en la carrocería.
-455. Lavadero donde frotás el auto con el dedo.
+455. ✅ Lavadero donde frotás el auto con el dedo.
 456. Taller con motor abierto y piezas que se cambian una por una.
-457. Pintura con degradé, perlado, mate y calcomanías propias.
-458. Interior personalizable: tapizado, volante, perrito que mueve la cabeza.
-459. Patente propia.
+457. ✅ Pintura con degradé, perlado, mate y calcomanías propias.
+458. ✅ Interior personalizable: tapizado, volante, perrito que mueve la cabeza.
+459. ✅ Patente propia.
 460. Suspensión que baila en los semáforos.
-461. Nitro que dobla la imagen y quema el motor si abusás.
-462. Derrapes con puntaje y marcas que quedan en el asfalto.
-463. Picadas ilegales a medianoche con largada y apuestas.
+461. ✅ Nitro que dobla la imagen y quema el motor si abusás.
+462. ✅ Derrapes con puntaje y marcas que quedan en el asfalto.
+463. ✅ Picadas ilegales a medianoche con largada y apuestas.
 464. Circuito de rally en el desierto con copiloto que canta las curvas.
-465. Demolición: último auto entero gana.
+465. ✅ Demolición: último auto entero gana.
 466. Fútbol con autos en un estadio.
 467. Persecuciones donde vos sos el que persigue.
-468. Remolque: enganchar un auto y llevarlo.
+468. ✅ Remolque: enganchar un auto y llevarlo.
 469. Camión con acoplado que se dobla si frenás mal.
 470. Autoescuela con pruebas cortas y divertidas.
 471. Manejo distinto por auto que se siente en las curvas.
 472. Cambios manuales opcionales.
-473. Freno de mano para girar en seco en callejones.
+473. ✅ Freno de mano para girar en seco en callejones.
 474. Nafta que importa solo en viajes largos.
-475. Llevar pasajeros que opinan de tu manejo.
-476. Abrir la puerta y tirarse con el auto en marcha.
-477. Trabar el acelerador y usar el auto como distracción.
+475. ✅ Llevar pasajeros que opinan de tu manejo.
+476. ✅ Abrir la puerta y tirarse con el auto en marcha.
+477. ✅ Trabar el acelerador y usar el auto como distracción.
 478. Rampas escondidas con salto en cámara lenta.
 479. Coleccionista que pide modelos raros por zona.
 480. Autos clásicos abandonados en graneros para restaurar.
 481. Auto inicial destartalado que podés convertir en leyenda.
-482. Conductores que ponen balizas, tocan bocina e insultan con gracia.
+482. ✅ Conductores que ponen balizas, tocan bocina e insultan con gracia.
 483. Embotellamiento por accidentes que se arma solo.
 484. Estacionamiento medido con multa si no pagás.
-485. Grúa municipal que se lleva mal estacionados, incluido el tuyo.
+485. ✅ Grúa municipal que se lleva mal estacionados, incluido el tuyo.
 486. Parabrisas con gotas, limpiaparabrisas y empañado.
-487. Luces altas y bajas; encandilar provoca volantazos.
-488. Techo descapotable que se guarda.
-489. Autos eléctricos silenciosos para el sigilo.
+487. ✅ Luces altas y bajas; encandilar provoca volantazos.
+488. ✅ Techo descapotable que se guarda.
+489. ✅ Autos eléctricos silenciosos para el sigilo.
 490. Limusina con chofer que te deja mirar la ciudad.
 491. Auto blindado lento que aguanta casi todo.
 492. Coche fúnebre que hace que todos te cedan el paso.
 493. Camión de helados con música que atrae chicos y problemas.
 494. Camión de bomberos con manguera que apaga y empuja.
 495. Ambulancia con laburo de emergencias contra reloj.
-496. Control por voz del chofer: «Seguí a ese auto».
-497. Piloto automático hasta el punto marcado mientras disfrutás el viaje.
+496. ✅ Control por voz del chofer: «Seguí a ese auto».
+497. ✅ Piloto automático hasta el punto marcado mientras disfrutás el viaje.
 498. Museo del automóvil con los que donaste.
 499. Olor a quemado: humo del embrague en subidas mal manejadas.
-500. Tu auto te espera donde lo dejaste, aunque pasen días, a veces con una nota en el parabrisas.
+500. ✅ Tu auto te espera donde lo dejaste, aunque pasen días, a veces con una nota en el parabrisas.
 
 ## Motos, barcos, aviones y transporte (501 a 550)
 
-501. Motos que se inclinan de verdad y se pueden levantar en una rueda.
-502. Caída de la moto con rodada según la velocidad.
+501. ✅ Motos que se inclinan de verdad y se pueden levantar en una rueda.
+502. ✅ Caída de la moto con rodada según la velocidad.
 503. Casco que cambia el sonido y evita daño.
 504. Sidecar para llevar a un amigo o al perro.
 505. Moto de agua con saltos sobre olas.

@@ -601,3 +601,44 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 558. Uniforme naranja de preso y uniforme de guardia para Fran.
 559. Las palmeras tenían hojas sueltas flotando: ahora cada hoja es una curva entera.
 560. El lugar entra en la partida guardada: si cerrás el juego preso, volvés preso, con tus armas guardadas.
+
+## Ronda 33 · El auto es tuyo
+561. Las carrocerías se abollan de verdad donde pega el golpe, en tu auto, en el tránsito y en los estacionados.
+562. En los choques fuertes se arrancan el capó, el baúl y las puertas, y queda a la vista lo de adentro.
+563. El daño cambia el manejo: el auto torcido tira para un lado y las gomas pinchadas lo frenan y lo desvían.
+564. Barro y polvo que se juntan en la chapa según por dónde andás.
+565. Lavadero donde frotás el auto con el dedo o el mouse, girándolo.
+566. Lavar la sangre del auto le saca pruebas al inspector; si un policía la ve, te busca.
+567. Pintura brillante, mate, perlada, cromada y satinada, con degradé entre dos colores.
+568. Calcos de rayas, llamas, cuadros, camuflado, rayo y dos tonos, con color a elección.
+569. Tapizado de cuero, tela o leopardo, dados colgantes y un perrito que mueve la cabeza cuando manejás.
+570. Patente propia: escribís lo que quieras.
+571. Nitro con llamas, imagen que se estira y motor que se recalienta si abusás.
+572. Derrapes con puntaje y huellas que quedan en el asfalto.
+573. Freno de mano para girar en seco.
+574. Techo descapotable que se guarda solo.
+575. Motor eléctrico: silencioso para el sigilo y gasta mucho menos.
+576. Lugar nuevo: La Recta, una autopista abandonada con picadas de noche contra cuatro rivales y largada con semáforo.
+577. Demolición en el corral de tierra: gana el último auto que sigue andando.
+578. Lugar nuevo: el corralón municipal, con playón, alambrado, garita y camino propio.
+579. La grúa se lleva los autos mal estacionados, incluido el tuyo.
+580. Del corralón lo sacás pagando la multa o robándolo de noche, rompiendo el portón mientras el guardia duerme.
+581. Remolque: enganchás el auto de atrás y te lo llevás.
+582. Controles de tránsito con papeles y alcoholemia.
+583. Con tres estrellas cierran la calle con pinches y un patrullero cruzado.
+584. Pintar el auto, cortarte el pelo o cambiar la barba baja la búsqueda, si nadie te ve hacerlo.
+585. Tirarte del auto en marcha, rodando según la velocidad.
+586. Dejar el acelerador trabado y usar el auto como distracción.
+587. Piloto automático hasta el punto marcado en el mapa.
+588. «Seguí a ese auto»: el auto persigue solo al que tenés adelante.
+589. Guiño de luces de noche que encandila y hace pegar un volantazo al que viene de frente.
+590. Conductores que tocan bocina, ponen balizas e insultan con gracia.
+591. Tu banda y los pasajeros opinan de cómo manejás.
+592. Moto en una rueda, con premio por los metros.
+593. Caída de la moto con rodada según la velocidad.
+594. Tus autos quedan guardados donde los dejaste, con sus golpes, pintura y patente, y a veces con una nota en el parabrisas.
+595. App «Mi auto» en el celular, con el estado del auto, dónde está cada uno y todos sus controles.
+596. Los árboles del bosque ya no crecen adentro de los lugares ni tapan sus salidas.
+597. Los textos del auto ya no se pisan con el cartel de ayuda ni con el nombre del arma.
+598. Al llegar a un lugar aparece solo su nombre, no un cartel largo que cruzaba la pantalla.
+599. En el celular, el botón de nitro tiene su propio lugar y no tapa el de bajar.
