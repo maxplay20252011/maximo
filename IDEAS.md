@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (274 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (300 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -485,53 +485,53 @@ Las que tienen ✅ ya están en el juego (274 de 1500). Las demás todavía no. 
 
 451. ✅ Daño que cambia el manejo: dirección torcida, humo o una puerta que se vuela.
 452. ✅ Puertas, capó y baúl que se arrancan en los choques.
-453. Vidrios que se astillan antes de romperse.
+453. ✅ Vidrios que se astillan antes de romperse.
 454. Barro, polvo y nieve que se acumulan en la carrocería.
 455. ✅ Lavadero donde frotás el auto con el dedo.
-456. Taller con motor abierto y piezas que se cambian una por una.
+456. ✅ Taller con motor abierto y piezas que se cambian una por una.
 457. ✅ Pintura con degradé, perlado, mate y calcomanías propias.
 458. ✅ Interior personalizable: tapizado, volante, perrito que mueve la cabeza.
 459. ✅ Patente propia.
-460. Suspensión que baila en los semáforos.
+460. ✅ Suspensión que baila en los semáforos.
 461. ✅ Nitro que dobla la imagen y quema el motor si abusás.
 462. ✅ Derrapes con puntaje y marcas que quedan en el asfalto.
 463. ✅ Picadas ilegales a medianoche con largada y apuestas.
-464. Circuito de rally en el desierto con copiloto que canta las curvas.
+464. ✅ Circuito de rally en el desierto con copiloto que canta las curvas.
 465. ✅ Demolición: último auto entero gana.
-466. Fútbol con autos en un estadio.
-467. Persecuciones donde vos sos el que persigue.
+466. ✅ Fútbol con autos en un estadio.
+467. ✅ Persecuciones donde vos sos el que persigue.
 468. ✅ Remolque: enganchar un auto y llevarlo.
-469. Camión con acoplado que se dobla si frenás mal.
-470. Autoescuela con pruebas cortas y divertidas.
-471. Manejo distinto por auto que se siente en las curvas.
-472. Cambios manuales opcionales.
+469. ✅ Camión con acoplado que se dobla si frenás mal.
+470. ✅ Autoescuela con pruebas cortas y divertidas.
+471. ✅ Manejo distinto por auto que se siente en las curvas.
+472. ✅ Cambios manuales opcionales.
 473. ✅ Freno de mano para girar en seco en callejones.
-474. Nafta que importa solo en viajes largos.
+474. ✅ Nafta que importa solo en viajes largos.
 475. ✅ Llevar pasajeros que opinan de tu manejo.
 476. ✅ Abrir la puerta y tirarse con el auto en marcha.
 477. ✅ Trabar el acelerador y usar el auto como distracción.
-478. Rampas escondidas con salto en cámara lenta.
-479. Coleccionista que pide modelos raros por zona.
-480. Autos clásicos abandonados en graneros para restaurar.
-481. Auto inicial destartalado que podés convertir en leyenda.
+478. ✅ Rampas escondidas con salto en cámara lenta.
+479. ✅ Coleccionista que pide modelos raros por zona.
+480. ✅ Autos clásicos abandonados en graneros para restaurar.
+481. ✅ Auto inicial destartalado que podés convertir en leyenda.
 482. ✅ Conductores que ponen balizas, tocan bocina e insultan con gracia.
-483. Embotellamiento por accidentes que se arma solo.
-484. Estacionamiento medido con multa si no pagás.
+483. ✅ Embotellamiento por accidentes que se arma solo.
+484. ✅ Estacionamiento medido con multa si no pagás.
 485. ✅ Grúa municipal que se lleva mal estacionados, incluido el tuyo.
-486. Parabrisas con gotas, limpiaparabrisas y empañado.
+486. ✅ Parabrisas con gotas, limpiaparabrisas y empañado.
 487. ✅ Luces altas y bajas; encandilar provoca volantazos.
 488. ✅ Techo descapotable que se guarda.
 489. ✅ Autos eléctricos silenciosos para el sigilo.
-490. Limusina con chofer que te deja mirar la ciudad.
-491. Auto blindado lento que aguanta casi todo.
-492. Coche fúnebre que hace que todos te cedan el paso.
-493. Camión de helados con música que atrae chicos y problemas.
-494. Camión de bomberos con manguera que apaga y empuja.
-495. Ambulancia con laburo de emergencias contra reloj.
+490. ✅ Limusina con chofer que te deja mirar la ciudad.
+491. ✅ Auto blindado lento que aguanta casi todo.
+492. ✅ Coche fúnebre que hace que todos te cedan el paso.
+493. ✅ Camión de helados con música que atrae chicos y problemas.
+494. ✅ Camión de bomberos con manguera que apaga y empuja.
+495. ✅ Ambulancia con laburo de emergencias contra reloj.
 496. ✅ Control por voz del chofer: «Seguí a ese auto».
 497. ✅ Piloto automático hasta el punto marcado mientras disfrutás el viaje.
-498. Museo del automóvil con los que donaste.
-499. Olor a quemado: humo del embrague en subidas mal manejadas.
+498. ✅ Museo del automóvil con los que donaste.
+499. ✅ Olor a quemado: humo del embrague en subidas mal manejadas.
 500. ✅ Tu auto te espera donde lo dejaste, aunque pasen días, a veces con una nota en el parabrisas.
 
 ## Motos, barcos, aviones y transporte (501 a 550)

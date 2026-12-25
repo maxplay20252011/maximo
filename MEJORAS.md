@@ -813,3 +813,41 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 753. En los trabajos el minimapa muestra el plano del lugar.
 754. Arreglado: crecía pasto alto sobre el asfalto en el borde de los barrios.
 755. Los interiores de sigilo se aclararon para que se vean bien en la pantalla del celular.
+
+
+## Ronda 39 · Autos con historia
+
+756. Club del Motor: un lugar nuevo del mapa con entrada propia, canteros, faroles, banderas, sombrillas y gente.
+757. Autoescuela con cinco pruebas (zigzag, cochera marcha atrás, estacionar, arrancar en subida y frenar en la línea), con estrellas y licencia.
+758. Fútbol con autos dos contra dos, en una cancha con hinchada, redes y marcador.
+759. Museo del Automóvil: cuatro autos de la casa y los que dones se exponen y dejan plata por día.
+760. Coleccionista que te encarga un modelo y te dice en qué zona buscarlo.
+761. Taller a motor abierto: levantás el capó y cambiás bujías, filtro, carburador, frenos y amortiguadores de a una pieza.
+762. Playa de raros: alquilás limusina, blindado, fúnebre, heladero, bomberos, ambulancia o camión.
+763. Auto clásico nuevo, con cromados, faros redondos e interior de color.
+764. Limusina con chofer: elegís el destino y mirás la ciudad por la ventanilla.
+765. Blindado pesado: aguanta muchísimo más y se nota en lo lento que es.
+766. Coche fúnebre: el tránsito te cede el paso, y hay velorios que esperan.
+767. Camión de helados con música: junta chicos, vende y atrae heladeros rivales.
+768. Autobomba con manguera que apaga incendios y autos prendidos y empuja gente.
+769. Ambulancia con emergencias contra reloj: levantás al herido y lo llevás al hospital.
+770. Camión con acoplado articulado que se puede ir en tijera si frenás doblando; lleva cargas entre barrios.
+771. Rally del Vinagre: dieciocho puertas y un copiloto que canta las curvas.
+772. Diez rampas escondidas, con salto en cámara lenta y récord de distancia.
+773. Cuatro clásicos tapados con lonas en graneros abandonados, para llevarte y restaurar.
+774. La Cachila: tu primer auto, destartalado, que se restaura en seis pasos hasta ser una leyenda.
+775. Persecuciones al revés: a veces el que se escapa es otro y lo tenés que chocar vos.
+776. Choques que cortan la calle, con dos conductores discutiendo que podés separar.
+777. Parquímetros en los barrios caros: si no pagás, llega la multa.
+778. Suspensión hidráulica: el auto baila cuando está parado y la gente lo festeja.
+779. Vidrios que se astillan de a poco según el daño.
+780. Parabrisas con gotas, limpiaparabrisas y empañado en la vista desde adentro.
+781. Cada tipo de auto se maneja distinto en las curvas, las frenadas y el rolido.
+782. Cambios manuales opcionales, con teclado, mando o tocando el número; no agrega botones.
+783. Embrague que humea y pierde fuerza si lo maltratás en subidas.
+784. La nafta se gasta mucho menos dentro de los barrios; importa en los viajes largos.
+785. Tarjeta del Club en la app de autos del celular, con tu progreso.
+786. Arreglado: caer al agua casi no sonaba; ahora se escucha el chapuzón.
+787. Arreglado: ElFran ya no atraviesa los autos al caminar. Choca contra los del tránsito, los de la policía, los que dejás en la calle y los de la ruta, con la forma real de cada uno.
+788. **Los carteles de "usar" ahora salen también sentado al volante**: el rally, la entrega al coleccionista y el taller de motor se largan desde adentro del auto (antes la tecla te bajaba y no pasaba nada).
+789. **El parquímetro se puede pagar parado al lado del auto**: antes el cartel de "subir al auto" lo tapaba siempre y la multa era inevitable. Si no tenés $5, no te traba para subir.
