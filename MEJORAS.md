@@ -699,3 +699,33 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 649. Lo que se cae arriba de un techo o en un piso alto queda ahí, y no en la planta baja.
 650. Los caídos ya no quedan medio enterrados en la vereda.
 651. App «Pelea» en el celular con tus estilos y tus números.
+
+## Ronda 36 · Armas y chiches
+
+652. Cobertura automática: quieto contra un auto, bolsas de arena o una defensa de hormigón, ElFran se agacha y tira por arriba (con menos puntería).
+653. Barricadas repartidas en los barrios rivales: madera, chapa, bolsas de arena y hormigón, cada una con su modelo.
+654. Las barricadas se inclinan y se rompen según el material: la madera enseguida, la chapa aguanta, el hormigón no cede.
+655. El rifle y el revólver atraviesan la madera y la chapa, con menos daño del otro lado.
+656. Las balas rebotan en la chapa y pueden pegarle a otro rival.
+657. Disparar a un auto cambia según dónde: goma pinchada (dobla y frena), motor humeando o tanque que prende fuego rápido. A los patrulleros también se les pincha la goma.
+658. Dos tiros a una farola la hacen caer hacia donde haya lugar, apagan su luz y aplastan a quien esté abajo.
+659. Los matafuegos de los interiores revientan en una nube blanca que ciega y voltea.
+660. Recarga con ritmo: tocar recargar otra vez en la franja dorada la termina al instante y suma daño unos segundos.
+661. Las armas de fuego se ensucian con el uso y, muy sucias, se traban; recargar las destraba.
+662. Banco de armas en la guarida: limpiar, pintar y montar piezas.
+663. Punto rojo, mira telescópica, silenciador, empuñadura y bípode que se ven montados en el arma.
+664. Escopeta recortada: va escondida bajo el saco y el primer tiro por sorpresa pega más.
+665. Los tiros hacen ruido: alertan a los rivales cercanos y espantan a la gente. Con silenciador, no.
+666. Bastón espada, que vende Don Hilario, un caballero de Barrio Mirador.
+667. Boleadoras que enredan las piernas de los rivales y las patas de los animales, y se recuperan.
+668. Arco y ballesta: mudos, con flechas que se clavan y se levantan del piso.
+669. Guantes de box, uno en cada mano, con premio en plata al nocaut sin recibir golpes.
+670. Gas pimienta: ciega unos segundos sin lastimar.
+671. Descarga eléctrica con tres cargas.
+672. Granada de luz que encandila a los rivales y no a vos.
+673. Dron que vuela 45 segundos sobre vos y marca a los rivales a través de las paredes.
+674. Escudo antimotín que a veces sueltan los agentes pesados: frena los tiros de frente hasta que se rompe.
+675. App «Armas» en el celular: elegís qué tirás con el botón de granada y manejás el dron, sin botones nuevos en pantalla.
+676. Sonido nuevo de madera para flechas y barricadas.
+677. Arreglado: dos sistemas de recorte por distancia se pisaban y podían duplicar o esconder postes, árboles y flores al caminar.
+678. Arreglado: el humo en pisos altos salía en la planta baja.

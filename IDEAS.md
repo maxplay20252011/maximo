@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (195 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (216 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -388,28 +388,28 @@ Las que tienen ✅ ya están en el juego (195 de 1500). Las demás todavía no. 
 359. ✅ Botellas, sillas, tacos de pool y sartenes como armas que se rompen.
 360. ✅ Pelear con lo que tengas en la mano, hasta una baguette.
 361. ✅ Desarmar al enemigo y quedarte con su arma en el mismo movimiento.
-362. Disparar desde cobertura sin asomarte.
-363. Coberturas que se rompen según el material.
-364. Atravesar madera y chapa con balas pesadas.
-365. Balas que rebotan en metal.
-366. Disparar a la goma, al motor o al tanque con efectos distintos.
-367. Disparar a una lámpara para que caiga.
-368. Matafuegos que explotan en una nube blanca.
-369. Recarga con ritmo: tocar justo la hace más rápida.
-370. Armas que se traban si no las limpiás.
-371. Banco de armas para limpiar, pintar y armar piezas.
-372. Miras, silenciadores y empuñaduras que se ven montadas.
-373. Escopeta recortada escondida bajo el saco.
-374. Bastón espada de un viejo elegante.
-375. Boleadoras para enredar piernas y patas.
-376. Arco y ballesta para el campo.
-377. Guante de box con premio al nocaut limpio.
+362. ✅ Disparar desde cobertura sin asomarte.
+363. ✅ Coberturas que se rompen según el material.
+364. ✅ Atravesar madera y chapa con balas pesadas.
+365. ✅ Balas que rebotan en metal.
+366. ✅ Disparar a la goma, al motor o al tanque con efectos distintos.
+367. ✅ Disparar a una lámpara para que caiga.
+368. ✅ Matafuegos que explotan en una nube blanca.
+369. ✅ Recarga con ritmo: tocar justo la hace más rápida.
+370. ✅ Armas que se traban si no las limpiás.
+371. ✅ Banco de armas para limpiar, pintar y armar piezas.
+372. ✅ Miras, silenciadores y empuñaduras que se ven montadas.
+373. ✅ Escopeta recortada escondida bajo el saco.
+374. ✅ Bastón espada de un viejo elegante.
+375. ✅ Boleadoras para enredar piernas y patas.
+376. ✅ Arco y ballesta para el campo.
+377. ✅ Guante de box con premio al nocaut limpio.
 378. ✅ Cuchillo que se tira y se recupera.
-379. Gas pimienta para salir de un apuro sin matar.
-380. Pistola eléctrica con pocas cargas.
-381. Granada de luz que deja la pantalla blanca un instante al enemigo y no a vos.
-382. Dron pequeño que marca enemigos.
-383. Escudo antimotín robado a la policía.
+379. ✅ Gas pimienta para salir de un apuro sin matar.
+380. ✅ Pistola eléctrica con pocas cargas.
+381. ✅ Granada de luz que deja la pantalla blanca un instante al enemigo y no a vos.
+382. ✅ Dron pequeño que marca enemigos.
+383. ✅ Escudo antimotín robado a la policía.
 384. ✅ Enemigos que se rinden, huyen o piden perdón.
 385. ✅ Un enemigo que finge estar muerto.
 386. Jefes con fases que cambian el lugar de la pelea.
