@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (174 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (195 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -377,17 +377,17 @@ Las que tienen ✅ ya están en el juego (174 de 1500). Las demás todavía no. 
 
 ## Pelea y armas (351 a 400)
 
-351. Contraataques con el entorno: golpear contra una mesa, una pared o un capó.
-352. Agarres: sujetar a uno y usarlo de escudo.
-353. Tirar al enemigo por una ventana, a una pileta o a un volquete.
-354. Estilos de pelea para aprender: boxeo, lucha, capoeira y callejero sucio.
-355. Maestros escondidos en cada isla que enseñan un golpe.
-356. Bloqueo perfecto que devuelve el golpe si sos preciso.
-357. Aguante visible en el cuerpo: respiración, sudor y guardia baja, sin barras.
-358. Moretones y cortes que se ven en ElFran por un tiempo.
-359. Botellas, sillas, tacos de pool y sartenes como armas que se rompen.
-360. Pelear con lo que tengas en la mano, hasta una baguette.
-361. Desarmar al enemigo y quedarte con su arma en el mismo movimiento.
+351. ✅ Contraataques con el entorno: golpear contra una mesa, una pared o un capó.
+352. ✅ Agarres: sujetar a uno y usarlo de escudo.
+353. ✅ Tirar al enemigo por una ventana, a una pileta o a un volquete.
+354. ✅ Estilos de pelea para aprender: boxeo, lucha, capoeira y callejero sucio.
+355. ✅ Maestros escondidos en cada isla que enseñan un golpe.
+356. ✅ Bloqueo perfecto que devuelve el golpe si sos preciso.
+357. ✅ Aguante visible en el cuerpo: respiración, sudor y guardia baja, sin barras.
+358. ✅ Moretones y cortes que se ven en ElFran por un tiempo.
+359. ✅ Botellas, sillas, tacos de pool y sartenes como armas que se rompen.
+360. ✅ Pelear con lo que tengas en la mano, hasta una baguette.
+361. ✅ Desarmar al enemigo y quedarte con su arma en el mismo movimiento.
 362. Disparar desde cobertura sin asomarte.
 363. Coberturas que se rompen según el material.
 364. Atravesar madera y chapa con balas pesadas.
@@ -404,14 +404,14 @@ Las que tienen ✅ ya están en el juego (174 de 1500). Las demás todavía no. 
 375. Boleadoras para enredar piernas y patas.
 376. Arco y ballesta para el campo.
 377. Guante de box con premio al nocaut limpio.
-378. Cuchillo que se tira y se recupera.
+378. ✅ Cuchillo que se tira y se recupera.
 379. Gas pimienta para salir de un apuro sin matar.
 380. Pistola eléctrica con pocas cargas.
 381. Granada de luz que deja la pantalla blanca un instante al enemigo y no a vos.
 382. Dron pequeño que marca enemigos.
 383. Escudo antimotín robado a la policía.
-384. Enemigos que se rinden, huyen o piden perdón.
-385. Un enemigo que finge estar muerto.
+384. ✅ Enemigos que se rinden, huyen o piden perdón.
+385. ✅ Un enemigo que finge estar muerto.
 386. Jefes con fases que cambian el lugar de la pelea.
 387. Pelea en un ascensor de vidrio.
 388. Pelea arriba de un camión en movimiento.
@@ -419,13 +419,13 @@ Las que tienen ✅ ya están en el juego (174 de 1500). Las demás todavía no. 
 390. Pelea en un teatro en plena función.
 391. Pelea bajo la lluvia, iluminada solo por relámpagos.
 392. Tiroteo en un acuario con vidrios que se rompen.
-393. Golpes que empujan de verdad y tiran a los que están atrás.
-394. Enemigos grandes que hay que cansar antes de tirar.
-395. Enemigos ágiles que trepan y saltan.
-396. Enemigo con mastín: primero hay que resolver el perro.
-397. Médico enemigo que levanta a los suyos.
-398. Rachas con estilo: variar golpes da más que repetir el mejor.
-399. Modo sin letal para quienes quieren jugar sin matar.
+393. ✅ Golpes que empujan de verdad y tiran a los que están atrás.
+394. ✅ Enemigos grandes que hay que cansar antes de tirar.
+395. ✅ Enemigos ágiles que trepan y saltan.
+396. ✅ Enemigo con mastín: primero hay que resolver el perro.
+397. ✅ Médico enemigo que levanta a los suyos.
+398. ✅ Rachas con estilo: variar golpes da más que repetir el mejor.
+399. ✅ Modo sin letal para quienes quieren jugar sin matar.
 400. Repetición corta del mejor golpe de la pelea, que podés guardar.
 
 ## Sigilo y astucia (401 a 450)

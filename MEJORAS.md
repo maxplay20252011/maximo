@@ -668,3 +668,34 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 621. El comisario comprado cobra más cada vez, y Asuntos Internos lo puede suspender.
 622. Podés declarar contra un rival: tu causa se cierra y cambia el equilibrio de la guerra.
 623. El botón de acción ahora dice «Revisar» frente al archivo, en vez de «Salir».
+
+## Ronda 35 · Pelea de película
+
+624. El rival anuncia el golpe: se echa atrás y brilla un instante antes de pegar.
+625. Bloqueo justo: pegá cuando brilla y le devolvés el golpe.
+626. Con las manos vacías, el bloqueo justo además le saca el arma y te la quedás.
+627. Los golpes fuertes empujan de verdad: el que vuela tira a los que tiene atrás.
+628. Contra una pared, un capó o una mesa, el golpe duele el doble y se nota.
+629. Podés tirar a un rival por la ventana, al agua o adentro de un volquete.
+630. Agarrás a un rival aturdido: te cubre de los tiros, lo empujás o lo dormís.
+631. Cuatro estilos nuevos (boxeo, lucha, capoeira y callejero sucio), cada uno con cinco golpes animados.
+632. Cuatro maestros, uno por barrio, que te enseñan su estilo con una clase jugable.
+633. Botellas, sillas, tacos, sartenes, guitarras, adoquines, baguettes y merluzas para pelear: se rompen con el uso.
+634. Cada interior tiene sus propias cosas a mano según el lugar.
+635. El cuchillo se tira y después lo vas a buscar.
+636. Rivales grandotes que hay que cansar antes de tirar.
+637. Rivales ágiles que esquivan, saltan autos, trepan paredes y te siguen por los techos.
+638. Si tirás a uno desde un techo, cae y se lastima según la altura.
+639. Rival con mastín: primero hay que resolver el perro, que sale corriendo y nunca muere.
+640. Médicos rivales que corren a levantar a los suyos.
+641. Rivales que se rinden y piden perdón: los dejás ir o no.
+642. Algunos se hacen los muertos y se levantan cuando te acercás.
+643. ElFran queda con moretones, cortes y curitas por un tiempo.
+644. El cansancio se ve en el cuerpo, sin otra barra en pantalla.
+645. Variar los golpes paga más que repetir el mejor.
+646. Modo sin matar: todos caen dormidos y sin sangre.
+647. Las balas paran en las paredes: ya no se le pega a nadie del otro lado de un edificio.
+648. Lo que se cae al piso está modelado (fajos, botiquín, cajas de balas, granadas, uniformes) en vez de cubos.
+649. Lo que se cae arriba de un techo o en un piso alto queda ahí, y no en la planta baja.
+650. Los caídos ya no quedan medio enterrados en la vereda.
+651. App «Pelea» en el celular con tus estilos y tus números.
