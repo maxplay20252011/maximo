@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (363 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (378 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -604,21 +604,21 @@ Las que tienen ✅ ya están en el juego (363 de 1500). Las demás todavía no. 
 563. ✅ Barrio Sur: canal contaminado que podés sanear y vuelven los patos.
 564. ✅ Barrio Sur: desarmadero con laberinto de autos apilados.
 565. ✅ Barrio Sur: turnos de fábrica con sirena y mareas de gente.
-566. Barrio Este: calle peatonal con vidrieras animadas y artistas.
-567. Barrio Este: pantallas gigantes que muestran tus fotos.
-568. Barrio Este: galería vieja con locales rarísimos.
-569. Barrio Este: mercado chino con productos misteriosos.
-570. Barrio Este: rebajas que provocan estampidas.
-571. Barrio Oeste: murgas ensayando en la plaza todas las tardes.
-572. Barrio Oeste: casas pintadas por los propios vecinos.
-573. Barrio Oeste: club social con bochas y milanesas.
-574. Barrio Oeste: carrera de carritos de madera en la bajada.
-575. Barrio Oeste: vecinos que sacan la mesa a la calle.
-576. Barrio Puerto: barcos que llegan con horario y carga distinta.
-577. Barrio Puerto: conventillo de chapa de colores con historias por pieza.
-578. Barrio Puerto: cantina de marineros con peleas por turno.
-579. Barrio Puerto: faro que se sube y guía barcos de contrabando.
-580. Barrio Puerto: niebla espesa con sirenas a lo lejos.
+566. ✅ Barrio Este: calle peatonal con vidrieras animadas y artistas.
+567. ✅ Barrio Este: pantallas gigantes que muestran tus fotos.
+568. ✅ Barrio Este: galería vieja con locales rarísimos.
+569. ✅ Barrio Este: mercado chino con productos misteriosos.
+570. ✅ Barrio Este: rebajas que provocan estampidas.
+571. ✅ Barrio Oeste: murgas ensayando en la plaza todas las tardes.
+572. ✅ Barrio Oeste: casas pintadas por los propios vecinos.
+573. ✅ Barrio Oeste: club social con bochas y milanesas.
+574. ✅ Barrio Oeste: carrera de carritos de madera en la bajada.
+575. ✅ Barrio Oeste: vecinos que sacan la mesa a la calle.
+576. ✅ Barrio Puerto: barcos que llegan con horario y carga distinta.
+577. ✅ Barrio Puerto: conventillo de chapa de colores con historias por pieza.
+578. ✅ Barrio Puerto: cantina de marineros con peleas por turno.
+579. ✅ Barrio Puerto: faro que se sube y guía barcos de contrabando.
+580. ✅ Barrio Puerto: niebla espesa con sirenas a lo lejos.
 581. Barrio Colinas: cabañas con chimenea y nieve en invierno.
 582. Barrio Colinas: mina con carros para recorrer en primera persona.
 583. Barrio Colinas: monasterio donde curan sin preguntar.

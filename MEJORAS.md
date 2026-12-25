@@ -947,3 +947,25 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 873. **Cambio de turno:** una multitud de obreros entra y sale de la fábrica a su hora.
 874. Pisos con textura de pasto y baldosa, caminos desde la vereda y árboles que no tapan la entrada.
 875. La cámara ya no se mete detrás de las paredes en los interiores nuevos ni en los edificios grandes.
+
+### Ronda 43 · Los distritos, uno por uno: Este, Oeste y Puerto
+
+876. **Quince ideas más en doce lugares nuevos:** cada uno con su manzana, su gente y su marca en el mapa.
+877. **Peatonal del Este:** vidrieras animadas, un mimo y un guitarrista a los que les podés dejar una moneda.
+878. **Rebajas con estampida:** a las 10 y a las 17 abre la mesa de ofertas y la gente corre; hay que manotear antes que el resto.
+879. **Pantallas gigantes:** un tótem te saca una foto y sale en las pantallas de la esquina.
+880. **Galería Alborada:** se entra; compran sombras, venden relojes que atrasan, arreglan muñecas y guardan objetos perdidos.
+881. **Mercado chino:** productos misteriosos, cada uno con su efecto, y un gato de la suerte que deja plata cada día.
+882. **Murga del Oeste:** ensaya todos los días de 16 a 20:30 en la plaza; te dan un bombo y hay que seguir el ritmo.
+883. **Pasaje de los colores:** pintás las seis casas con los vecinos y cada una queda del color que elegís.
+884. **La mesa en la calle:** los vecinos sacan la mesa larga y te hacen un lugar.
+885. **Club social:** bochas jugables, buffet con milanesas y carnet de socio.
+886. **Carritos de madera:** carrera en la bajada contra otros tres, con rampas y gomas para esquivar.
+887. **Dársena del Puerto:** los barcos llegan y se van con horario, y cada uno trae una carga distinta.
+888. **Conventillo de chapa:** seis piezas de colores y una historia por capítulos en cada una.
+889. **Cantina de marineros:** un rival distinto a la mañana, a la tarde y a la noche, y cada uno pega más que el anterior.
+890. **El faro:** se sube y se guían con la luz tres barcos de contrabando sin que los vea la patrulla.
+891. **Niebla del Puerto:** de madrugada y a la mañana temprano baja una niebla espesa, con sirenas de barco a lo lejos; de noche queda bruma.
+892. Carteles con tres estilos de verdad: esmaltado, neón y madera.
+893. La cámara de los interiores baja cuando queda pegada a una pared, así no mira al piso al entrar.
+894. Un muñeco de ElFran aparece en la cama de la casa de la infancia si lo encargás en el hospital de muñecas.
