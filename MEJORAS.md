@@ -851,3 +851,48 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 787. Arreglado: ElFran ya no atraviesa los autos al caminar. Choca contra los del tránsito, los de la policía, los que dejás en la calle y los de la ruta, con la forma real de cada uno.
 788. **Los carteles de "usar" ahora salen también sentado al volante**: el rally, la entrega al coleccionista y el taller de motor se largan desde adentro del auto (antes la tecla te bajaba y no pasaba nada).
 789. **El parquímetro se puede pagar parado al lado del auto**: antes el cartel de "subir al auto" lo tapaba siempre y la multa era inevitable. Si no tenés $5, no te traba para subir.
+
+## Ronda 40 · Ruedas, agua y aire
+
+790. **Parque de Ruedas** nuevo, con quarter pipes, escaleras y barandas, en el camino a la Costanera.
+791. **Club Náutico** con muelle en T donde se ven amarradas las naves.
+792. **Cerro de Vuelo**: un cerro de 30 metros que se sube caminando, con rampa de despegue y manga de viento.
+793. Casco de moto hecho de nuevo: calza en la cabeza, lleva visor, se pinta, apaga el ruido y te cuida en las caídas.
+794. Sidecar para la moto: llevás al perro o a alguien de la banda.
+795. Bicicleta con canasto: silenciosa, la policía te mira menos.
+796. Mensajero en bici: seis paquetes por la Costanera contra reloj.
+797. Skate con ollie, kickflip, heelflip, shove-it, impossible y 360 flip.
+798. Barandas que se deslizan de verdad y combos que multiplican, con premios por récord.
+799. Rollers con giros de 360.
+800. Monopatines de alquiler tirados en las veredas.
+801. Carrito de golf que se puede robar.
+802. Tractor que ara el potrero y deja surcos en la tierra.
+803. Moto de agua que salta las olas.
+804. Velero que depende del viento, con la vela que se infla según de dónde sople.
+805. Lancha rápida de tres motores.
+806. Persecución al contrabandista: lo alcanzás, lo chocás y te tira.
+807. Junta de fardos en el río, con Prefectura atrás.
+808. Carrera nocturna de boyas con luz contra tres lanchas con piloto.
+809. Lancha colectiva: cuatro muelles, pasajeros y boletos.
+810. Submarino chico con fondo del mar propio: algas, corales, peces y piedras.
+811. Barcos hundidos con cofres: salís a bucear y los abrís.
+812. Ferry con recorrido real entre tres islas: caminás por la cubierta mientras navega.
+813. Dormir en el ferry para llegar enseguida.
+814. Yate propio que es guarida: camarote para dormir, desayuno y caja fuerte.
+815. Muelle propio para dejar tus naves.
+816. Los cascos se hunden en el agua como corresponde en vez de flotar arriba.
+817. Hidroavión que sale y baja en el agua.
+818. Globo aerostático: subís con el fuego y el viento cambia con la altura.
+819. Parapente con corrientes de aire: donde giran los pájaros, el aire sube.
+820. Ala delta, desde el cerro o desde cualquier techo alto.
+821. Planeador remolcado por una avioneta hasta 125 metros.
+822. Avioneta fumigadora con cuarenta parcelas para pasar bajito.
+823. Doce aros en el cielo del Aeródromo, contra reloj.
+824. Salto en moto sobre quince colectivos con público en la pista.
+825. Autito y avioncito a radio control, con cámara propia y petardo.
+826. Carrera de barriletes en la playa.
+827. Tarjeta de ruedas, agua y aire dentro del celular; no agrega ningún botón a la pantalla.
+828. **Arreglado: los aviones, helicópteros y globos chocaban contra casas y alambrados aunque volaran altísimo.** Ahora solo chocan con lo que de verdad llega a su altura.
+829. **Arreglado: caer al mar con un avión podía dejar a ElFran en ninguna parte.**
+830. Arreglado: los trucos hechos en piso llano no sumaban puntos.
+831. Arreglado: las cubiertas de las lanchas tenían un punto inválido que podía hacerlas desaparecer.
