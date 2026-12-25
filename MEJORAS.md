@@ -757,3 +757,4 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 700. Arreglado: la flecha amarilla del GPS se colaba adentro de los interiores.
 701. Los jefes tienen aplomo: ya no se quedan duros a cada golpe, solo uno de cada tres los frena.
 702. Si el jefe ya levantó el brazo, el golpe sale: hay que esquivar o bloquear. Machacar el botón ya no cuenta como bloqueo contra un jefe.
+703. Arreglado: al llegar a un barrio, los edificios se veían pero por un instante se podían atravesar; ahora son sólidos apenas aparecen.

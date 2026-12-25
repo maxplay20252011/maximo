@@ -8201,6 +8201,7 @@ function finishBarrioJob(barrio){ const it=barrio._job; if(!it) return; while(!i
 function stepBarrioJobs(budget){
   const js=G._jobs; if(!js||!js.length) return; const t0=performance.now(); let any=false;
   while(js.length && (!any || performance.now()-t0<budget)){ const b=js[0]; any=true; if(!b._job){ js.shift(); continue; } const _s=performance.now(); const r=b._job.next(); G._stepMax=Math.max(G._stepMax||0,performance.now()-_s); if(r.done){ js.shift(); refreshGlobalBuildingLists(); } }
+  const c=js[0]; if(c&&c._job&&c.buildingAABBs.length!==c._nA){ c._nA=c.buildingAABBs.length; refreshGlobalBuildingLists(); }
 }
 function* _bbGen(barrio){
   ensureShared();
