@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (152 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (174 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -218,17 +218,17 @@ Las que tienen ✅ ya están en el juego (152 de 1500). Las demás todavía no. 
 
 ## Policía, juicios y cárcel (201 a 250)
 
-201. Investigación en serio: un pizarrón policial con fotos e hilos que se llena con tus errores.
-202. Huellas: robar sin guantes deja pruebas.
-203. Testigos que podés convencer, asustar o dejar tranquilos.
+201. ✅ Investigación en serio: un pizarrón policial con fotos e hilos que se llena con tus errores.
+202. ✅ Huellas: robar sin guantes deja pruebas.
+203. ✅ Testigos que podés convencer, asustar o dejar tranquilos.
 204. ✅ Un inspector propio, inteligente, que aprende tus costumbres.
 205. ✅ Si siempre escapás por el mismo lado, te esperan ahí.
 206. ✅ Retrato hablado pegado en las calles, que se parece más o menos según los testigos.
 207. ✅ Cambiar de auto, de barba o de peinado confunde de verdad.
 208. ✅ Controles de tránsito con papeles y alcoholemia.
 209. ✅ Persecuciones con cierre de calles y pinches en el asfalto.
-210. Helicóptero que alumbra y se pierde bajo puentes y árboles.
-211. Perros policía que siguen tu rastro, que se corta en el agua.
+210. ✅ Helicóptero que alumbra y se pierde bajo puentes y árboles.
+211. ✅ Perros policía que siguen tu rastro, que se corta en el agua.
 212. ✅ Rendirse con las manos en alto para no morir.
 213. ✅ Esposado en el patrullero, con chance de escapar en un semáforo.
 214. ✅ Declarar en la comisaría: preguntas trampa y una coartada para sostener.
@@ -243,28 +243,28 @@ Las que tienen ✅ ya están en el juego (152 de 1500). Las demás todavía no. 
 223. ✅ Manejar el imperio desde la celda con un celular escondido en el pan.
 224. ✅ Libertad por buena conducta con pulsera electrónica y zona limitada.
 225. ✅ Tobillera que se puede hackear por unos minutos.
-226. Policía honesta que no se compra nunca y a la que terminás respetando.
-227. Policía corrupto que sube el precio cada vez.
-228. Asuntos Internos que investiga a tus contactos.
-229. Radio policial que podés escuchar con un aparato.
-230. Falsas denuncias para mandar patrulleros a la otra punta.
+226. ✅ Policía honesta que no se compra nunca y a la que terminás respetando.
+227. ✅ Policía corrupto que sube el precio cada vez.
+228. ✅ Asuntos Internos que investiga a tus contactos.
+229. ✅ Radio policial que podés escuchar con un aparato.
+230. ✅ Falsas denuncias para mandar patrulleros a la otra punta.
 231. ✅ Depósito de autos secuestrados donde podés recuperar el tuyo de noche.
-232. Sala de pruebas en la comisaría que se puede robar para limpiar tu causa.
-233. Recompensa por tu cabeza y cazarrecompensas que aparecen.
-234. Un cazarrecompensas amable que te avisa antes.
-235. Allanamiento a tu casa con minutos para esconder todo.
-236. Escondites en la casa: doble fondo, pared falsa, heladera.
+232. ✅ Sala de pruebas en la comisaría que se puede robar para limpiar tu causa.
+233. ✅ Recompensa por tu cabeza y cazarrecompensas que aparecen.
+234. ✅ Un cazarrecompensas amable que te avisa antes.
+235. ✅ Allanamiento a tu casa con minutos para esconder todo.
+236. ✅ Escondites en la casa: doble fondo, pared falsa, heladera.
 237. ✅ Lavar el auto borra pruebas.
-238. Bomberos y ambulancias que llegan, trabajan y se van de verdad.
-239. Salvar a un policía herido cambia cómo te tratan un tiempo.
-240. Policías con carácter: el novato que se asusta, el veterano que apunta bien.
+238. ✅ Bomberos y ambulancias que llegan, trabajan y se van de verdad.
+239. ✅ Salvar a un policía herido cambia cómo te tratan un tiempo.
+240. ✅ Policías con carácter: el novato que se asusta, el veterano que apunta bien.
 241. Los policías se cubren, piden refuerzos y arrastran a sus heridos.
-242. Nivel de búsqueda por barrio: sos famoso en uno y desconocido en otro.
-243. Prescripción: si te portás bien semanas, la causa se cierra.
-244. Programa de testigos: vendés a un rival y cambiás el equilibrio.
+242. ✅ Nivel de búsqueda por barrio: sos famoso en uno y desconocido en otro.
+243. ✅ Prescripción: si te portás bien semanas, la causa se cierra.
+244. ✅ Programa de testigos: vendés a un rival y cambiás el equilibrio.
 245. Policía montada en el campo y lanchas en la costa.
 246. Interpol si robás en más de tres islas.
-247. Escena del crimen con cintas y conitos que queda hasta el otro día.
+247. ✅ Escena del crimen con cintas y conitos que queda hasta el otro día.
 248. Un juez incorruptible que podés ganar con una sola verdad.
 249. Carrera policial: modo aparte donde empezás de cadete.
 250. Ceremonia donde te condecoran por error y tenés que aguantar la risa.

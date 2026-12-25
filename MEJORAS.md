@@ -642,3 +642,29 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 597. Los textos del auto ya no se pisan con el cartel de ayuda ni con el nombre del arma.
 598. Al llegar a un lugar aparece solo su nombre, no un cartel largo que cruzaba la pantalla.
 599. En el celular, el botón de nitro tiene su propio lugar y no tapa el de bajar.
+
+## Ronda 34 · La ley te pisa los talones
+600. Causa propia: la policía junta pruebas por lo que dejás atrás, y si te agarran cada una suma condena.
+601. App «Mi causa»: un corcho con tu foto, las pruebas pinchadas y los hilos rojos.
+602. Huellas: robar sin guantes deja pruebas. Los guantes se compran en el almacén y se ponen o se sacan.
+603. Testigos: si alguien te vio, podés pagarle, asustarlo o tranquilizarlo antes de que declare.
+604. Escena del crimen con cinta, conitos, perito y guardia hasta el otro día; de noche podés llevarte la prueba.
+605. Helicóptero policial con reflector desde cuatro estrellas: mientras te ilumina no se te va la búsqueda.
+606. Del helicóptero te escondés debajo de árboles, contra una pared o debajo de un puente.
+607. Perros policía que siguen el rastro por donde pasaste; el agua lo corta y un hueso los calma.
+608. Radio policial: comprás el aparato y escuchás por dónde te buscan.
+609. Cada barrio recuerda lo suyo: podés ser buscado en uno y desconocido en el de al lado.
+610. Las pruebas viejas prescriben a los días.
+611. Policías con carácter: el novato que sale corriendo y el veterano que pega y aguanta más.
+612. A veces un policía queda herido: si lo salvás, los demás bajan el arma y te aflojan un rato.
+613. Bomberos que llegan, apagan el auto con manguera y se van.
+614. Ambulancia que viene por los heridos, los atiende y se va.
+615. Oficial Prado: no se vende nunca, y decirle la verdad tiene premio.
+616. Cazarrecompensas que salen a buscarte, y uno amable que antes te avisa.
+617. Allanamientos con aviso: tenés unos minutos para llegar y esconder todo.
+618. Mejora «Escondites» para tus propiedades, en tres niveles.
+619. Archivo de pruebas adentro de la comisaría: si lo robás, tu causa queda vacía.
+620. Denuncias falsas desde el celular; si abusás, te reconocen la voz.
+621. El comisario comprado cobra más cada vez, y Asuntos Internos lo puede suspender.
+622. Podés declarar contra un rival: tu causa se cierra y cambia el equilibrio de la guerra.
+623. El botón de acción ahora dice «Revisar» frente al archivo, en vez de «Salir».

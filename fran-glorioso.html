@@ -597,6 +597,7 @@ body:has(#mainMenu:not(.hidden)) #touchControls,body:has(#mainMenu:not(.hidden))
 #rideSkip{position:fixed;right:16px;bottom:84px;z-index:40;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,207,58,.6);background:rgba(12,14,20,.75);color:#ffcf3a;font-weight:700}
 body.riding #rideSkip{display:block!important}
 #taxiLine{font-weight:800;color:#ffcf3a;font-size:.86rem;text-align:center}
+.causaB{display:block;width:100%;border-radius:12px;margin:0 0 10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .phBody .pcard{background:rgba(255,255,255,.08)}
 .phHome{padding-top:4px}
 .phClock{font:300 3.3rem system-ui,sans-serif;text-align:center;letter-spacing:-.02em;margin-top:6px}
@@ -1462,7 +1463,7 @@ function updateSteps(dt){
 }
 /* sirenas de verdad: una sola voz que sigue al patrullero más cercano, con efecto Doppler */
 function updateSiren(dt){
-  if(!G.audioCtx) return; const p=G.player.group.position; let bd=130,u=null; WND().units.forEach(q=>{ if(q.state==='parked'||!q.group.parent||q.group.userData.burnt) return; const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<bd){ bd=d; u=q; } }); G.barrios.forEach(b=>{ if(!b.detailBuilt) return; b.traffic.forEach(c=>{ if(!c.police||wantedLevel()<1) return; const d=Math.hypot(c.group.position.x-p.x,c.group.position.z-p.z); if(d<bd){ bd=d; u=c; } }); });
+  if(!G.audioCtx) return; const p=G.player.group.position; let bd=130,u=null; WND().units.concat(LEY.svc).forEach(q=>{ if(q.state==='parked'||q.state==='volver'||!q.group.parent||q.group.userData.burnt) return; const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<bd){ bd=d; u=q; } }); G.barrios.forEach(b=>{ if(!b.detailBuilt) return; b.traffic.forEach(c=>{ if(!c.police||wantedLevel()<1) return; const d=Math.hypot(c.group.position.x-p.x,c.group.position.z-p.z); if(d<bd){ bd=d; u=c; } }); });
   let S=G._sir; if(!u||!G.soundOn||G.menuState!=='none'){ if(S){ S.g.gain.setTargetAtTime(0,G.audioCtx.currentTime,.25); S.off=(S.off||0)+dt; if(S.off>1.5){ try{ S.s.stop(); }catch(e){} G._sir=null; } } return; }
   const ctx=G.audioCtx,t=ctx.currentTime; if(!S){ const s=ctx.createBufferSource(), g=ctx.createGain(), f=ctx.createBiquadFilter(); s.buffer=sndBuffer('sirena'); s.loop=true; f.type='lowpass'; g.gain.value=0; s.connect(f); f.connect(g); g.connect(sfxOut()); s.start(); S=G._sir={s,g,f,d:bd}; } S.off=0;
   const vr=Math.max(-30,Math.min(30,(S.d-bd)/Math.max(.01,dt))); S.d=bd; S.s.playbackRate.setTargetAtTime(1+vr/330,t,.2); S.g.gain.setTargetAtTime(.11/(1+bd/22)*vol(),t,.15); S.f.frequency.setTargetAtTime(Math.max(600,7000*(1-bd/130)),t,.2);
@@ -4068,7 +4069,7 @@ function updateDying(dt){
   }
 }
 function onEnemyKilled(en){
-  const p = en.group.position; G.stats.kills++; onZoneEnemyKilled(en); dgDrop(en); if(en.bank&&G.heist) G.heist.killed=true; if(en.police){ deed('poli'); if(hasPay('com')) pays().com.lo-=3; } kcKill(en);
+  const p = en.group.position; G.stats.kills++; onZoneEnemyKilled(en); dgDrop(en); if(en.bank&&G.heist) G.heist.killed=true; if(en.police){ leyKill(en); deed('poli'); if(hasPay('com')) pays().com.lo-=3; } kcKill(en);
   G.streak.n++; G.streak.t = 4.5;
   if(G.streak.n===3 || G.streak.n===5 || G.streak.n===8 || G.streak.n===12){
     const bonus = G.streak.n*10; G.player.money += bonus;
@@ -4997,6 +4998,7 @@ function bizServiceActions(b){
   if(t==='taller') acts.push(...carServiceActions({repair:true,tune:true,paint:true,fuel:true}));
   if(MENUS[t]) acts.push(...menuActions(t));
   if(t==='farmacia') acts.push(farAct());
+  if(t==='tienda'||t==='supermercado') acts.push(...leyShop());
   if(t==='tienda'||t==='panaderia'||t==='supermercado') acts.push(...fiaAct(b));
   if(t==='gimnasio') acts.push({name:'🏋️ Entrenar con pesas', desc:'Bajás ~1 kg y subís tu estado físico (energía máxima).', cost:30, label:'Entrenar', action:()=>{ const pl=fitState(); pl.weight=Math.max(46,pl.weight-1.1); pl.fit=Math.min(100,pl.fit+3.5); pl.fed=Math.max(0,pl.fed-12); applyBodyShape(); showBanner('💪 Entrenaste: estado físico '+Math.round(pl.fit)+'/100 · '+pl.weight.toFixed(1)+' kg'); }});
   return acts;
@@ -5393,7 +5395,7 @@ function drawMinimap(){
 let _chT=0, _chObj='', _chObjT=0, _chHint='', _chHintT=0, _qaT=0, _wpT=0;
 function touchOpen(cls){ const on=!document.body.classList.contains(cls); document.body.classList.toggle(cls,on); if(cls==='qa-open') _qaT=on?6:0; else _wpT=on?4:0; }
 function interactLabel(){
-  const v=G.vehicle; if(G.player.mini) return 'Salir'; if(v.mounted) return 'Bajar'; if(G.interior.active){ if(G.nearStation) return 'Entrenar'; if(G.nearDesk) return 'Mostrador'; return 'Salir'; }
+  const v=G.vehicle; if(G.player.mini) return 'Salir'; if(v.mounted) return 'Bajar'; if(G.interior.active){ if(G.nearStation) return 'Entrenar'; if(G.nearDesk) return 'Mostrador'; if(arcNear()) return 'Revisar'; return 'Salir'; }
   if(G.nearTrunk) return 'Baúl'; if(G.nearCar) return G.nearCar.type==='left'?'Subir':'Robar auto'; if(G.nearRecruit) return 'Reclutar'; if(G.nearStash||G.nearCorpse) return 'Saquear'; if(G.nearRouteShop) return 'Comprar';
   if(G.nearCivilian) return G.nearCivilian.civ&&G.nearCivilian.civ.role==='peaton'&&pedGunEquipped()?'Asaltar':'Hablar'; if(G.nearRide) return 'Subir'; if(G.nearProp||G.nearSite) return 'Ver'; if(G.nearPolice) return 'Robar'; if(G.nearBuildingDoor) return 'Entrar'; if(G.nearTransitPoint) return 'Viajar';
   if(Math.hypot(G.player.group.position.x-v.group.position.x,G.player.group.position.z-v.group.position.z)<3) return 'Subir'; return 'Usar';
@@ -9828,7 +9830,7 @@ function enterBuilding(building){
   pl.velY=0; pl.grounded=true;
   G.camYaw = G.camYawTarget = Math.PI; // face inward, away from the door
   G.interior.active = true;
-  spawnInteriorEnemies(building); warWeaken(building);
+  spawnInteriorEnemies(building); warWeaken(building); archBuild(building);
   showBanner('🚪 '+BUILDING_TYPES[building.type].name.toUpperCase()+(building.owned?' (bajo tu control)':''));
 }
 function exitInterior(){
@@ -10093,6 +10095,7 @@ function updateInteractionHint(){
       G.nearDesk = dk.building;
       hint.textContent = key+(dk.building.owned ? ' para administrar tu negocio 💼' : ' para el mostrador: servicios, robar o comprar 💰');
       hint.classList.add('show');
+    } else if(arcNear()){ hint.textContent=key+' para revisar el archivo de pruebas 🗄️'; hint.classList.add('show');
     } else {
       hint.classList.remove('show');
     }
@@ -10193,6 +10196,7 @@ function tryInteract(){
     if(et && Math.hypot(pp.x-et.x, pp.z-et.z) < 3){ if(G.robbery) endRobbery('💨 Saliste: el robo se canceló'); exitInterior(); }
     else if(G.nearStation) startTraining(G.nearStation);
     else if(G.nearDesk) openBiz(G.nearDesk);
+    else if(arcNear()) arcAct();
     return;
   }
   { const q=jl()&&jailNear(); if(q){ jailUse(q); return; } if(G.nearSurr){ surrender(); return; } }
@@ -11700,7 +11704,7 @@ function contApp(){
   for(const k in PAYS){ const D=PAYS[k], q=P[k]; h+='<div class="pcard"><b>'+D.e+' '+D.n+'</b><div class="pdim">'+D.d+'</div>';
     if(!q){ h+='<div class="prow">'+(X[k]?pbtn('cobuy','No atiende por ahora',k,'','',true):pbtn('cobuy','Comprar · $'+D.c+' (+$'+D.w+')',k,'','gold',M<D.c))+'</div></div>'; continue; }
     h+='<div class="pdim">Lealtad</div>'+phBar(q.lo/100,q.lo<35?'#e63946':'#34c759')+'<div class="prow">'; const cd=q.cd>0?' ('+Math.ceil(q.cd)+' s)':'';
-    if(k==='com') h+=pbtn('coclr',wl?'🧼 Limpiar búsqueda · $'+wl*180+cd:'No te buscan',undefined,undefined,'gold',!wl||q.cd>0||M<wl*180);
+    if(k==='com') h+=pbtn('coclr',wl?'🧼 Limpiar búsqueda · $'+comCost(wl)+cd:'No te buscan',undefined,undefined,'gold',!wl||q.cd>0||M<comCost(wl));
     if(k==='per'){ const f=warFoes().sort((a,b)=>warR(b).s-warR(a).s)[0]; h+=f?pbtn('conot','📰 Escándalo contra '+bossOf(f)+' · $300'+cd,f,undefined,'gold',q.cd>0||M<300):''; }
     if(k==='adu') h+=pbtn('codat','🚚 Dato de un camión · $150'+cd,undefined,undefined,'gold',q.cd>0||M<150||!!G.street.ev);
     h+=pbtn('cogif','🎁 Regalo · $200',k,undefined,'',M<200||q.lo>=100)+pbtn('cobye','Cortar',k)+'</div></div>'; }
@@ -11709,7 +11713,8 @@ function contApp(){
 const CITACT={
   dgput(i){ closePhone(); dgWear(+i); }, dgoff(){ dgOff(); },
   cobuy(k){ const D=PAYS[k]; if(!D||pays()[k]||G.player.money<D.c) return; G.player.money-=D.c; pays()[k]={lo:62,cd:0}; if(G.player.payT==null) G.player.payT=300; sfxMoney(); toast(D.e+' '+D.n+' trabaja para vos'); saveGame(true); },
-  coclr(){ const q=pays().com, l=wantedLevel(); if(!q||!l||q.cd>0||G.player.money<l*180) return; G.player.money-=l*180; q.cd=240; q.lo-=l*4; clearWanted(); toast('🧼 El comisario retiró a sus hombres'); },
+  coclr(){ const q=pays().com, l=wantedLevel(); if(!q||!l||q.cd>0||G.player.money<comCost(l)) return; G.player.money-=comCost(l); q.cd=240; q.lo-=l*4; clearWanted(); toast('🧼 El comisario retiró a sus hombres. La próxima cobra más'); comUse(); },
+  leyfal(){ leyFalse(); }, leygl(){ const L=leyS(); L.gl=L.gl?0:1; renderPhone(); }, leyra(){ const L=leyS(); L.ron=L.ron?0:1; renderPhone(); },
   conot(id){ const q=pays().per; if(!q||q.cd>0||G.player.money<300) return; G.player.money-=300; q.cd=300; const R=warR(id); R.s=Math.max(10,R.s-14); fame().m=Math.max(0,fame().m-12); warLog('📰 Escándalo: '+bossOf(id)+' perdió apoyo'); toast('📰 Salió en tapa: '+bossOf(id)+' más débil'); saveGame(true); },
   codat(){ const q=pays().adu; if(!q||q.cd>0||G.player.money<150||G.street.ev) return; if(startEvent('caudales')){ G.player.money-=150; q.cd=300; closePhone(); toast('🚚 El camión está marcado en el mapa'); } else toast('🛃 Llamame cuando estés en un barrio y a pie'); },
   cogif(k){ const q=pays()[k]; if(!q||G.player.money<200) return; G.player.money-=200; q.lo=Math.min(100,q.lo+18); }, cobye(k){ delete pays()[k]; toast('💼 Cortaste con '+PAYP[k]); saveGame(true); },
@@ -11889,6 +11894,7 @@ function inspMenu(){
   openPanel({mini:1,title:'Inspectora Robles',sub:'TE VIENE SIGUIENDO',info:'Sabe sobre vos: <b>'+Math.round(I.k)+'%</b>'+(I.r?' · Los retratos se parecen <b>'+['','poco','bastante','mucho'][Math.round(I.r)]+'</b>':''),actions:()=>[
     {name:'☕ Invitarle un café',desc:'Hasta el más duro afloja con un cortado.',cost:80,label:'Invitar',action:()=>{ I.k=Math.max(0,I.k-22); bye('El café, sí. La causa sigue. Pero gracias.'); }},
     {name:'🎭 Darle una pista falsa',desc:'Si te cree, olvida tus caminos. Si no, peor.',cost:0,label:'Mentir',action:()=>{ if(Math.random()<.55){ I.e={}; I.k=Math.max(0,I.k-10); bye('Mmm. Voy a revisar la otra punta de la ciudad, entonces.'); } else { I.k=Math.min(100,I.k+10); bye('Mentís mal, Fran. Tocás la nariz.'); } }},
+    leySellAct(bye),
     {name:'😠 Mandarla a pasear',desc:'La policía se entera.',cost:0,label:'Amenazar',action:()=>{ I.k=Math.min(100,I.k+6); fame().m=Math.min(100,fame().m+5); addHeat(.7,'amenazaste a una inspectora'); bye('Anotado. Con testigos.'); }}]});
 }
 
@@ -11909,6 +11915,7 @@ function memFuneral(){   // el entierro se hace al día siguiente, en una esquin
 }
 function funAct(){ const F=MS.fun, V=G.player.vel; V.ok=1; F.P.forEach(n=>{ if(n.v) vecMem(n.v,'velorio',F.v.n); }); const f=F.P.find(n=>n.v)||F.P[0]; sayBubble(f.g,['Hay que tener cara para venir. Pero viniste.','Eso no lo devuelve. Igual… gracias por dar la cara.'][Math.floor(Math.random()*2)],1.9); fame().a=Math.min(100,fame().a+3); diaAdd('Fui al velorio de '+vecN(F.v)+'. Nadie me echó.'); saveGame(true); }
 function memSpot(){   // con quién o con qué se puede hacer algo ahora mismo
+  const z=leyNear(); if(z) return z;
   const p=G.player.group.position, D=(o,r)=>Math.hypot((o.x!=null?o.x:o.position.x)-p.x,(o.z!=null?o.z:o.position.z)-p.z)<r, L=MS; if(L.sur&&D(L.sur.g.position,2.8)) return {t:' para decidir qué hacés con '+capOf(L.sur.id).n.replace(/ .*/,''),f:surMenu};
   if(L.lad&&L.lad.st===2&&D(L.lad.g.position,3)) return {t:' para hablar con el pibe',f:ladMenu}; if(L.ins&&D(L.ins.g.position,3)) return {t:' para hablar con la inspectora 🕵️',f:inspMenu}; if(L.mim&&L.mim.st===1&&D(L.mim.g.position,3)) return {t:' para darle una moneda al mimo · $5',f:mimPay};
   if(L.fun&&!G.player.vel.ok&&D(L.fun,4.6)) return {t:' para dar el pésame 🕯️',f:funAct}; const o=(L.po||[]).find(q=>D(q,2)); if(o) return {t:' para arrancar el cartel',f:()=>{ G.scene.remove(o.g); L.po.splice(L.po.indexOf(o),1); const I=inspS(); I.r=Math.max(0,I.r-.5); noiseBurst(.16,.3,900,6000,0); toast(I.r<=0?'🖼️ No queda ningún retrato tuyo':'🖼️ Cartel arrancado'); }}; const P=L.per; if(P&&!(P.cd>0)&&D(P.g.position,P.k==='musico'||P.k==='borracho'?2.6:3.1)) return {t:(P.k==='heladero'&&P.en&&P.en.some(e=>e.alive))?' para hablar con el heladero':PER[P.k].h+(P.k==='heladero'&&memX().hel?' gratis':''),f:perAct}; return null;
@@ -11945,7 +11952,7 @@ function memEvents(dt){   // se llama cuatro veces por segundo
   if(MS.amb&&!G.enemies.some(e=>e.cap)){ const id=MS.amb, c=evCorner(b,p.x,p.z,24,48); if(c){ MS.amb=null; capSpawn(id,b,c.x,c.z,true); toast('⚠️ '+capOf(id).n.replace(/ .*/,'')+' te estaba esperando'); } }
 }
 function memDayTick(){   // cambia el día
-  const pl=G.player, D=pl.day=memDay()+1; rumDay(); const I=inspS(); I.k=Math.max(0,I.k-3); const L=Object.keys(caps()).filter(id=>{ const C=caps()[id]; return C.k>0&&!C.x&&C.d<=D; }); if(L.length&&Math.random()<.45){ MS.amb=L[Math.floor(Math.random()*L.length)]; if(Math.random()<.6) pmsg('🔪',capOf(MS.amb).n,'Ya estoy curado. ¿Y vos, dormís bien?'); }
+  const pl=G.player, D=pl.day=memDay()+1; rumDay(); leyDay(); const I=inspS(); I.k=Math.max(0,I.k-3); const L=Object.keys(caps()).filter(id=>{ const C=caps()[id]; return C.k>0&&!C.x&&C.d<=D; }); if(L.length&&Math.random()<.45){ MS.amb=L[Math.floor(Math.random()*L.length)]; if(Math.random()<.6) pmsg('🔪',capOf(MS.amb).n,'Ya estoy curado. ¿Y vos, dormís bien?'); }
   const M=memM(), bd=Object.keys(M).map(vecBy).filter(v=>v&&!M[v.k].x&&M[v.k].r>=20&&isBd(v))[0]; if(bd) setTimeout(()=>pmsg('🎂','Recordatorio','Hoy cumple años '+vecN(bd)+', de '+barrioN2(bd.b)+'.'),4000);
   const V=pl.vel; if(V&&V.d===D){ const v=vecBy(V.v); if(v) setTimeout(()=>pmsg('🕯️','La Voz del Barrio','Hoy, de 8 a 19, despiden a '+vecN(v)+' en '+barrioN2(V.b)+'.'),7000); }
   const F=pl.fia; if(F) for(const k in F) if(F[k].n>0&&D-F[k].d>=2&&!F[k].av){ F[k].av=1; fame().a=Math.max(-100,fame().a-4); pmsg('📒','Almacén de '+barrioN2(k),'La libreta está en $'+F[k].n+'. ¿Pasás a pagar?'); }
@@ -11971,9 +11978,9 @@ function updateMem(dt){
   const b=barrioAt(p.x,p.z); if(!b||!b.detailBuilt||b.home||b.owned||G.interior.active||evBlocked()||!CAPN[b.id]){ MS.cT=0; return; } const C=capOf(b.id), R=warR(b.id); if(C.x||C.d>memDay()||R.dn||R.al||R.tr>0||G.enemies.some(e=>e.cap)) return; MS.cT=(MS.cT||0)+2; if(MS.cT<26) return; const c=evCorner(b,p.x,p.z,48,120); if(c){ MS.cT=-120; capSpawn(b.id,b,c.x,c.z,false); }
 }
 function memDeath(){ const p=G.player.group.position, e=G.enemies.find(e=>e.cap&&e.alive&&e.state==='combat'&&Math.hypot(e.group.position.x-p.x,e.group.position.z-p.z)<45); if(!e) return; const C=capOf(e.cap), b=barrioAt(p.x,p.z); C.w++; C.rk=Math.min(4,C.rk+1); C.d=memDay()+1; C.wh=b?b.name:'la ruta'; diaAdd(C.n+' me dejó tirado en '+C.wh+'.'); setTimeout(()=>pmsg('🔪',C.n,'Te dejé tirado en '+C.wh+'. Me ascendieron por eso. Gracias.'),6000); if(e.alive) killSilently(e); }
-function memSave(){ const p=G.player; return {m:memM(),d:memDay(),c:caps(),i:inspS(),y:p.dia||[],r:p.rum||null,v:p.vel||null,f:p.fia||null,w:p.vid||0,x:p.mx||null,t:Date.now()}; }
+function memSave(){ const p=G.player; return {m:memM(),d:memDay(),c:caps(),i:inspS(),y:p.dia||[],r:p.rum||null,v:p.vel||null,f:p.fia||null,w:p.vid||0,x:p.mx||null,l:leyS(),t:Date.now()}; }
 function memLoad(q){
-  const p=G.player, ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}; q=ob(q); p.mem={}; const m=ob(q.m); for(const k in m) if(vecBy(k)&&m[k]&&isFinite(m[k].r)) p.mem[k]=m[k]; p.day=Math.max(1,q.d|0); p.cap={}; const c=ob(q.c); for(const k in c) if(CAPN[k]&&c[k]) p.cap[k]=Object.assign({n:CAPN[k],k:0,w:0,rk:0,d:0},c[k],{n:CAPN[k]}); const i=ob(q.i); p.insp={k:+i.k||0,e:ob(i.e),r:+i.r||0,look:i.look||'',hi:i.hi?1:0}; p.dia=Array.isArray(q.y)?q.y.slice(0,40):[]; p.rum=q.r&&RUM[q.r.i]?q.r:null; p.vel=q.v&&vecBy(q.v.v)?q.v:null; p.fia=ob(q.f); p.vid=+q.w||0; { const x=ob(q.x); p.mx={lost:+x.lost||0,bor:+x.bor||0,hel:x.hel?1:0,far:+x.far||0,fd:+x.fd||0}; } MS.lt=null;
+  const p=G.player, ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}; q=ob(q); p.mem={}; const m=ob(q.m); for(const k in m) if(vecBy(k)&&m[k]&&isFinite(m[k].r)) p.mem[k]=m[k]; p.day=Math.max(1,q.d|0); p.cap={}; const c=ob(q.c); for(const k in c) if(CAPN[k]&&c[k]) p.cap[k]=Object.assign({n:CAPN[k],k:0,w:0,rk:0,d:0},c[k],{n:CAPN[k]}); const i=ob(q.i); p.insp={k:+i.k||0,e:ob(i.e),r:+i.r||0,look:i.look||'',hi:i.hi?1:0}; p.dia=Array.isArray(q.y)?q.y.slice(0,40):[]; p.rum=q.r&&RUM[q.r.i]?q.r:null; p.vel=q.v&&vecBy(q.v.v)?q.v:null; p.fia=ob(q.f); p.vid=+q.w||0; { const x=ob(q.x); p.mx={lost:+x.lost||0,bor:+x.bor||0,hel:x.hel?1:0,far:+x.far||0,fd:+x.fd||0}; } MS.lt=null; leyLoad(q.l);
   if(q.t&&Date.now()-q.t>36*36e5&&p.dia.length){ MS.prev=p.dia.slice(0,3).reverse().map(x=>x.t); MS.pvT=3; }
 }
 /* libreta del almacén */
@@ -12469,7 +12476,7 @@ function wantedLevel(){ return Math.min(4, Math.ceil(Math.max(0, WND().heat-.001
 function addHeat(n, why){
   if(G.riv&&G.riv.on) return;
   if(dgOn('poli')){ if(/robo de auto|baúl/.test(why||'')) return; if(n>=.3){ dgBurn(); } }
-  const w=WND(), old=wantedLevel(); w.heat=Math.min(4.2, w.heat+n*(1+memRet()/100)); w.calm=0;
+  leyWhy(n,why); const w=WND(), old=wantedLevel(); w.heat=Math.min(4.2, w.heat+n*(1+memRet()/100)); w.calm=0;
   const nw=wantedLevel(); if(nw>old) showBanner('🚓 ¡La policía te busca! '+'★'.repeat(nw)+(why?' · '+why:''));
 }
 function ensureWild(){ return G.wild = G.wild || { id:'wild', layout:'wild', x:0, z:0, size:99999, enemyList:[], detailGroup:G.scene, buildingAABBs:[] }; }
@@ -12513,7 +12520,7 @@ function dismountOfficers(u){
   for(let i=0;i<u.officers;i++){
     const side=(i%2?1:-1), ox=g.x+Math.cos(h)*2.2*side, oz=g.z-Math.sin(h)*2.2*side;
     const en = spawnTypedEnemy(wild, ox, oz, u.swat?'brigadaCondor':(u.cop||'policia'), { hp:50+u.lvl*14, dmg:7+u.lvl*1.6, speed:4.6, detect:70, attackRange:17, cooldown:1.1, moneyMin:10, moneyMax:22, powerReward:3 }, {});
-    en.state='combat'; en.police=true; en.boundsCenter={x:g.x,z:g.z}; en.boundsRadius=40;
+    en.state='combat'; en.police=true; en.boundsCenter={x:g.x,z:g.z}; en.boundsRadius=40; copTrait(en,u);
     emitFx(ox,1,oz,6,0x6a9aff,3,.3,1);
   }
   if(u.swat){ showBanner('🛡️ ¡Llegó la Brigada Cóndor! Son mucho más duros'); beep(300,.3,'sawtooth',.12,200); }
@@ -12529,6 +12536,7 @@ function updateWanted(dt){
   if(lvl>0){
     let nd=1e9; w.units.forEach(u=>{ if(u.state==='chase'){ const d=Math.hypot(u.group.position.x-pp.x,u.group.position.z-pp.z); if(d<nd) nd=d; } });
     G.enemies.forEach(e=>{ if(e.police && e.alive){ const d=Math.hypot(e.group.position.x-pp.x,e.group.position.z-pp.z); if(d<nd) nd=d; } });
+    if(LEY.hel&&LEY.hel.see) nd=0;
     w.evadeT = nd>(pl_hid()?-1:roofUp()?34:uni?42:fame().a>25?85:115) ? (w.evadeT||0)+dt : 0;
     if(w.evadeT>5){ w.heat=Math.max(0,w.heat-dt*.8); if(!w._evMsg){ w._evMsg=true; showBanner('🔍 Te están perdiendo la pista…'); } }
     else w._evMsg=false;
@@ -12572,6 +12580,7 @@ function updateWanted(dt){
 /* chocar con un patrullero: sube la búsqueda, el patrullero queda dañado y los oficiales se bajan a por vos */
 /* al morir (o al reaparecer) la policía te olvida: se borra la búsqueda, los patrulleros y los oficiales */
 function clearWanted(){
+  leyReset();
   const w=WND(); w.heat=0; w.calm=0; w.evadeT=0; w._hadHeat=false; w._evMsg=false; w.spawnT=8;
   w.units.forEach(u=>{ if(u.group&&u.group.parent) u.group.parent.remove(u.group); }); w.units.length=0;
   G.enemies.slice().forEach(e=>{ if(e.police && e.alive) killSilently(e); });
@@ -16309,9 +16318,9 @@ const ALIBI=[{n:'Estaba en el cine',q:[['¿Qué película daban?',['Una de marci
 function trialPanel(c){ JX.tr=c; c.lock=true; openPanel(c); }   // del juicio no se sale cerrando la ventana
 function arrest(why){
   const pl=G.player, lv=Math.max(1,wantedLevel()), S={lv,ok:0,k:0,a:null,why}; document.getElementById('gameOverScreen').classList.add('hidden'); pl.dead=false; pl.hp=Math.max(pl.hp,pl.maxHp*.5); dropRide(); if(pl.disg) dgOff(true); if(KC.on) kcEnd(); clearWanted(); G.input.mouseDown=false; G.menuState='none';
-  const mix=a=>a.map((t,i)=>({t,i})).sort(()=>Math.random()-.5), stars='★'.repeat(lv), base=60+lv*45, lose=()=>{ JX.tr=null; closeBiz(); jailIn(S.sec,lv); };
+  const mix=a=>a.map((t,i)=>({t,i})).sort(()=>Math.random()-.5), stars='★'.repeat(lv), base=60+lv*45+Math.round(leyF()*6), lose=()=>{ JX.tr=null; closeBiz(); leyS().ev=[]; jailIn(S.sec,lv); };
   const sent=()=>{ let s=base*(1-S.ok*.22); if(crewHas('abog')) s*=.6; if(hasPay('jue')) s*=.7; S.sec=Math.round(s/5)*5; const libre=(lv<=2&&S.ok===3)||(crewHas('abog')&&S.ok===3&&lv<=3), fia=Math.round((S.sec*2.2+lv*60)/10)*10;
-    if(libre){ sfxDomination(); return trialPanel({mini:1,title:'ABSUELTO',sub:'EL MARTILLO SUENA',info:'La coartada cerró por todos lados. El fiscal rompió el lápiz.',actions:()=>[{name:'Salir a la calle',desc:'',label:'Listo',action:()=>{ JX.tr=null; closeBiz(); G.player.group.position.set(0,0,6); G.stats.absuelto=(G.stats.absuelto||0)+1; saveGame(true); }}]}); }
+    if(libre){ leyS().ev=[]; sfxDomination(); return trialPanel({mini:1,title:'ABSUELTO',sub:'EL MARTILLO SUENA',info:'La coartada cerró por todos lados. El fiscal rompió el lápiz.',actions:()=>[{name:'Salir a la calle',desc:'',label:'Listo',action:()=>{ JX.tr=null; closeBiz(); G.player.group.position.set(0,0,6); G.stats.absuelto=(G.stats.absuelto||0)+1; saveGame(true); }}]}); }
     trialPanel({mini:1,title:'CULPABLE',sub:'CONDENA: '+jmm(S.sec),info:()=>'Puntaje de tu defensa: <b>'+S.ok+' de 3</b>.'+(crewHas('abog')?' Tu gente del derecho bajó la pena.':'')+'<br>En el penal podés portarte bien y salir antes… o buscar otra salida.',actions:()=>[{name:'⛓️ Cumplir la condena',desc:'Te sacan las armas. Las recuperás al salir.',label:'Al penal',action:lose},{name:'💵 Pagar la fianza',desc:'Salís ahora mismo.',cost:fia,label:'Pagar',action:()=>{ G.player.money-=fia; JX.tr=null; closeBiz(); G.player.group.position.set(0,0,6); toast('💵 Pagaste la fianza'); saveGame(true); }}]}); };
   const JUR=[['jubilados','lástima','Les gusta quien se arrepiente.'],['comerciantes','testigo','Le creen a la gente conocida.'],['estudiantes','negar','Desconfían de los fiscales.']][Math.floor(Math.random()*3)];
   const plan=()=>{ const go=(k,tx)=>{ const y=JUR[1]===k; if(y) S.ok=Math.min(3,S.ok+1); toast(y?'⚖️ '+tx:'⚖️ El jurado no se conmovió'); sent(); }; trialPanel({mini:1,title:'ALEGATO',sub:'JURADO: MAYORÍA DE '+JUR[0].toUpperCase(),info:JUR[2],actions:()=>[{name:'🥺 Pedir perdón',desc:'“No soy mala persona, señoría.”',label:'Elegir',action:()=>go('lástima','A una señora se le escapó una lágrima')},{name:'🧍 Traer un testigo',desc:'Alguien del barrio habla bien de vos.',cost:60,label:'Elegir',action:()=>{ G.player.money-=60; go('testigo','El testigo los convenció'); }},{name:'😤 Negar todo',desc:'“No hay una sola prueba.”',label:'Elegir',action:()=>go('negar','El fiscal se quedó sin palabras')}]}); };
@@ -16788,6 +16797,281 @@ const AUTACT={autir:()=>{ if(AP.on&&AP.on.k==='ir') apStop('🚗 Manejás vos');
 let _bloT=0;
 function autoWorld(dt){ const pl=G.player; ornTick(dt); roofTick(dt); towTick(dt); noteTick(dt); gruaTick(dt); ctlTick(dt); spikeTick(dt); if(pl.drk>0) pl.drk-=dt; const V=G.vehicle; if(V.mounted&&V.kind==='car'&&V.group.userData.ax&&V.group.userData.ax.b>.4&&wantedLevel()===0&&(_bloT-=dt)<0){ _bloT=2; const c=copNear(20); if(c){ _bloT=90; addHeat(.9,'vieron sangre en tu auto'); } } }
 
+/* ============================================================
+   LA LEY — la causa se arma con lo que dejás atrás: huellas, testigos, casquillos.
+   Helicóptero con reflector, perros que siguen el rastro, bomberos, ambulancias,
+   cazarrecompensas y allanamientos con aviso.
+   ============================================================ */
+const LEY={wit:null,hel:null,k9:null,her:null,svc:[],sc:null,caz:null,run:[],tr:[],act:null,cd:{},av:null,ht:6,s:0};
+const leyS=()=>G.player.ley||(G.player.ley={ev:[],gn:0,gl:1,hu:0,rad:0,ron:1,hb:{},up:0,fd:0,hon:0,all:null,ar:0,ven:0});
+const PRUK={ huella:{e:'👆',n:'Huellas'}, testigo:{e:'👁️',n:'Testigo'}, bala:{e:'🔸',n:'Casquillos'}, escena:{e:'🚧',n:'Escena'}, soplo:{e:'🗣️',n:'Soplo'}, droga:{e:'📦',n:'Secuestro'} };
+const LEY_DIAS=5, leyF=()=>leyS().ev.reduce((a,e)=>a+e.w,0), leyWord=f=>f<=0?'No tienen nada':f<3?'Floja':f<6?'Avanza':f<10?'Pesada':'A punto de caer';
+const leyOff=()=>!!(G.player.jail||G.player.dead||G.interior.active||(G.riv&&G.riv.on));
+const leyBar=()=>{ const p=G.player.group.position, b=barrioAt(p.x,p.z); return b?b.name:'la ruta'; };
+function leyEv(k,t,w,q){
+  if(G.riv&&G.riv.on) return null; const L=leyS(), e={k,t,w:w||1,d:memDay(),b:leyBar()}; L.ev.unshift(e); if(L.ev.length>12) L.ev.pop(); if(!q) toast('🧩 '+PRUK[k].n+': '+t); leyRead(); return e;
+}
+const leyDrop=e=>{ const L=leyS(), i=L.ev.indexOf(e); if(i>=0) L.ev.splice(i,1); leyRead(); };
+const leyRead=()=>{ if(G.phone&&G.phone.open) try{ renderPhone(); }catch(e){} };
+const guantes=()=>{ const L=leyS(); return L.gn>0&&L.gl; };
+Object.assign(FOLK,{
+  bombero:{b:'trabajador',n:'Bombero',t:[0x2a2e36],l:{pat:9,top2:0xe8d020,sl:1,pant:0x2a2e36,shoe:0x15161a},a:['casco:c8202c','bigote:1a120c'],s:['¡Atrás, que esto quema!','Un gatito arriba de un árbol es más difícil.']},
+  paramedica:{b:'vecina',n:'Paramédica',t:[0xf07020],l:{pat:9,top2:0xf4f4f4,sl:.45,pant:0x24344a,shoe:0x15161a},a:['cola:2a1a10'],s:['Abran paso, por favor.','Respirá conmigo.']},
+  oficialPrado:{b:'vecina',n:'Oficial Prado',t:[0x24407a],l:{pat:4,top2:0xd8b040,sl:1,pant:0x18284a,shoe:0x101014},a:['marinero:18284a:d8b040','rodete:2a1810'],s:['A mí no me compra nadie.']},
+  perito:{b:'vecino',n:'Perito',t:[0xf4f6f8],l:{pat:0,sl:1,pant:0xf4f6f8,shoe:0x5a8ac0},a:['lentes'],s:['No pise ahí. Ni ahí. Ahí tampoco.']},
+  cazador:{b:'vecino',n:'Cazarrecompensas',t:[0x5a3a22],l:{pat:4,top2:0x2a1a10,sl:1,pant:0x3a3a40,shoe:0x3a2416},a:['boina:2a1c14','barba:6a5a4a'],s:['Es trabajo, nada personal.']},
+});
+
+/* ---- pruebas: se dejan con cada delito con nombre ---- */
+function leyWhy(n,why){
+  if(!why||leyOff()||G.heist) return; const now=G.clock.elapsedTime, C=LEY.cd, p=G.player.group.position, b=barrioAt(p.x,p.z);
+  if(/robo de auto|baúl|vehículo policial|cuatrero/.test(why)){ if(!guantes()&&!(C.hu>now)&&Math.random()<.6){ C.hu=now+20; leyEv('huella',/baúl/.test(why)?'en un baúl forzado':'en un volante ajeno',1); } leyWit(b,p,why); }
+  else if(/homicidio|asalto|blindado|banco/.test(why)){ if(!guantes()&&/asalto|banco/.test(why)&&!(C.hu>now)&&Math.random()<.5){ C.hu=now+20; leyEv('huella','en la caja',1); }
+    const w=G.player.weapons[G.player.weapon]; if(w&&w.type!=='melee'&&!(C.ba>now)&&Math.random()<.4){ C.ba=now+45; leyEv('bala','los del arma que llevabas',1); }
+    if(why==='homicidio'&&!LEY.sc&&b) LEY.sc={b,x:p.x,z:p.z,st:0,t:0,d:memDay()}; leyWit(b,p,why); }
+}
+let _witM=null;
+const witMat=()=>_witM||(_witM=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const q=c.getContext('2d'); q.fillStyle='rgba(12,14,20,.82)'; q.beginPath(); q.arc(32,32,29,0,7); q.fill(); q.strokeStyle='#ffd23d'; q.lineWidth=4; q.stroke(); q.beginPath(); q.ellipse(32,32,17,10,0,0,7); q.fillStyle='#fff'; q.fill(); q.beginPath(); q.arc(32,32,7,0,7); q.fillStyle='#1c2430'; q.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return new THREE.SpriteMaterial({map:t,depthTest:false}); })());
+function leyWit(b,p,why){
+  const now=G.clock.elapsedTime; if(LEY.wit||!b||!b.detailBuilt||LEY.cd.wi>now) return; const L=b.pedestrians.filter(q=>!q.gone&&!q.dead&&!q.task&&!q.thief&&q.state!=='down'&&q.role!=='comerciante').map(q=>({q,d:Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z)})).filter(o=>o.d>4&&o.d<26).sort((a,c)=>a.d-c.d); if(!L.length||Math.random()>.75) return;
+  const q=L[0].q, s=new THREE.Sprite(witMat()); s.scale.set(.5,.5,1); s.position.set(0,2.35,0); q.group.add(s); LEY.wit={q,s,b,t:75,why}; LEY.cd.wi=now+90; toast('👁️ Hay un testigo: hablale');
+}
+function witEnd(ev){ const W=LEY.wit; if(!W) return; W.q.group.remove(W.s); LEY.wit=null; if(ev) leyEv('testigo',W.q.v?vecN(W.q.v)+' declaró':'alguien declaró',1.6); }
+function witTick(dt){ const W=LEY.wit; if(!W) return; const q=W.q, p=G.player.group.position; W.t-=dt; if(q.dead||!q.group.parent){ witEnd(!q.dead&&q.gone); return; } const d=Math.hypot(q.group.position.x-p.x,q.group.position.z-p.z); if(d<5&&q.state!=='fleeing'){ q.halt=Math.max(q.halt||0,.5); q.look=p; } if(W.t<=0||d>120) witEnd(true); }
+function witMenu(){
+  const W=LEY.wit, q=W.q, v=q.v, r=v?memR(v):0, bye=(t,ev)=>{ closeBiz(); sayBubble(q.group,t,1.9); q.state='walking'; q.halt=1.5; witEnd(ev); };
+  openPanel({mini:1,title:v?vecN(v):'Testigo',sub:'LO VIO TODO',info:'Le tiemblan las manos. Tiene el teléfono en el bolsillo.',actions:()=>[
+    {name:'💵 Convencer',desc:'«Usted estaba mirando para otro lado.»',cost:r>=40?0:70,label:r>=40?'Pedírselo':'Pagar',action:()=>bye(r>=40?'Por vos, Fran, no vi nada.':'¿Ver qué? Si soy corto de vista.')},
+    {name:'😠 Asustar',desc:'Puede callarse. O correr a contarlo.',cost:0,label:'Apretar',action:()=>{ fame().m=Math.min(100,fame().m+3); if(v) vecMem(q,'golpe'); if(Math.random()<.45+fame().m/180) bye('¡No vi nada! ¡Nada de nada!'); else { addHeat(.4); bye('¡Socorro! ¡Me amenaza!',true); } }},
+    {name:'🕊️ Dejar que decida',desc:'Le decís que haga lo que tenga que hacer.',cost:0,label:'Respetar',action:()=>{ fame().a=Math.min(100,fame().a+3); const k=Math.random()<.45+fame().a/200; bye(k?'Nadie me había hablado así. Me voy a casa.':'Perdón. Tengo que contarlo.',!k); }}]});
+}
+
+/* ---- escena del crimen: cinta, conos y perito hasta el otro día ---- */
+function escTape(){ return zMat('cintaP',()=>{ const c=document.createElement('canvas'); c.width=256; c.height=32; const q=c.getContext('2d'); q.fillStyle='#f4cc1c'; q.fillRect(0,0,256,32); q.fillStyle='#15161a'; for(let i=0;i<256;i+=32){ q.beginPath(); q.moveTo(i,32); q.lineTo(i+10,32); q.lineTo(i+22,0); q.lineTo(i+12,0); q.fill(); } q.fillStyle='#f4cc1c'; q.fillRect(56,3,144,26); q.fillStyle='#15161a'; q.font='900 20px Arial'; q.textAlign='center'; q.fillText('NO PASAR',128,23); const t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; t.repeat.x=2; t.colorSpace=THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.6}); }); }
+function escBuild(E){
+  const g=new THREE.Group(), R=1.9, P=[[-R,-R],[R,-R],[R,R],[-R,R]], C=[]; P.forEach(([x,z])=>C.push(gCylY(.025,.03,1.05,8,x,.52,z,0xd8d8dc),gCylY(.16,.2,.05,12,x,.03,z,0x2a2a2e)));
+  [[-1.2,1.3],[1.35,-1.1]].forEach(([x,z])=>C.push(gBox(.34,.03,.34,x,.02,z,0xe85a1a),gCylY(.03,.13,.5,12,x,.28,z,0xe85a1a),gCylY(.07,.095,.13,12,x,.3,z,0xf6f6f2)));
+  [[.6,.5],[-.7,-.5],[.9,-.3]].forEach(([x,z])=>C.push(gBox(.16,.17,.02,x,.1,z,0xf4cc1c),gBox(.05,.09,.024,x,.1,z,0x15161a),gCylX(.012,.05,6,x+.16,.03,z+.05,0xd8a030)));
+  const TZ=[[0,.62,.13],[0,.3,.2],[.02,0,.23],[-.22,.28,.07],[-.42,.42,.06],[.24,.2,.07],[.4,-.02,.06],[-.12,-.42,.08],[-.18,-.8,.07],[.16,-.4,.08],[.32,-.72,.07]];
+  mm2(C,goodsMat(),g,true); const line=new THREE.Mesh(propGeo('tizaP',()=>mergeGeoms(TZ.map(([x,z,r])=>{ const q=new THREE.RingGeometry(r,r+.035,18); q.rotateX(-Math.PI/2); q.translate(x,.17,z); return {geo:q,color:0xf6f6f0}; }))),zMat('tizaM',()=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}))); g.add(line);
+  P.forEach((a,i)=>{ const c=P[(i+1)%4], m=new THREE.Mesh(propGeo('cintaG',()=>new THREE.PlaneGeometry(3.8,.13)),escTape()); m.position.set((a[0]+c[0])/2,.86,(a[1]+c[1])/2); m.rotation.y=i%2?Math.PI/2:0; g.add(m); });
+  g.position.set(E.x,.02,E.z); G.scene.add(g); E.g=g; const st=COP_STYLES[E.b.layout]||COP_STYLES[E.b.id]||COP_STYLES.norte;
+  E.N=[memNpc('perito',E.x-.2,E.z-1.1),memNpc('oficialPrado',E.x+2.7,E.z+.6)]; E.N[0].g.rotation.y=0; E.N[0].rig.pose='filma'; E.N[0].g.add(memProp('fono')); E.N[1].g.rotation.y=Math.PI/2;
+}
+function escClear(E,keep){ if(E.g){ G.scene.remove(E.g); E.N.forEach(n=>G.scene.remove(n.g)); E.g=E.N=null; } if(!keep) LEY.sc=null; }
+function escTick(dt){
+  const E=LEY.sc; if(!E) return; const p=G.player.group.position, d=Math.hypot(E.x-p.x,E.z-p.z); if(E.d!==memDay()&&E.st>0&&d>30||E.d<memDay()-1){ escClear(E); return; }
+  if(E.st===0){ if(!E.b.detailBuilt&&d>300){ LEY.sc=null; return; } if(wantedLevel()>0||d<16) return; const c=evCorner(E.b,E.x,E.z,0,60)||null; if(!c){ LEY.sc=null; return; } E.x=c.x; E.z=c.z; E.st=1; E.ev=leyEv('escena','peritan una esquina de '+E.b.name,1.5); return; }
+  if(!E.g){ if(d<170&&d>14&&!G.interior.active) escBuild(E); return; } if(d>220) escClear(E,true); else { E.t+=dt; const n=E.N[0]; if(E.t>7){ E.t=0; n.g.position.set(E.x+(Math.random()-.5)*2,0,E.z+(Math.random()-.5)*2); n.g.rotation.y=Math.atan2(E.x-n.g.position.x,E.z-n.g.position.z); emitFx(n.g.position.x,1.5,n.g.position.z,3,0xffffff,.6,.12,0); } }
+}
+function escAct(){ const E=LEY.sc, n=E.N[1]; leyAct('🔎 Juntando la prueba',2.6,E.x,E.z,4.4,()=>{ const ok=dgOn('poli')||Math.random()<.68; if(!ok){ sayBubble(n.g,'¡Eh! ¡Eso es evidencia!',1.9); addHeat(.9,'alteraste una escena'); return; } if(E.ev) leyDrop(E.ev); E.ev=null; E.st=2; toast('🔎 Te llevaste lo que te comprometía'); sfxMoney(); saveGame(true); }); }
+
+/* ---- acción que lleva unos segundos en un lugar ---- */
+function leyAct(n,len,x,z,r,f){ if(!LEY.act) LEY.act={n,t:0,len,x,z,r,f}; }
+function actTick(dt){ const A=LEY.act; if(!A) return; const p=G.player.group.position; if(Math.hypot(p.x-A.x,p.z-A.z)>A.r||G.player.dead||G.vehicle.mounted){ LEY.act=null; mbar(null); toast('Lo dejaste por la mitad'); return; } if(G.menuState!=='none') return; A.t+=dt; mbar(A.n,{v:A.t/A.len}); if(A.t>=A.len){ LEY.act=null; mbar(null); A.f(); } }
+
+/* ---- helicóptero con reflector ---- */
+function helCover(H){
+  const pl=G.player, p=pl.group.position; if(pl.hid||G.interior.active) return true; if(pl.swim||(G.vehicle.mounted&&G.vehicle.kind==='lancha')){ const k=deckAt(p.x,p.z); if(k&&k.d<=k.hw+1) return true; } const cx=Math.floor(p.x/G_TREE_CELL), cz=Math.floor(p.z/G_TREE_CELL); if(G.treeGrid) for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ const A=G.treeGrid.get((cx+i)+','+(cz+j)); if(A&&A.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<2.9)) return true; }
+  const b=barrioAt(p.x,p.z); if(b&&p.y<3){ const dx=H.x-p.x, dz=H.z-p.z, d=Math.hypot(dx,dz)||1; for(let s=.8;s<=4;s+=.8) { const x=p.x+dx/d*s, z=p.z+dz/d*s; if(b.buildingAABBs.some(q=>!q.car&&!(q.top<3)&&x>q.minX&&x<q.maxX&&z>q.minZ&&z<q.maxZ)) return true; } } return false;
+}
+function helMake(){
+  const g=makeHeli(0x1c2c50), c=new THREE.Mesh(propGeo('conoH',()=>{ const q=new THREE.ConeGeometry(1,1,28,1,true); q.translate(0,-.5,0); return q; }),zMat('conoHM',()=>new THREE.MeshBasicMaterial({color:0xe8f0ff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false})));
+  const s=new THREE.Mesh(propGeo('discoH',()=>{ const q=new THREE.CircleGeometry(1,36); q.rotateX(-Math.PI/2); return q; }),zMat('discoHM',()=>{ const k=document.createElement('canvas'); k.width=k.height=128; const q=k.getContext('2d'), r=q.createRadialGradient(64,64,6,64,64,64); r.addColorStop(0,'rgba(255,255,255,.95)'); r.addColorStop(.62,'rgba(235,242,255,.6)'); r.addColorStop(.86,'rgba(220,232,255,.22)'); r.addColorStop(1,'rgba(220,232,255,0)'); q.fillStyle=r; q.fillRect(0,0,128,128); return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}); }));
+  c.renderOrder=s.renderOrder=4; G.scene.add(g,c,s); return {g,c,s};
+}
+function helOff(){ const H=LEY.hel; if(!H) return; G.scene.remove(H.g,H.c,H.s); LEY.hel=null; LEY.ht=50; }
+function helTick(dt){
+  const lvl=wantedLevel(), pl=G.player, p=pl.group.position; let H=LEY.hel;
+  if(!H){ if(lvl<3||leyOff()||p.y>25){ return; } if((LEY.ht-=dt)>0) return; const a=Math.random()*6.28; H=LEY.hel=Object.assign(helMake(),{x:p.x+Math.cos(a)*130,z:p.z+Math.sin(a)*130,y:44,vx:0,vz:0,sx:p.x+Math.cos(a)*60,sz:p.z+Math.sin(a)*60,lx:p.x,lz:p.z,no:0,t:0,a}); toast('🚁 Helicóptero: buscá árbol, pared o puente'); }
+  H.t+=dt; H.a+=dt*.32; const cov=helCover(H), ds=Math.hypot(H.sx-p.x,H.sz-p.z), see=!cov&&!pl.dead&&ds<5.4; H.see=see; if(see){ H.lx=p.x; H.lz=p.z; H.no=0; WND().calm=0; WND().evadeT=0; if(!H.hi){ H.hi=1; copRadio('El de arriba lo tiene en la luz'); } } else H.no+=dt;
+  const lost=H.no>15||lvl<2||pl.jail||pl.dead; if(lost&&!H.go){ H.go=1; if(!pl.dead&&!pl.jail) toast('🚁 El helicóptero te perdió'); }
+  const r=Math.min(24,2+H.no*1.7), q=H.t*.9, wx=see?p.x:H.lx+Math.cos(q)*r, wz=see?p.z:H.lz+Math.sin(q*1.31)*r, dx=wx-H.sx, dz=wz-H.sz, dw=Math.hypot(dx,dz)||1, st=Math.min(dw,(see?17:12)*dt+dw*dt*.7); H.sx+=dx/dw*st; H.sz+=dz/dw*st;
+  const tx=H.go?H.x+Math.cos(H.a)*200:H.sx+Math.cos(H.a)*17, tz=H.go?H.z+Math.sin(H.a)*200:H.sz+Math.sin(H.a)*17, ax=tx-H.x, az=tz-H.z, al=Math.hypot(ax,az)||1, v=Math.min(H.go?34:27,al*.8); H.vx+=(ax/al*v-H.vx)*Math.min(1,dt*1.4); H.vz+=(az/al*v-H.vz)*Math.min(1,dt*1.4); H.x+=H.vx*dt; H.z+=H.vz*dt; H.y+=((H.go?80:36+Math.sin(H.t*.7)*1.5)-H.y)*Math.min(1,dt*.5);
+  const g=H.g, sp=Math.hypot(H.vx,H.vz); g.position.set(H.x,H.y,H.z); g.rotation.order='YXZ'; if(sp>1) g.rotation.y+=angDiff(g.rotation.y,Math.atan2(H.vx,H.vz))*Math.min(1,dt*2); g.rotation.x=sp*.008; g.userData.rotor.rotation.y+=dt*26; if(g.userData.tail) g.userData.tail.rotation.x+=dt*34;
+  const n=Math.min(1,NIGHT_U.value||0), y=.09, ox=H.x+Math.sin(g.rotation.y)*2, oz=H.z+Math.cos(g.rotation.y)*2, oy=H.y+.8, vx=H.sx-ox, vy=y-oy, vz=H.sz-oz, len=Math.hypot(vx,vy,vz); H.c.position.set(ox,oy,oz); H.c.quaternion.setFromUnitVectors(_helD,_helV.set(vx/len,vy/len,vz/len)); H.c.scale.set(5.4,len,5.4); H.s.position.set(H.sx,y,H.sz); H.s.scale.set(6,1,6); H.c.visible=H.s.visible=!H.go; H.c.material.opacity=.05+n*.11; H.s.material.opacity=.34+n*.4;
+  H.b=(H.b||0)-dt; if(H.b<=0){ H.b=.13; const d=Math.hypot(H.x-p.x,H.z-p.z); if(d<150) beep(58,.08,'sawtooth',.055*(1-d/150),46); }
+  if(H.go&&(H.y>74||Math.hypot(H.x-p.x,H.z-p.z)>260)) helOff();
+}
+const _helD=new THREE.Vector3(0,-1,0), _helV=new THREE.Vector3();
+
+/* ---- perros policía: siguen tus pasos, el agua corta el rastro ---- */
+function trailTick(dt){ if((LEY.trT=(LEY.trT||0)-dt)>0) return; LEY.trT=.3; const T=LEY.tr, p=G.player.group.position; if(wantedLevel()<1){ T.length=0; return; } const l=T[T.length-1]; if(l&&Math.hypot(l.x-p.x,l.z-p.z)<.9) return; T.push({x:p.x,z:p.z,w:landSdf(p.x,p.z)>.2||G.vehicle.mounted?1:0}); if(T.length>90){ T.shift(); if(LEY.k9) LEY.k9.i=Math.max(0,LEY.k9.i-1); } }
+function k9Off(){ const K=LEY.k9; if(!K) return; FAUNA.list=FAUNA.list.filter(a=>a!==K.a); LEY.k9=null; LEY.cd.k9=45; }
+function k9Tick(dt){
+  const pl=G.player, p=pl.group.position, K=LEY.k9, lvl=wantedLevel(), wet=landSdf(p.x,p.z)>.2;
+  if(!K){ if(LEY.cd.k9>0){ LEY.cd.k9-=dt; return; } if(lvl<2||leyOff()||G.vehicle.mounted||wet||p.y>1.5||!LEY.tr.length) return; const u=WND().units.find(u=>u.state==='parked'&&u.group.parent&&u.kind==='car'&&Math.hypot(u.group.position.x-p.x,u.group.position.z-p.z)<48); if(!u) return; const q=u.group.position, r=resolveBuildingCollision(q.x+2.4,q.z+2.4,.5), a=addAnimal('p_ovejero',r.x,r.z,{pet:'k9'}); if(!a){ LEY.cd.k9=15; return; }
+    let bi=0,bd=1e9; LEY.tr.forEach((t,i)=>{ const d=Math.hypot(t.x-a.x,t.z-a.z); if(d<=bd){ bd=d; bi=i; } }); LEY.k9={a,i:bi,n:0,ct:.8,lost:0,go:0}; bark(a,2); toast('🐕 Soltaron un perro: buscá agua'); return; }
+  const a=K.a, d=Math.hypot(p.x-a.x,p.z-a.z), T=LEY.tr; K.ct-=dt; if(a.bt>0) a.bt-=dt; let tx=a.x, tz=a.z, sp=0;
+  if(!K.go&&(lvl===0||K.n>=3||K.lost>7||K.fed)){ K.go=.01; if(K.lost>7) toast('🐕 El perro perdió tu rastro'); }
+  if(K.go){ K.go+=dt; if(K.fed){ if(K.go>7){ k9Off(); return; } } else { sp=7; const l=d||1; tx=a.x+(a.x-p.x)/l*6; tz=a.z+(a.z-p.z)/l*6; if(K.go>6||d>70){ k9Off(); return; } } }
+  else if(pl.dead||G.interior.active||pl.hid||G.vehicle.mounted||wet){ K.lost+=dt; K.r=(K.r||0)+dt*2.4; tx=a.x+Math.cos(K.r)*3; tz=a.z+Math.sin(K.r*1.3)*3; sp=2.4; if(Math.random()<dt*.5) bark(a,1); }
+  else { K.lost=Math.max(0,K.lost-dt*2); if(d<8){ tx=p.x; tz=p.z; K.i=T.length-1; } else { const t=T[Math.min(K.i,T.length-1)]; if(t){ if(t.w){ K.lost=8; return; } tx=t.x; tz=t.z; if(Math.hypot(t.x-a.x,t.z-a.z)<1.2) K.i=Math.min(T.length-1,K.i+1); } } sp=d<1.1?0:7.8;
+    if(d<1.5&&K.ct<=0&&p.y<1.2){ K.ct=1.7; K.n++; a.bt=.3; dogWoof(0,0,'ovejero'); damagePlayer(7); emitFx(p.x,.7,p.z,5,0xb02020,2,.3,.6); } else if(d<20&&Math.random()<dt*.6) bark(a,1); }
+  if(sp>0){ const dx=tx-a.x, dz=tz-a.z, l=Math.hypot(dx,dz)||1, m=Math.min(l,sp*dt), r=resolveBuildingCollision(a.x+dx/l*m,a.z+dz/l*m,.4); a.x=r.x; a.z=r.z; a.ry+=angDiff(a.ry,Math.atan2(dx,dz))*Math.min(1,dt*9); }
+  a.ph+=dt*(sp>0?Math.min(18,5+sp*1.7):.8); a.am=(a.am||0)+((sp>3.5?.8:sp>0?.45:0)-(a.am||0))*Math.min(1,dt*9); a.gz+=((a.bt>0?-.4:sp>2?.25:0)-a.gz)*Math.min(1,dt*10); a.px=(a.px||0)+((K.fed?-.5:0)-(a.px||0))*Math.min(1,dt*6); a.y=(a.px||0)*.13;
+}
+const k9Can=()=>{ const K=LEY.k9; if(!K||K.go) return false; const D=G.player.dog; return leyS().hu>0||(D&&dogLv(D)>=3); };
+function k9Calm(){ const K=LEY.k9, L=leyS(); if(!K) return; if(L.hu>0) L.hu--; K.fed=1; hearts(K.a); bark(K.a,1); toast('🦴 Ahora el perro es tu amigo'); }
+
+/* ---- radio policial ---- */
+const MOVIL=()=>'Móvil '+(2+Math.floor(Math.random()*30));
+function copRadio(t){ const L=leyS(); if(!L.rad||!L.ron) return; toast('📻 '+MOVIL()+': «'+t+'»'); noiseBurst(.12,.09,1800,3200,0); LEY.cd.ra=12; }
+function radioTick(){ // una vez por segundo
+  const L=leyS(); if(!L.rad||!L.ron||wantedLevel()<1||G.menuState!=='none') return; if((LEY.cd.ra=(LEY.cd.ra||4)-1)>0) return; const p=G.player.group.position; let b=null,bd=1e9; WND().units.forEach(u=>{ const q=u.group.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(u.state==='chase'&&d<bd){ bd=d; b=q; } });
+  copRadio(b?['Voy desde '+dirTxt(b.x-p.x,b.z-p.z)+', a '+Math.round(bd/10)*10+' metros','Lo busco. Me acerco por '+dirTxt(b.x-p.x,b.z-p.z)][Math.floor(Math.random()*2)]:['No lo veo. ¿Alguien lo ve?','Acá hay olor a tuco, nada más','Se nos fue. Sigan mirando'][Math.floor(Math.random()*3)]);
+}
+
+/* ---- cada barrio te busca por su cuenta ---- */
+function hbTick(){
+  const p=G.player.group.position, b=barrioAt(p.x,p.z), w=WND(), L=leyS(), D=memDay(); if(!b||leyOff()) return; if(!LEY.b){ LEY.b=b.id; return; } if(b.id===LEY.b) return; const lvl=wantedLevel(), old=LEY.b, near=copNear(50)||(LEY.hel&&LEY.hel.see)||w.units.some(u=>u.state==='chase'&&Math.hypot(u.group.position.x-p.x,u.group.position.z-p.z)<60);
+  if(lvl>0&&lvl<=2&&!near){ L.hb[old]={h:w.heat,d:D}; w.heat=Math.max(0,w.heat-1.1); toast('📍 En '+b.name+' todavía no te conocen'); } else if(lvl===0){ const q=L.hb[b.id]; if(q&&q.d===D&&!dgOn()&&Math.random()<.6){ delete L.hb[b.id]; w.heat=Math.min(2,q.h*.7); w.calm=0; toast('📍 En '+b.name+' te siguen buscando'); } }
+  LEY.b=b.id;
+}
+
+/* ---- herido, novato y veterano ---- */
+function leyKill(en){
+  if(!en.police||leyOff()) return; if(!LEY.her&&Math.random()<.32){ const d=G.dying.find(q=>q.g===en.group); if(d&&!d.sprite&&d.vx===undefined) LEY.her={d,g:en.group,t:38,s:2}; }
+}
+function herTick(dt){
+  const H=LEY.her; if(!H) return; H.t-=dt; H.d.t=Math.min(H.d.t,1.6); H.s-=dt; const p=G.player.group.position, q=H.g.position, far=Math.hypot(q.x-p.x,q.z-p.z); if(H.s<=0){ H.s=6.5; if(far<30) sayBubble(H.g,['Ayuda… por favor…','No siento la pierna…','Tengo dos hijos…'][Math.floor(Math.random()*3)],1.1); } if(H.t<=0||far>80){ H.d.t=2; LEY.her=null; }
+}
+function herSave(){
+  const H=LEY.her, pl=G.player, q=H.g.position; leyAct('⚕️ Deteniendo la hemorragia',3,q.x,q.z,3,()=>{ if(!LEY.her) return; LEY.her=null; const ok=(pl.medkits||0)>0||Math.random()<.55; if((pl.medkits||0)>0) pl.medkits--; H.d.t=ok?-4:2; if(!ok){ sayBubble(H.g,'Gracias… por quedarte…',1.1); fame().a=Math.min(100,fame().a+4); return; }
+    fame().a=Math.min(100,fame().a+12); G.stats.salvados=(G.stats.salvados||0)+1; WND().heat=Math.max(0,WND().heat-1.3); WND().spawnT=25; const L=leyS(); if(L.ev.length) leyDrop(L.ev[L.ev.length-1]); let f=null; G.enemies.forEach(e=>{ if(e.police&&e.alive){ e.state='idle'; e.cooldown=20; e._tru=G.clock.elapsedTime+20; f=f||e; } }); sayBubble(f?f.group:H.g,f?'¡Alto el fuego! ¡Lo está salvando!':'Me salvaste. No me olvido.',1.9); diaAdd('Le salvé la vida a un policía. Todavía no sé por qué.'); toast('⚕️ Le salvaste la vida: la policía baja las armas'); saveGame(true); });
+}
+function copTrait(en,u){
+  if(u.swat) return; const r=Math.random(); if(r<.26){ en.nov=1; en.hp*=.75; en.maxHp=en.hp; en.dmg*=.6; if(r<.13) setTimeout(()=>{ if(en.alive) sayBubble(en.group,['Es mi primer día…','¿Le tengo que disparar?'][Math.floor(Math.random()*2)],1.9); },900); } else if(r>.82){ en.vet=1; en.hp*=1.4; en.maxHp=en.hp; en.dmg*=1.3; if(r>.9) setTimeout(()=>{ if(en.alive) sayBubble(en.group,'Treinta años de servicio, pibe.',1.9); },900); }
+}
+function novTick(dt){
+  G.enemies.slice().forEach(e=>{ if(e._tru){ if(e._tru<G.clock.elapsedTime||e.hp<e._h){ e._tru=0; if(e.alive&&wantedLevel()>0) e.state='combat'; } else { e.state='idle'; e._h=e.hp; } } if(!e.nov||!e.alive||e.hp>e.maxHp*.45) return; e.alive=false; if(e.hbar) e.hbar.visible=false; let i=G.enemies.indexOf(e); if(i>=0) G.enemies.splice(i,1); i=e.barrio.enemyList.indexOf(e); if(i>=0) e.barrio.enemyList.splice(i,1); sayBubble(e.group,['¡Yo renuncio!','¡Mamá!','¡No me pagan para esto!'][Math.floor(Math.random()*3)],1.9); LEY.run.push({g:e.group,t:7}); });
+  for(let i=LEY.run.length-1;i>=0;i--){ const R=LEY.run[i], q=R.g.position, p=G.player.group.position; R.t-=dt; memWalk(R,q.x*2-p.x+.1,q.z*2-p.z,5.4,dt); if(R.t<=0){ G.scene.remove(R.g); LEY.run.splice(i,1); } }
+}
+
+/* ---- bomberos y ambulancia: llegan, trabajan y se van ---- */
+function svcMake(k){
+  const bom=k==='bom', g=makeCar('van',bom?0xc41c1c:0xf4f6f8,false,false), P=[];
+  if(bom){ P.push(gBox(1.86,.1,2.5,0,2.08,-.75,0xb8bcc4)); [-.42,.42].forEach(x=>P.push(gBox(.07,.08,3.5,x,2.3,-.45,0xd8dce4))); for(let i=0;i<9;i++) P.push(gCylX(.028,.84,6,0,2.3,-2.05+i*.41,0xd8dce4)); [1,-1].forEach(s=>{ P.push(gBox(.03,.5,1.5,s*.985,1.1,-1.0,0x9a9ea8),gBox(.034,.13,4.3,s*.985,.74,0,0xf6e8b0),gCylX(.2,.05,16,s*1.0,1.12,-.35,0x2a2a2e),gCylX(.13,.06,16,s*1.0,1.12,-.35,0xd8b040)); }); }
+  else [1,-1].forEach(s=>P.push(gBox(.03,.2,4.2,s*.985,.84,0,0xe03020),gBox(.034,.5,.16,s*.985,1.36,-1.1,0xe03020),gBox(.034,.16,.5,s*.985,1.36,-1.1,0xe03020)),);
+  P.push(gBox(1.3,.07,.34,0,2.1,.55,0x22252c)); mm2(P,goodsMat(),g,true);
+  [[-.4,G.policeMats.red],[.4,bom?G.policeMats.red:G.policeMats.blue]].forEach(([x,m])=>{ const q=new THREE.Mesh(propGeo('luzS',()=>new THREE.BoxGeometry(.42,.16,.26)),m); q.position.set(x,2.2,.55); g.add(q); }); g.userData.variant='svc'; return g;
+}
+function leySpot0(a,c){ const p=G.player.group.position; for(let t=0;t<14;t++){ const an=Math.random()*6.283, d=a+Math.random()*(c-a), x=p.x+Math.cos(an)*d, z=p.z+Math.sin(an)*d; if(Math.abs(x)>MAP_HALF-30||Math.abs(z)>MAP_HALF-30||landSdf(x,z)>-4) continue; const r=resolveBuildingCollision(x,z,2.5); if(Math.hypot(r.x-x,r.z-z)<.05) return {x,z}; } return null; }
+function svcCall(k,x,z,o){ if(LEY.svc.some(u=>u.k===k)) return; const s=leySpot0(60,90); if(!s) return; const g=svcMake(k); g.rotation.order='YXZ'; g.position.set(s.x,0,s.z); G.scene.add(g); LEY.svc.push({k,group:g,state:'chase',x,z,o,t:0,heading:Math.atan2(-(x-s.x),-(z-s.z)),speed:0,stuck:0,avoid:0,avoidH:0,N:[]}); }
+function svcDrive(u,tx,tz,dt,top){
+  const p=u.group.position, dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz); let want=Math.atan2(-dx,-dz); if(u.avoid>0){ u.avoid-=dt; want=u.avoidH; } u.heading+=angDiff(u.heading,want)*Math.min(1,dt*2.6); u.speed+=(Math.min(top,3+d*.8)-u.speed)*Math.min(1,dt*1.5); const nx=p.x-Math.sin(u.heading)*u.speed*dt, nz=p.z-Math.cos(u.heading)*u.speed*dt, r=resolveBuildingCollision(nx,nz,1.6), bl=Math.hypot(r.x-nx,r.z-nz)>.02;
+  p.x=r.x; p.z=r.z; if(bl){ u.stuck+=dt; if(u.stuck>.5){ u.stuck=0; u.avoid=.9; u.avoidH=u.heading+(Math.random()<.5?-1:1)*(1.1+Math.random()*.6); } } else u.stuck=Math.max(0,u.stuck-dt); u.group.rotation.y=u.heading+Math.PI; return d;
+}
+function svcTick(dt){
+  for(let i=LEY.svc.length-1;i>=0;i--){ const u=LEY.svc[i], g=u.group.position, p=G.player.group.position; u.t+=dt; const kill=()=>{ G.scene.remove(u.group); u.N.forEach(n=>G.scene.remove(n.g)); LEY.svc.splice(i,1); }; if(!u.group.parent){ kill(); continue; }
+    if(u.state==='chase'){ const d=svcDrive(u,u.x,u.z,dt,15); if(d<8.5||u.t>26){ if(d>40){ kill(); continue; } u.state='parked'; u.t=0; u.speed=0; [-1,1].forEach(s=>{ const r=resolveBuildingCollision(g.x+Math.cos(u.heading)*1.9*s,g.z-Math.sin(u.heading)*1.9*s,.4); u.N.push(memNpc(u.k==='bom'?'bombero':'paramedica',r.x,r.z)); }); } }
+    else if(u.state==='parked'){ const bom=u.k==='bom'; let near=0; u.N.forEach((n,j)=>{ const a=j*2.4+.6, R=bom?4.2:.9, d=memWalk(n,u.x+Math.cos(a)*R,u.z+Math.sin(a)*R,3.6,dt,.5); if(d<.9){ near++; n.g.rotation.y=Math.atan2(u.x-n.g.position.x,u.z-n.g.position.z); n.rig.pose=bom?'barre':'mesa'; if(bom&&Math.random()<dt*40){ const k=Math.random(), q=n.g.position; emitFx(q.x+(u.x-q.x)*k,1.1+Math.sin(k*3.1)*.5,q.z+(u.z-q.z)*k,1,0xbfe4ff,.7,.4,.5); if(k>.6) emitFx(u.x,.8,u.z,1,0xe8eef2,1.2,.9,2); } } });
+      if(near) u.w=(u.w||0)+dt; if(u.w>(bom?7:4.5)||u.t>22){ if(bom){ const c=u.o&&u.o.userData; if(c&&c.burnt) c.burnT=31; } else if(u.o&&u.o.dead){ u.o.corpseT=.05; } u.state='volver'; u.t=0; u.N.forEach(n=>n.rig.pose=null); } }
+    else { if(u.N.length){ let in0=0; u.N.forEach(n=>{ if(memWalk(n,g.x,g.z,3.8,dt,2)<2.4) in0++; }); if(in0===u.N.length||u.t>7){ u.N.forEach(n=>G.scene.remove(n.g)); u.N=[]; u.t=0; u.hx=g.x*2-p.x; u.hz=g.z*2-p.z; } } else { svcDrive(u,g.x-Math.sin(u.heading)*30,g.z-Math.cos(u.heading)*30,dt,13); if(Math.hypot(g.x-p.x,g.z-p.z)>95||u.t>25) kill(); } }
+  }
+}
+const _svcP=new THREE.Vector3();
+function svcLook(){ // cada segundo: ¿hay fuego o alguien en el piso?
+  if(leyOff()||LEY.svc.length>1) return; const p=G.player.group.position, C=LEY.cd; if(C.bo>0) C.bo--; else { const f=(G.burning||[]).find(g=>{ const u=g.userData; if(!g.parent||!u.burnt||(u.burnT||0)>14) return false; carWorldPos(g,_svcP); return Math.hypot(_svcP.x-p.x,_svcP.z-p.z)<85; }); if(f){ carWorldPos(f,_svcP); C.bo=40; svcCall('bom',_svcP.x,_svcP.z,f); } }
+  if(C.am>0) C.am--; else { let q=null; allPeds(o=>{ if(!q&&o.dead&&o.corpseT>28&&o.corpseT<72&&Math.hypot(o.group.position.x-p.x,o.group.position.z-p.z)<80) q=o; }); if(q){ C.am=50; svcCall('amb',q.group.position.x,q.group.position.z,q); } }
+}
+
+/* ---- la oficial que no se compra ---- */
+function honTick(dt){
+  const H=LEY.hon, p=G.player.group.position; if(!H){ if((LEY.cd.ho=(LEY.cd.ho==null?200:LEY.cd.ho)-dt)>0) return; LEY.cd.ho=20; const b=barrioAt(p.x,p.z); if(!b||!b.detailBuilt||leyOff()||G.vehicle.mounted||evBlocked()||wantedLevel()>0||LEY.caz||HOUR()<7||HOUR()>22) return; const c=evCorner(b,p.x,p.z,14,36); if(!c) return; LEY.hon=Object.assign(memNpc('oficialPrado',c.x,c.z),{t:75}); LEY.cd.ho=620; return; }
+  H.t-=dt; const q=H.g.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(d>9&&d<50) memWalk(H,p.x,p.z,1.9,dt,8); else H.g.rotation.y+=angDiff(H.g.rotation.y,Math.atan2(p.x-q.x,p.z-q.z))*Math.min(1,dt*4); if(H.t<=0||d>85||wantedLevel()>1){ G.scene.remove(H.g); LEY.hon=null; }
+}
+function honMenu(){
+  const N=LEY.hon, L=leyS(), bye=t=>{ closeBiz(); sayBubble(N.g,t,1.95); N.t=Math.min(N.t,5); };
+  openPanel({mini:1,title:'Oficial Prado',sub:L.hon>=3?'TE RESPETA':L.hon>0?'TE OBSERVA':'NO SE COMPRA',info:'Zapatos gastados, chapa brillante. Todos en la comisaría le tienen miedo.',actions:()=>[
+    {name:'💵 Ofrecerle un sobre',desc:'Dicen que nunca aceptó uno.',cost:0,label:'Ofrecer',action:()=>{ L.hon=Math.max(0,L.hon-1); if(L.sob){ addHeat(.8,'intentaste coimear a Prado'); bye('Te avisé una vez. Contra la pared.'); } else { L.sob=1; bye('Guardá eso. La próxima te llevo puesto.'); } }},
+    {name:'🗣️ Decirle la verdad',desc:L.ev.length?'Reconocés: «'+L.ev[L.ev.length-1].t+'».':'No hay nada que confesar hoy.',cost:0,label:'Hablar',disabled:!L.ev.length||L.vd===memDay(),action:()=>{ L.vd=memDay(); L.hon++; leyDrop(L.ev[L.ev.length-1]); fame().a=Math.min(100,fame().a+5); bye(L.hon>=3?'Sos un bandido, Fran. Pero sos el único que me mira a los ojos.':'Eso queda entre vos, yo y tu conciencia.'); saveGame(true); }},
+    {name:'☕ Preguntarle por ella',desc:'Por qué sigue, si nadie la ayuda.',cost:0,label:'Escuchar',action:()=>{ L.hon+=L.pr===memDay()?0:.5; L.pr=memDay(); bye(['Mi viejo era policía. Murió pobre y durmió siempre bien.','Alguien tiene que hacerlo mal pagado y bien hecho.','Porque hay chicos mirando.'][Math.floor(Math.random()*3)]); }},
+    {name:'👋 Seguir',desc:'',cost:0,label:'Chau',action:()=>closeBiz()}]});
+}
+
+/* ---- cazarrecompensas ---- */
+function cazTick(dt){
+  const Z=LEY.caz, p=G.player.group.position; if(!Z){ if((LEY.cd.cz=(LEY.cd.cz==null?120:LEY.cd.cz)-dt)>0) return; LEY.cd.cz=15; const b=barrioAt(p.x,p.z); if((leyF()<5&&inspS().r<2)||!b||!b.detailBuilt||leyOff()||G.vehicle.mounted||evBlocked()||wantedLevel()>0||LEY.hon) return; const c=evCorner(b,p.x,p.z,26,60); if(!c) return; LEY.cd.cz=520;
+    if(Math.random()<.5) LEY.caz=Object.assign(memNpc('cazador',c.x,c.z),{k:'bueno',st:0,t:60}); else cazHunt(c.x,c.z); return; }
+  if(Z.en){ if(!Z.en.alive){ LEY.caz=null; G.stats.caz=(G.stats.caz||0)+1; toast('🎯 Nadie más va a cobrar por vos hoy'); G.player.money+=180; return; } if(Math.hypot(Z.en.group.position.x-p.x,Z.en.group.position.z-p.z)>130){ killSilently(Z.en); LEY.caz=null; } return; }
+  Z.t-=dt; const q=Z.g.position, d=Math.hypot(q.x-p.x,q.z-p.z); if(Z.st===0){ memWalk(Z,p.x,p.z,3,dt,2.6); if(d<4){ Z.st=1; Z.t=26; sayBubble(Z.g,'Tranquilo. Vengo a avisarte.',1.95); } } else if(Z.st===1) Z.g.rotation.y+=angDiff(Z.g.rotation.y,Math.atan2(p.x-q.x,p.z-q.z))*Math.min(1,dt*5); if(Z.t<=0||d>90){ G.scene.remove(Z.g); LEY.caz=null; }
+}
+function cazHunt(x,z){ const en=spawnTypedEnemy(ensureWild(),x,z,'guardiaPesado',{hp:95,dmg:10,speed:4.4,detect:90,attackRange:20,cooldown:1.2,moneyMin:120,moneyMax:200,powerReward:8},{name:'Cazarrecompensas'}); en.state='combat'; en.boundsCenter={x,z}; en.boundsRadius=120; LEY.caz={en}; sayBubble(en.group,'¡Vivo o muerto pagan igual!',2.1); toast('🎯 Un cazarrecompensas viene por vos'); }
+function cazMenu(){
+  const Z=LEY.caz, bye=t=>{ closeBiz(); sayBubble(Z.g,t,1.95); Z.st=2; Z.t=6; };
+  openPanel({mini:1,title:'Amado Ledesma',sub:'CAZARRECOMPENSAS CON MODALES',info:'«Me pagaron por usted. No me gusta el trabajo sin aviso, es de mala educación.»',actions:()=>[
+    {name:'💵 Pagarle más',desc:'Se va y dice que no te encontró.',cost:220,label:'Pagar',action:()=>{ inspS().r=Math.max(0,inspS().r-1); LEY.cd.cz=900; bye('Un placer. Usted no estaba.'); }},
+    {name:'🧉 Compartir un mate',desc:'Le contás tu versión.',cost:0,label:'Convidar',action:()=>{ if(Math.random()<.4+fame().a/160){ LEY.cd.cz=900; fame().a=Math.min(100,fame().a+3); bye('Rico mate. Me vuelvo. Diré que se mudó.'); } else { bye('Rico mate. Pero atrás mío viene uno que no toma.'); LEY.cd.cz=45; } }},
+    {name:'🥊 Resolverlo acá',desc:'Con respeto, pero a las piñas.',cost:0,label:'Pelear',action:()=>{ closeBiz(); const q=Z.g.position, x=q.x, z=q.z; G.scene.remove(Z.g); LEY.caz=null; cazHunt(x,z); }}]});
+}
+
+/* ---- allanamiento con aviso ---- */
+const ESCN=['Nada','Doble fondo en el ropero','Pared falsa','Heladera con pasadizo'];
+function allStart(){ const O=propsOwned().filter(d=>goodsUsed(d,true)>0||pst(d.id).cash>150); if(!O.length) return false; const d=O[Math.floor(Math.random()*O.length)], L=leyS(), t=hasPay('com')?300:190; L.all={id:d.id,t,h:0}; pmsg(hasPay('com')?'👮':L.hon>=3?'🕵️':'📞',hasPay('com')?PAYS.com.n:L.hon>=3?'Número oculto':'Una vecina','Van a allanar '+d.name+'. Tenés '+Math.round(t/60)+' minutos para esconder todo.'); const q=propPos(d); if(q&&!G.waypoint) setNavTarget(q.x,q.z,'Escondé todo: '+d.name); return true; }
+function allTick(dt){
+  const L=leyS(), A=L.all, p=G.player.group.position; if(LEY.av){ const V=LEY.av; V.t-=dt; if(V.t<=0||Math.hypot(V.x-p.x,V.z-p.z)>260){ G.scene.remove(V.g); V.N.forEach(n=>G.scene.remove(n.g)); LEY.av=null; } }
+  if(!A) return; const d=PROPS.find(q=>q.id===A.id); if(!d||!pst(d.id).own){ L.all=null; return; } if(leyOff()&&G.player.jail) return; A.t-=dt; if(A.t<60&&!A.w){ A.w=1; toast('⏱️ Un minuto para el allanamiento'); } if(A.t>0) return; L.all=null; L.ad=memDay(); const s=pst(d.id), lv=plv(d,'esc'), hide=Math.random()<(A.h?.62+lv*.13:lv*.26), q=propPos(d);
+  if(q&&Math.hypot(q.x-p.x,q.z-p.z)<220){ const r=resolveBuildingCollision(q.x+9,q.z+9,2.4), g=makePoliceCar(copStyleAt(q.x,q.z)); g.position.set(r.x,0,r.z); g.rotation.y=.6; G.scene.add(g); LEY.av={g,x:q.x,z:q.z,t:55,N:[memNpc('oficialPrado',r.x+2.4,r.z),memNpc('perito',r.x+2.2,r.z+1.8)]}; }
+  if(hide){ if(L.ev.length) L.ev.pop(); fame().m=Math.min(100,fame().m+3); pmsg('🚔',d.name,'Dieron vuelta todo y no encontraron nada'+(lv?' ('+ESCN[lv].toLowerCase()+')':'')+'. Se fueron pidiendo disculpas.'); }
+  else { let lost=0; for(const k in s.goods) if(CROPS[k]&&CROPS[k].ill&&s.goods[k]>0){ const l=Math.ceil(s.goods[k]*.6); s.goods[k]-=l; lost+=l; } const c=Math.round(s.cash*.4); s.cash-=c; leyEv('droga','secuestro en '+d.name,2,true); pmsg('🚨',d.name,'Allanaron: se llevaron '+(lost?lost+' unidades':'papeles')+(c?' y $'+c:'')+'.'); } saveGame(true);
+}
+function allNear(){ const A=leyS().all; if(!A||A.h||G.vehicle.mounted) return null; const d=PROPS.find(q=>q.id===A.id), q=d&&propPos(d), p=G.player.group.position; return q&&Math.hypot(q.x-p.x,q.z-p.z)<20?q:null; }
+function allHide(){ const A=leyS().all, p=G.player.group.position; leyAct('📦 Escondiendo todo',5,p.x,p.z,4,()=>{ A.h=1; toast('📦 Todo escondido. Que vengan'); saveGame(true); }); }
+function allRoll(){ const L=leyS(); if(L.all||L.ad>=memDay()||leyOff()||evBlocked()) return; if((leyF()>=6||inspS().k>62)&&Math.random()<.35) allStart(); }
+
+/* ---- archivo de pruebas dentro de la comisaría ---- */
+function archBuild(b){
+  LEY.arc=null; if(!b||b.type!=='comisaria'||!G.interior.exitTrigger) return; const E=G.interior.exitTrigger; let B=null,bd=0; for(let i=0;i<260;i++){ const a=Math.random()*6.283, d=5+Math.random()*13, x=E.x+Math.cos(a)*d, z=E.z+Math.sin(a)*d; if(d<=bd) continue; const was=G.interior.active; G.interior.active=true; const r=resolveBuildingCollision(x,z,1.15); G.interior.active=was; if(Math.hypot(r.x-x,r.z-z)<.01&&insideRoom(x,z)){ B={x,z}; bd=d; } } if(!B) return;
+  const g=new THREE.Group(), C=[]; [-.8,.8].forEach(x=>C.push(gBox(.05,1.95,.5,x,.98,0,0x5a616c))); for(let y=0;y<4;y++){ C.push(gBox(1.6,.035,.5,0,.12+y*.58,0,0x737a86)); if(y<3) for(let k=0;k<3;k++){ const c=[0xb08a5a,0xa07c4c,0xbc986a][(y+k)%3]; C.push(gBox(.44,.36,.4,-.5+k*.5,.32+y*.58,0,c),gBox(.46,.07,.42,-.5+k*.5,.5+y*.58,0,0x8a6a42),gBox(.2,.12,.012,-.5+k*.5,.33+y*.58,.206,0xf6f2e4),gBox(.13,.018,.014,-.5+k*.5,.345+y*.58,.21,0xc02020)); } } mm2(C,goodsMat(),g,true); g.position.set(B.x-INTERIOR_ORIGIN.x,0,B.z-INTERIOR_ORIGIN.z); g.rotation.y=Math.atan2(E.x-B.x,E.z-B.z); G.interior.group.add(g); LEY.arc={x:B.x,z:B.z,g};
+}
+const insideRoom=(x,z)=>{ const b=G.interior.bounds; return !b||(x>b.minX&&x<b.maxX&&z>b.minZ&&z<b.maxZ); };
+const arcNear=()=>{ const A=LEY.arc, p=G.player.group.position; return A&&G.interior.active&&!LEY.act&&leyS().ar!==memDay()&&Math.hypot(p.x-A.x,p.z-A.z)<2.4; };
+function arcAct(){ const A=LEY.arc, L=leyS(); leyAct('🗄️ Buscando tu carpeta',5.5,A.x,A.z,3,()=>{ L.ar=memDay(); const n=L.ev.length; L.ev=[]; inspS().k=Math.max(0,inspS().k-35); G.stats.archivo=(G.stats.archivo||0)+1; toast(n?'🗄️ Tu causa quedó vacía':'🗄️ No había nada tuyo. Por las dudas, te llevaste la carpeta'); sfxDomination(); if(!lateNight()&&!dgOn('poli')) addHeat(1.5,'robaste pruebas'); diaAdd('Entré al archivo de la comisaría y salí con mi carpeta bajo el brazo.'); saveGame(true); }); }
+
+/* ---- lo que se puede hacer ahora mismo ---- */
+function leyNear(){
+  const p=G.player.group.position, D=(o,r)=>Math.hypot((o.x!=null?o.x:o.position.x)-p.x,(o.z!=null?o.z:o.position.z)-p.z)<r; if(LEY.act) return null;
+  if(LEY.her&&D(LEY.her.g,2.6)) return {t:' para salvar al policía herido ⚕️',f:herSave}; if(LEY.k9&&D(LEY.k9.a,3.4)&&k9Can()) return {t:' para calmar al perro 🦴',f:k9Calm}; if(LEY.wit&&D(LEY.wit.q.group,2.9)) return {t:' para hablar con el testigo 👁️',f:witMenu};
+  if(LEY.caz&&LEY.caz.st===1&&D(LEY.caz.g,3.4)) return {t:' para hablar con el cazarrecompensas',f:cazMenu}; if(LEY.hon&&D(LEY.hon.g,3)) return {t:' para hablar con la oficial',f:honMenu}; if(allNear()) return {t:' para esconder todo 📦',f:allHide}; const E=LEY.sc; if(E&&E.g&&E.st===1&&D(E,2.9)) return {t:' para llevarte la prueba 🔎',f:escAct}; return null;
+}
+/* cosas de almacén */
+function leyShop(){ const L=leyS(), A=[]; A.push({name:'🧤 Guantes de cuero',desc:L.gn?'Ya tenés un par: no dejás huellas.':'Sin huellas en autos ni cajas.',cost:L.gn?0:25,label:L.gn?'Los tenés':'Comprar',disabled:!!L.gn,action:()=>{ L.gn=1; L.gl=1; toast('🧤 Con guantes no dejás huellas'); saveGame(true); }}); A.push({name:'🦴 Hueso',desc:'Para el perro propio… o el de la policía. Tenés '+L.hu+'.',cost:6,label:'Comprar',disabled:L.hu>=5,action:()=>{ L.hu++; toast('🦴 Huesos: '+L.hu); }}); if(!L.rad) A.push({name:'📻 Radio policial',desc:'Escuchás por dónde vienen los patrulleros.',cost:320,label:'Comprar',action:()=>{ L.rad=1; L.ron=1; toast('📻 Ya escuchás la frecuencia de la policía'); saveGame(true); }}); return A; }
+const comCost=l=>Math.round(l*180*(1+.22*Math.min(8,leyS().up||0))/10)*10;
+function comUse(){ const L=leyS(); L.up=(L.up||0)+1; L.fv=(L.fv||0)+1; if(L.fv>=3&&Math.random()<.4){ L.fv=0; delete pays().com; (G.player.payX||(G.player.payX={})).com=600; setTimeout(()=>pmsg('🗂️','Asuntos Internos','El comisario Rearte quedó suspendido mientras lo investigan.'),5000); leyEv('soplo','Asuntos Internos anotó tu nombre',1); } }
+function leyDay(){ const L=leyS(), D=memDay(), n=L.ev.length; L.ev=L.ev.filter(e=>D-e.d<LEY_DIAS); if(L.ev.length<n) pmsg('🗓️','Tu causa','Prescribi'+(n-L.ev.length>1?'eron '+(n-L.ev.length)+' pruebas':'ó una prueba')+'. Portarse bien también sirve.'); L.up=Math.max(0,(L.up||0)-1); L.fd=Math.max(0,(L.fd||0)-1); L.fv=Math.max(0,(L.fv||0)-1); L.hb={}; }
+function leyFalse(){ const L=leyS(), w=WND(), p=G.player.group.position; if(wantedLevel()<1||L.fc>0||G.player.money<30) return; G.player.money-=30; L.fc=240; L.fd=(L.fd||0)+1; closePhone(); if(Math.random()<.18*(L.fd-1)){ toast('☎️ Reconocieron tu voz'); inspS().k=Math.min(100,inspS().k+6); addHeat(.4); return; } w.heat=Math.max(.05,w.heat-1.4); w.spawnT=24; for(let i=w.units.length-1;i>=0;i--){ const u=w.units[i]; if(u.state==='chase'&&Math.hypot(u.group.position.x-p.x,u.group.position.z-p.z)>26){ G.scene.remove(u.group); w.units.splice(i,1); } } toast('☎️ «'+['Hay un robo en el puerto','Vi un cocodrilo en la fuente','Se escapó un león del circo'][Math.floor(Math.random()*3)]+'». Salieron para allá'); }
+function leySell(){ const f=warFoes().sort((a,b)=>warR(b).s-warR(a).s)[0]; return f||null; }
+function leySellAct(bye){ const L=leyS(), f=leySell(); return {name:'🤫 Vender a un rival',desc:f?'Le contás todo de '+bossOf(f)+'. Tu causa se cierra y el equilibrio cambia.':'No te queda nadie a quien vender.',cost:0,label:L.ven&&memDay()-L.ven<3?'Todavía no':'Declarar',disabled:!f||(L.ven&&memDay()-L.ven<3),action:()=>{ L.ven=memDay(); L.ev=[]; inspS().k=Math.max(0,inspS().k-40); const R=warR(f); R.s=Math.max(10,R.s-22); R.rel-=30; fame().a=Math.max(-100,fame().a-6); warLog('🤫 '+bossOf(f)+' cayó en desgracia por una declaración'); setTimeout(()=>pmsg('🐀',bossOf(f),'Sé quién habló. Dormí con un ojo abierto.'),9000); diaAdd('Hablé con la policía. Vendí a '+bossOf(f)+'.'); bye('Firmá acá. Y acá. Bienvenido al lado aburrido.'); saveGame(true); }}; }
+
+/* ---- la aplicación «Mi causa»: el pizarrón ---- */
+let _causaI='', _causaK='';
+function causaImg(){
+  const L=leyS(), O=G.player.outfit||{}, key=JSON.stringify(L.ev)+memLook(); if(key===_causaK) return _causaI; _causaK=key; const c=document.createElement('canvas'); c.width=640; c.height=560; const q=c.getContext('2d'), R=makeSeededRandom(91); q.fillStyle='#b98a58'; q.fillRect(0,0,640,560); for(let i=0;i<2600;i++){ q.fillStyle=['rgba(90,58,28,.28)','rgba(230,190,140,.3)','rgba(60,38,18,.22)'][i%3]; q.fillRect(R()*640,R()*560,1+R()*3,1+R()*3); } q.strokeStyle='#5c3a1e'; q.lineWidth=18; q.strokeRect(0,0,640,560); q.strokeStyle='rgba(255,220,170,.25)'; q.lineWidth=2; q.strokeRect(10,10,620,540);
+  const pin=(x,y,k)=>{ q.fillStyle='rgba(0,0,0,.35)'; q.beginPath(); q.arc(x+3,y+4,7,0,7); q.fill(); q.fillStyle=k||'#d81e2c'; q.beginPath(); q.arc(x,y,7,0,7); q.fill(); q.fillStyle='rgba(255,255,255,.6)'; q.beginPath(); q.arc(x-2,y-2,2,0,7); q.fill(); }, card=(x,y,w,h,a,f)=>{ q.save(); q.translate(x,y); q.rotate(a); q.shadowColor='rgba(0,0,0,.45)'; q.shadowBlur=9; q.shadowOffsetY=4; q.fillStyle='#f6f2e6'; q.fillRect(-w/2,-h/2,w,h); q.shadowColor='transparent'; f(w,h); q.restore(); }, hand='"Segoe Print","Bradley Hand","Comic Sans MS",cursive', hx=v=>'#'+new THREE.Color(typeof v==='number'?v:0x1a120c).getHexString();
+  const P=[[110,96],[320,84],[530,96],[104,262],[536,262],[110,440],[320,462],[530,440]], E=L.ev.slice(0,8); q.strokeStyle='#c8141e'; q.lineWidth=3; E.forEach((e,i)=>{ const [x,y]=P[i]; q.beginPath(); q.moveTo(320,205); q.quadraticCurveTo((x+320)/2,(y-42+205)/2+26,x,y-48); q.stroke(); });
+  card(320,275,150,180,-.02,(w,h)=>{ q.fillStyle='#9ab0c0'; q.fillRect(-w/2+9,-h/2+9,w-18,h-48); q.save(); q.beginPath(); q.rect(-w/2+9,-h/2+9,w-18,h-48); q.clip(); q.fillStyle='#1c1c22'; q.beginPath(); q.ellipse(0,64,52,38,0,0,7); q.fill(); q.fillStyle='#c98f68'; q.fillRect(-12,6,24,28); q.fillStyle='#dca47c'; q.beginPath(); q.ellipse(0,-16,28,36,0,0,7); q.fill(); q.fillStyle=hx(O.hairC); q.beginPath(); q.ellipse(0,-40,31,21,0,Math.PI,0); q.fill(); q.fillRect(-31,-42,8,20); q.fillRect(23,-42,8,20); if(O.beard){ q.beginPath(); q.ellipse(0,8,25,16,0,0,Math.PI); q.fill(); } q.fillStyle='#1a1614'; [-12,12].forEach(x=>{ q.beginPath(); q.ellipse(x,-17,3.4,3,0,0,7); q.fill(); q.fillRect(x-7,-27,14,3.4); }); q.fillRect(-8,3,16,2.4); q.restore(); q.fillStyle='#8a1018'; q.font='700 23px '+hand; q.textAlign='center'; q.fillText('FRAN',0,h/2-13); }); pin(320,196,'#e8b020');
+  const IC={ huella(){ q.strokeStyle='#2a2a30'; q.lineWidth=2; for(let i=1;i<8;i++){ q.beginPath(); q.ellipse(0,-6+i*.7,i*3.6,i*5,0,.25*(i%3),5.9-.3*(i%2)); q.stroke(); } }, testigo(){ q.fillStyle='#3a4250'; q.beginPath(); q.arc(0,-16,14,0,7); q.fill(); q.beginPath(); q.ellipse(0,22,26,20,0,Math.PI,0); q.fill(); q.fillStyle='#f6d040'; q.font='900 26px Arial'; q.textAlign='center'; q.fillText('?',0,-7); }, bala(){ [[-16,-8,.4],[8,6,-.5],[14,-20,1.1]].forEach(([x,y,a])=>{ q.save(); q.translate(x,y); q.rotate(a); q.fillStyle='#c89a30'; q.fillRect(-4,-11,8,20); q.fillStyle='#8a6418'; q.fillRect(-5,8,10,3); q.fillStyle='#f0d080'; q.fillRect(-2,-9,2,16); q.restore(); }); }, escena(){ q.strokeStyle='#f6f6f0'; q.lineWidth=3; q.beginPath(); q.arc(0,-24,8,0,7); q.moveTo(0,-16); q.lineTo(0,10); q.moveTo(-20,-14); q.lineTo(0,-6); q.lineTo(18,2); q.moveTo(0,10); q.lineTo(-12,30); q.moveTo(0,10); q.lineTo(15,26); q.stroke(); q.fillStyle='#f4cc1c'; q.fillRect(-44,18,88,7); }, soplo(){ q.fillStyle='#f6f6f0'; q.beginPath(); q.ellipse(0,-6,28,19,0,0,7); q.fill(); q.beginPath(); q.moveTo(-10,8); q.lineTo(-18,24); q.lineTo(3,11); q.fill(); q.fillStyle='#2a2a30'; [-12,0,12].forEach(x=>{ q.beginPath(); q.arc(x,-6,3,0,7); q.fill(); }); }, droga(){ q.fillStyle='#a87c4a'; q.fillRect(-26,-20,52,40); q.fillStyle='#8a6236'; q.fillRect(-4,-20,8,40); q.fillStyle='#c02020'; q.font='900 13px Arial'; q.textAlign='center'; q.fillText('PRUEBA',0,34); } };
+  E.forEach((e,i)=>{ const [x,y]=P[i]; card(x,y,122,104,(R()-.5)*.16,(w,h)=>{ q.fillStyle=e.k==='escena'?'#3a3e46':e.k==='huella'?'#e4e8ec':'#aab6be'; q.fillRect(-w/2+7,-h/2+7,w-14,h-40); q.save(); q.beginPath(); q.rect(-w/2+7,-h/2+7,w-14,h-40); q.clip(); q.translate(0,-10); q.scale(.92,.92); IC[e.k](); q.restore(); q.fillStyle='#22242a'; q.textAlign='center'; q.font='700 14px '+hand; q.fillText(PRUK[e.k].n,0,h/2-18); q.font='11px '+hand; q.fillText(e.b.slice(0,18),0,h/2-5); }); pin(x,y-48); });
+  if(!E.length){ q.save(); q.translate(320,470); q.rotate(-.05); q.fillStyle='#f8e870'; q.fillRect(-120,-32,240,60); q.fillStyle='#22242a'; q.font='700 20px '+hand; q.textAlign='center'; q.fillText('Sin pruebas todavía',0,5); q.restore(); }
+  return _causaI=c.toDataURL('image/jpeg',.82);
+}
+function causaApp(){
+  const L=leyS(), f=leyF(), wl=wantedLevel(), D=memDay(), cd=L.fc>0?' ('+Math.ceil(L.fc)+' s)':''; let h='<img class="causaB" src="'+causaImg()+'" alt="El pizarrón de tu causa"><div class="pcard"><b>Tu causa: '+leyWord(f)+'</b>'+phBar(Math.min(1,f/12),f>=6?'#e63946':'#ffd23d')+'<div class="pdim">Si te agarran, suma '+Math.round(f*6)+' segundos de condena. Cada prueba prescribe a los '+LEY_DIAS+' días.</div></div>';
+  if(L.all){ const d=PROPS.find(q=>q.id===L.all.id); h+='<div class="pcard"><b>🚔 Allanamiento en '+(d?d.name:'tu casa')+'</b><div class="pdim">Faltan '+Math.max(0,Math.ceil(L.all.t))+' s. '+(L.all.h?'Ya está todo escondido.':'Andá y escondé todo.')+'</div></div>'; }
+  if(L.ev.length) h+='<div class="pcard">'+L.ev.map(e=>cardRow(PRUK[e.k].e+' '+PRUK[e.k].n+': '+e.t,(LEY_DIAS-(D-e.d))+' d')).join('')+'</div>';
+  h+='<div class="pcard"><b>☎️ Denuncia falsa</b><div class="pdim">Mandás los patrulleros a la otra punta. Si abusás, te reconocen la voz.</div><div class="prow">'+pbtn('leyfal',wl?'Llamar · $30'+cd:'Ahora no te buscan',undefined,undefined,'gold',!wl||L.fc>0||G.player.money<30)+'</div></div>';
+  h+='<div class="pcard"><b>🎒 Tus cosas</b><div class="prow">'+(L.gn?pbtn('leygl',L.gl?'🧤 Guantes puestos':'🧤 Sin guantes'):'')+(L.rad?pbtn('leyra',L.ron?'📻 Radio prendida':'📻 Radio apagada'):'')+'</div><div class="pdim">'+(L.gn&&L.rad?'':'En el almacén venden guantes, huesos y una radio policial. ')+'🦴 Huesos: '+L.hu+'</div></div>'; return h;
+}
+
+/* ---- ciclo ---- */
+function leyTick(dt){
+  actTick(dt); const pl=G.player, L=leyS(); if(L.fc>0) L.fc-=dt; if(pl.jail){ if(LEY.hel) helOff(); if(LEY.k9) k9Off(); return; } allTick(dt); if(G.interior.active){ if(LEY.hel){ LEY.hel.no+=dt; LEY.hel.see=false; if(LEY.hel.no>15) helOff(); } if(LEY.k9) k9Off(); return; }
+  witTick(dt); helTick(dt); trailTick(dt); k9Tick(dt); herTick(dt); novTick(dt); svcTick(dt); honTick(dt); cazTick(dt); escTick(dt); if((LEY.s-=dt)>0) return; LEY.s=1; svcLook(); radioTick(); hbTick(); if((LEY.m=(LEY.m||0)+1)%45===0) allRoll();
+}
+function leyReset(){ if(LEY.hel) helOff(); if(LEY.k9) k9Off(); if(LEY.wit) witEnd(); if(LEY.act){ LEY.act=null; mbar(null); } LEY.tr.length=0; LEY.ht=6; }
+function leyLoad(q){ const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}; q=ob(q); G.player.ley=null; const L=leyS(); ['gn','gl','hu','rad','ron','up','fd','hon','ar','ven','fv','sob','vd','pr','ad'].forEach(k=>{ if(isFinite(q[k])&&q[k]!==null) L[k]=+q[k]; }); L.ev=(Array.isArray(q.ev)?q.ev:[]).filter(e=>e&&PRUK[e.k]&&isFinite(e.w)&&isFinite(e.d)).slice(0,12).map(e=>({k:e.k,t:String(e.t||'').slice(0,60),w:+e.w,d:+e.d,b:String(e.b||'').slice(0,24)})); const A=ob(q.all); if(A.id&&isFinite(A.t)&&PROPS.some(d=>d.id===A.id)) L.all={id:A.id,t:+A.t,h:A.h?1:0,w:A.w?1:0}; }
+
 const PKP=SITES.find(d=>d.id==='parque');
 const PKC=[0xe0322c,0xf6c02a,0x2a7fe0,0x2fb765,0xa04fd8,0xf47b20], RDL=[], RD={on:null,t:0,pov:0,near:null,spin:0};
 const gE=(rx,ry,rz,x,y,z,c)=>{ const g=new THREE.SphereGeometry(1,9,6); g.scale(rx,ry,rz); g.translate(x,y,z); return {geo:g,color:c}; };
@@ -17137,6 +17421,7 @@ const PUPG = {
   caja: {n:'Caja fuerte',   e:'🔐', max:5, desc:'Más capacidad para la plata acumulada.'},
   dep:  {n:'Depósito',      e:'📦', max:5, desc:'Más lugar para mercadería y droga.'},
   seg:  {n:'Seguridad',     e:'📹', max:5, desc:'Cámaras y rejas: menos robos y allanamientos.'},
+  esc:  {n:'Escondites',    e:'🗝️', max:3, desc:'Doble fondo, pared falsa y heladera con pasadizo: en un allanamiento no encuentran nada.'},
   ref:  {n:'Reforma',       e:'🛠️', max:5, desc:'Mejor confort: el alquiler rinde más.'},
   rie:  {n:'Riego automático',e:'💧',max:5, desc:'Los cultivos crecen más rápido.', farm:true},
   inv:  {n:'Invernadero',   e:'🏡', max:3, desc:'+15% de cosecha por nivel. Nivel 1 habilita cultivos ilegales.', farm:true},
@@ -17481,7 +17766,7 @@ const PH_APPS=[
   {id:'msg',e:'💬',n:'Mensajes',c:'#34c759'}, {id:'mem',e:'🧠',n:'Memoria',c:'#6a4fb0'}, {id:'cre',e:'👥',n:'Banda',c:'#b8860b'}, {id:'gue',e:'⚔️',n:'Guerra',c:'#b3202c'}, {id:'per',e:'🐾',n:'Mascotas',c:'#9a6a3a'}, {id:'pes',e:'🎣',n:'Pesca',c:'#1f7fb0'}, {id:'cam',e:'📷',n:'Cámara',c:'#2f8f8a'}, {id:'rad',e:'📻',n:'Radio',c:'#d8367a'}, {id:'fue',e:'🏰',n:'Mi fuerte',c:'#7a3a2a'}, {id:'gol',e:'🏦',n:'Golpes',c:'#8a6a1a'}, {id:'con',e:'💼',n:'Contactos',c:'#3a6ea5'}, {id:'dis',e:'🎭',n:'Disfraces',c:'#6d4c9f'}, {id:'des',e:'🎯',n:'Desafíos',c:'#e0457b'}, {id:'map',e:'🗺️',n:'Mapa',c:'#0a84ff'}, {id:'inm',e:'🏠',n:'Inmobiliaria',c:'#ff9f0a'}, {id:'gra',e:'🌾',n:'Granja',c:'#30b04a'},
   {id:'ban',e:'🏦',n:'Banco',c:'#5e5ce6'}, {id:'dea',e:'🕵️',n:'Dealer',c:'#8e44ad'}, {id:'mer',e:'🥕',n:'Mercado',c:'#e67e22'}, {id:'bol',e:'📈',n:'Bolsa',c:'#16a085'},
   {id:'tax',e:'🚕',n:'Taxi',c:'#f1c40f'}, {id:'new',e:'📰',n:'Noticias',c:'#7f8c8d'}, {id:'lin',e:'🔦',n:'Linterna',c:'#34495e'}, {id:'clm',e:'🌤️',n:'Clima',c:'#2e86de'},
-  {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'aut',e:'🚗',n:'Mi auto',c:'#1d6fb8'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'sal',e:'💪',n:'Salud',c:'#e84393'}, {id:'mar',e:'🏷️',n:'Marcas',c:'#ff9f0a'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
+  {id:'sta',e:'📊',n:'Estado',c:'#c0392b'}, {id:'cal',e:'🧮',n:'Calculadora',c:'#555a63'}, {id:'mot',e:'🏍️',n:'Mi moto',c:'#d63031'}, {id:'aut',e:'🚗',n:'Mi auto',c:'#1d6fb8'}, {id:'cau',e:'📌',n:'Mi causa',c:'#8a5a2c'}, {id:'arm',e:'🔫',n:'Armería',c:'#2d3436'}, {id:'sal',e:'💪',n:'Salud',c:'#e84393'}, {id:'mar',e:'🏷️',n:'Marcas',c:'#ff9f0a'}, {id:'cfg',e:'⚙️',n:'Ajustes',c:'#636e72'},
 ];
 const PH={app:null, iv:null, cal:{d:'0',acc:null,op:null,fresh:true}};
 let _uiInit=false;
@@ -17560,7 +17845,7 @@ const PH_RENDER={
     PROPS.forEach(d=>{ const q=propPos(d); if(q) dst.push({n:PKIND_ICON[d.kind]+' '+d.name,x:q.gx,z:q.gz,p:d.id}); });
     SITES.forEach(d=>dst.push({n:(SITE_ICON[d.id]||'📍')+' '+d.name,x:d.x,z:d.z+14}));
     return '<p class="pdim">El taxi te lleva a cualquier lugar. Tarifa según distancia.</p>'+dst.map((q,i)=>{ const dist=Math.hypot(pp.x-q.x,pp.z-q.z), fee=Math.round(12+dist*.015); return '<div class="pitem"><span>'+q.n+'<br><small class="pdim">'+navDistText(dist)+'</small></span>'+pbtn('taxigo',fmt$(fee),i,fee,'gold',G.player.money<fee)+'</div>'; }).join(''); },
-  per(){ return perApp(); }, pes(){ return fishCard(); }, rad(){ return radApp(); }, aut(){ return autApp(); }, cam(){ return camApp(); }, fue(){ return fueApp(); }, gol(){ return golApp(); }, con(){ return contApp(); }, dis(){ return disgApp(); },
+  per(){ return perApp(); }, pes(){ return fishCard(); }, rad(){ return radApp(); }, aut(){ return autApp(); }, cau(){ return causaApp(); }, cam(){ return camApp(); }, fue(){ return fueApp(); }, gol(){ return golApp(); }, con(){ return contApp(); }, dis(){ return disgApp(); },
   new(){ return frontPage()+newsList().map(t=>'<div class="pmsg"><div>'+t+'</div></div>').join(''); },
   lin(){ return '<div class="pcard center"><div class="pbig">'+(G.torchOn?'🔦 ENCENDIDA':'🔦 Apagada')+'</div><p class="pdim">Ilumina de frente de noche. En moto, el faro se prende solo.</p>'+pbtn('torch',G.torchOn?'Apagar':'Encender','','','gold')+'</div>'; },
   clm(){ const w=G.weather?G.weather.k:0, hr=G.timeOfDay*24, ph=hr<5?'Madrugada':hr<8?'Amanecer':hr<12?'Mañana':hr<15?'Mediodía':hr<19?'Tarde':hr<21?'Atardecer':'Noche';
@@ -18169,7 +18454,7 @@ function animate(){
       sys(updateAllies,dt);
       sys(updatePedestrians,dt);
       G.signalTime = (G.signalTime||0)+dt; sys(updateSignals,dt);
-      sys(updateTraffic,dt); sys(updateRouteTraffic,dt); sys(updateCarFx,dt); sys(updateTrafficCrashes,dt); sys(updateVehHud,dt); sys(carTick2,dt); sys(updateFit,dt);
+      sys(updateTraffic,dt); sys(updateRouteTraffic,dt); sys(updateCarFx,dt); sys(updateTrafficCrashes,dt); sys(updateVehHud,dt); sys(carTick2,dt); sys(leyTick,dt); sys(updateFit,dt);
       sys(updateFeatures,dt);
       sys(updateRouteStreaming,dt); sys(updateMission,dt);
       sys(updateRigs,dt); sys(updateCarWheels,dt);
