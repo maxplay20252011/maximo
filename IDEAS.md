@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (348 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (363 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -589,21 +589,21 @@ Las que tienen ✅ ya están en el juego (348 de 1500). Las demás todavía no. 
 
 ## Los distritos, uno por uno (551 a 600)
 
-551. Barrio Origen: la casa de tu infancia intacta, con marcas de altura en la puerta.
-552. Barrio Origen: mural colectivo que crece con cada logro tuyo.
-553. Barrio Origen: feria de los sábados con regateo.
-554. Barrio Origen: potrero donde los pibes te piden que patees uno.
-555. Barrio Origen: kiosco de Beto, donde siempre se sabe todo primero.
-556. Barrio Norte: embajadas con guardias y recepciones de gala.
-557. Barrio Norte: colegio privado con autos importados a la salida.
-558. Barrio Norte: club de tenis exclusivo donde hay que conseguir invitación.
-559. Barrio Norte: jardines con laberinto de ligustros de noche.
-560. Barrio Norte: mansión abandonada que nadie quiere comprar.
-561. Barrio Sur: fábrica recuperada por los obreros que podés defender.
-562. Barrio Sur: chimeneas que se apagan si hay huelga.
-563. Barrio Sur: canal contaminado que podés sanear y vuelven los patos.
-564. Barrio Sur: desarmadero con laberinto de autos apilados.
-565. Barrio Sur: turnos de fábrica con sirena y mareas de gente.
+551. ✅ Barrio Origen: la casa de tu infancia intacta, con marcas de altura en la puerta.
+552. ✅ Barrio Origen: mural colectivo que crece con cada logro tuyo.
+553. ✅ Barrio Origen: feria de los sábados con regateo.
+554. ✅ Barrio Origen: potrero donde los pibes te piden que patees uno.
+555. ✅ Barrio Origen: kiosco de Beto, donde siempre se sabe todo primero.
+556. ✅ Barrio Norte: embajadas con guardias y recepciones de gala.
+557. ✅ Barrio Norte: colegio privado con autos importados a la salida.
+558. ✅ Barrio Norte: club de tenis exclusivo donde hay que conseguir invitación.
+559. ✅ Barrio Norte: jardines con laberinto de ligustros de noche.
+560. ✅ Barrio Norte: mansión abandonada que nadie quiere comprar.
+561. ✅ Barrio Sur: fábrica recuperada por los obreros que podés defender.
+562. ✅ Barrio Sur: chimeneas que se apagan si hay huelga.
+563. ✅ Barrio Sur: canal contaminado que podés sanear y vuelven los patos.
+564. ✅ Barrio Sur: desarmadero con laberinto de autos apilados.
+565. ✅ Barrio Sur: turnos de fábrica con sirena y mareas de gente.
 566. Barrio Este: calle peatonal con vidrieras animadas y artistas.
 567. Barrio Este: pantallas gigantes que muestran tus fotos.
 568. Barrio Este: galería vieja con locales rarísimos.

@@ -926,3 +926,24 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 855. **Viajar en colectivo sentado:** se espera en la parada, vas del lado de la ventanilla y podés mirar para todos lados, con gente que conversa.
 856. **Taxi con charla:** el chofer pregunta si vas por la corta o por la linda, y contestar puede salirte a favor.
 857. Tarjeta de viajes y máquinas dentro del celular; no agrega ningún botón a la pantalla.
+
+### Ronda 42 · Los distritos, uno por uno: Origen, Norte y Sur
+
+858. **Quince lugares nuevos con manzana propia:** cada barrio les reserva espacio, no se pisan con edificios y salen en el mapa grande, en el minimapa y en el celular.
+859. **Casa de la infancia (Origen):** se entra, se ven las marcas de altura en la pared, hay una caja de zapatos escondida y mates con la abuela.
+860. **Mural de tu imperio:** diez paneles que se van pintando a medida que crecés.
+861. **Feria americana:** se regatea en serio, el precio baja si insistís bien y hay cosas raras para llevarse.
+862. **El potrero:** cinco penales con dirección y altura, arquero que se tira y récord guardado.
+863. **Beto, el que sabe todo:** te cuenta un dato distinto y te lo marca en el mapa.
+864. **Embajada con gala (Norte):** de noche se entra a la fiesta, se charla, se roban tres objetos y se sale caminando. De día, el consulado limpia tu nombre.
+865. **Colegio caro:** a la salida hay autos importados estacionados y sus dueños no están lejos.
+866. **Club de tenis:** se juega por invitación, con partido de verdad contra un rival.
+867. **Laberinto de ligustros:** tiene salida, pasajes y un cofre.
+868. **Mansión en ruinas:** cinco páginas de un diario llevan a la escritura. Si la encontrás, es tuya y se reconstruye.
+869. **Fábrica recuperada (Sur):** se la defiende del desalojo en tres oleadas y después paga todas las semanas.
+870. **Usina:** se puede parar, se corta el humo y hay que decidir de qué lado estás.
+871. **Canal contaminado:** se limpia sacando tambores y cerrando válvulas; cuando queda limpio vuelven los patos.
+872. **Desarmadero gigante:** hay que encontrar las piezas entre pilas de chatarra y venderlas.
+873. **Cambio de turno:** una multitud de obreros entra y sale de la fábrica a su hora.
+874. Pisos con textura de pasto y baldosa, caminos desde la vereda y árboles que no tapan la entrada.
+875. La cámara ya no se mete detrás de las paredes en los interiores nuevos ni en los edificios grandes.
