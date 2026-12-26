@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (527 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (540 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -776,28 +776,28 @@ Las que tienen ✅ ya están en el juego (527 de 1500). Las demás todavía no. 
 726. ✅ Escoba de quince y chinchón, además del truco.
 727. ✅ Truco de a cuatro con señas de verdad.
 728. ✅ Dominó con piezas que golpean la mesa.
-729. Ping pong en la guarida con torneo.
+729. ✅ Ping pong en la guarida con torneo.
 730. Metegol gigante con personas enganchadas.
-731. Sumo inflable en la plaza.
-732. Carrera de embolsados en la fiesta del barrio.
+731. ✅ Sumo inflable en la plaza.
+732. ✅ Carrera de embolsados en la fiesta del barrio.
 733. ✅ Tiro al plato con escopeta.
 734. Paintball entre bandas para arreglar diferencias.
-735. Pista de bici con rampas y trucos.
-736. Parkour cronometrado por los techos.
+735. ✅ Pista de bici con rampas y trucos.
+736. ✅ Parkour cronometrado por los techos.
 737. Esquí y tabla en la isla nevada.
 738. Hockey sobre hielo a las trompadas.
 739. Lucha libre con máscara, apodo y personaje.
 740. ✅ Rodeo de toros mecánicos.
 741. Pesca con mosca en el río de montaña.
-742. Barriletes con batalla de hilos.
-743. Campeonato de asado con jurado insoportable.
-744. Gimnasia en la plaza con el grupo de jubilados.
-745. Yoga que te devuelve calma y puntería.
-746. Remo en equipo siguiendo el bombo.
-747. Carrera de mozos con bandeja.
+742. ✅ Barriletes con batalla de hilos.
+743. ✅ Campeonato de asado con jurado insoportable.
+744. ✅ Gimnasia en la plaza con el grupo de jubilados.
+745. ✅ Yoga que te devuelve calma y puntería.
+746. ✅ Remo en equipo siguiendo el bombo.
+747. ✅ Carrera de mozos con bandeja.
 748. ✅ Pulseada china por celular entre dos dedos.
-749. Olimpíada anual del barrio con todas las pruebas.
-750. Vitrina con cada copa, medalla y foto del momento.
+749. ✅ Olimpíada anual del barrio con todas las pruebas.
+750. ✅ Vitrina con cada copa, medalla y foto del momento.
 
 ## Comida, cuerpo y salud (751 a 800)
 

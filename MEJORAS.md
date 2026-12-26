@@ -1299,3 +1299,26 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1192. En los juegos a caballo ElFran va sentado en la montura y agarra de verdad el taco, el pato y las riendas.
 1193. Arreglado antes de salir: los brazos cruzados, el arco y la escopeta en la cara, y la tiza de la rayuela que no se veía.
 1194. Arreglado antes de salir: la pulseada china podía no terminar nunca. Ahora el pulgar quieto cae al centro y cada zafada cuesta más que la anterior.
+
+## Ronda 54: fiesta del barrio y deportes que faltaban
+
+1195. **Fiesta del Barrio** en Origen: predio nuevo con pista, puestos, guirnaldas que se prenden de noche, mesas, podio y pebetero.
+1196. **Carrera de embolsados** a ritmo: saltás justo al tocar el piso. Los demás tropiezan, y el charco también te tira.
+1197. **Carrera de mozos con bandeja**: cinco copas que se inclinan de verdad, ida y vuelta esquivando charcos.
+1198. **Sumo inflable** contra tres rivales, con panza que rebota y borde de goma.
+1199. **Campeonato de asado** con parrilla de dos lados, fuego que se aviva y un jurado insoportable que opina de todo.
+1200. **La Plaza del Buen Día** en el Mirador: canchita de gimnasia, tarima de yoga, bambú y canteros.
+1201. **Gimnasia con los jubilados**: seguís al profesor, que te cambia el paso sin avisar.
+1202. **Yoga**: cinco posturas con equilibrio y respiración. Si terminás en calma, ese día apuntás mejor.
+1203. **La Tierrita** en el Oeste: pista de bici de tierra con lomos, peralte y tribunas.
+1204. **Trucos en bici**: impulso en el labio, cinco trucos distintos y castigo si caés torcido.
+1205. **Ping pong en la guarida** con la banda y torneo de tres rondas.
+1206. **Batalla de hilos** en la playa: barriletes que se cruzan y cortan el hilo del otro.
+1207. **Remo en equipo** en el Club Náutico: cuatro botes, timonel y bombo que marca la palada.
+1208. **Parkour por los techos** en cada distrito, con ruta armada sobre los edificios reales, medalla y récord.
+1209. **Olimpíada anual del barrio**: diez pruebas en tres días, cuatro barrios, pizarra de medallas y ceremonia en el podio.
+1210. **La vitrina**: mueble nuevo en la guarida con las copas, el medallero y las fotos enmarcadas.
+1211. **Foto del momento**: cuando ganás una copa queda la imagen guardada con el día.
+1212. **Once copas nuevas** para completar la vitrina.
+1213. Cámaras nuevas en los juegos de la fiesta para que ningún rival tape a ElFran.
+1214. Arreglado antes de salir: la pizarra de la olimpíada fallaba si se armaba antes de empezar la partida.
