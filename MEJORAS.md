@@ -1268,3 +1268,34 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1164. Arreglo: el Club Social La Amistad (Oeste) abría por error el otro club. Cada uno volvió a tener su salón.
 1165. Arreglo: el Canal del Sur y el Canal 14 compartían nombre interno y uno tapaba al otro en el mapa.
 1166. Arreglo: en el boxeo del Galpón 9 el cartel decía los botones al revés.
+
+## Ronda 53: juegos de mesa y deportes criollos
+
+1167. **Plaza de los Tableros** en Origen: mesas de piedra, pérgola con glicinas, bancos, faroles y doce vecinos jugando.
+1168. **Ajedrez de verdad**: todas las reglas (enroque, al paso, coronación, tablas) y reloj. Don Anselmo juega fácil, Doña Rosa bien y la Vidente fuerte.
+1169. **Damas** con comida obligada, cadenas y dama voladora, contra el canillita.
+1170. **Generala** completa con cubilete y once casilleros, contra Mimo.
+1171. **Escoba de quince** con Doña Rosa: cartas, oros, siete de oro y setenta.
+1172. **Chinchón** con el camionero: se arma solo el mejor juego y se corta con cinco o menos.
+1173. **Truco de a cuatro** con Don Anselmo de compañero.
+1174. **Señas del truco**: tu compañero te las pasa, vos se las hacés, los otros te las pueden ver y vos las de ellos.
+1175. **Rayuela** hasta el cielo y vuelta: un pie, dos pies y la piedra.
+1176. **Bolita** con choque de verdad entre bolitas, contra el pibe.
+1177. **Figuritas**: álbum de sesenta con los personajes del barrio, paquetes, repetidas y premios por página.
+1178. **Chupi**: se apuestan tres repetidas y la que se da vuelta te la llevás.
+1179. **Cambio de repetidas** con el pibe, distinto cada día.
+1180. **Tatetí** al mejor de cinco.
+1181. **Pulseada china** de pulgares: dos personas en el mismo celular, o vos contra el juego.
+1182. El celular tiene la aplicación **Juegos**: tatetí, damas, generala, álbum y pulgares donde estés.
+1183. **Dominó con golpe**: la ficha cae, tiembla la mesa y suena.
+1184. **Campo de Destrezas** en la estancia La Tranquera: cancha, corral, palenques, tribunas y faroles.
+1185. **Polo** tres contra tres a caballo, con taco, pechada y arcos.
+1186. **Pato** con las seis manijas y el aro con red.
+1187. **Carrera de sortija**: tres pasadas al galope con el palito en la mano.
+1188. **Jineteada**: tres potros que corcovean, ocho segundos, espuelas y campana.
+1189. **Toro mecánico** cada vez más rápido, sobre el inflable.
+1190. **Tiro con arco** con viento y manga que lo marca.
+1191. **Tiro al plato** con escopeta, con platos simples y dobles.
+1192. En los juegos a caballo ElFran va sentado en la montura y agarra de verdad el taco, el pato y las riendas.
+1193. Arreglado antes de salir: los brazos cruzados, el arco y la escopeta en la cara, y la tiza de la rayuela que no se veía.
+1194. Arreglado antes de salir: la pulseada china podía no terminar nunca. Ahora el pulgar quieto cae al centro y cada zafada cuesta más que la anterior.
