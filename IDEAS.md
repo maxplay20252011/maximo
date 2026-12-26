@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (540 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (548 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -754,14 +754,14 @@ Las que tienen ✅ ya están en el juego (540 de 1500). Las demás todavía no. 
 704. ✅ Tenis simple de un toque.
 705. ✅ Vóley de playa en dupla con tu mano derecha.
 706. ✅ Boxeo profesional con carrera hasta el título.
-707. Golf con viento y hoyos que cruzan la ciudad.
+707. ✅ Golf con viento y hoyos que cruzan la ciudad.
 708. ✅ Bowling con bolas raras.
 709. ✅ Bochas con viejos tramposos.
 710. ✅ Carrera de barrio en 5K con gente alentando.
 711. ✅ Maratón de la ciudad por las diez zonas.
 712. ✅ Clavados desde el trampolín con jueces y puntaje.
 713. ✅ Escalada en las Colinas con presas que se rompen.
-714. Pesca submarina con arpón.
+714. ✅ Pesca submarina con arpón.
 715. ✅ Tiro con arco en el campo.
 716. ✅ Polo a caballo.
 717. ✅ Pato, el deporte criollo, a caballo.
@@ -777,18 +777,18 @@ Las que tienen ✅ ya están en el juego (540 de 1500). Las demás todavía no. 
 727. ✅ Truco de a cuatro con señas de verdad.
 728. ✅ Dominó con piezas que golpean la mesa.
 729. ✅ Ping pong en la guarida con torneo.
-730. Metegol gigante con personas enganchadas.
+730. ✅ Metegol gigante con personas enganchadas.
 731. ✅ Sumo inflable en la plaza.
 732. ✅ Carrera de embolsados en la fiesta del barrio.
 733. ✅ Tiro al plato con escopeta.
-734. Paintball entre bandas para arreglar diferencias.
+734. ✅ Paintball entre bandas para arreglar diferencias.
 735. ✅ Pista de bici con rampas y trucos.
 736. ✅ Parkour cronometrado por los techos.
-737. Esquí y tabla en la isla nevada.
-738. Hockey sobre hielo a las trompadas.
-739. Lucha libre con máscara, apodo y personaje.
+737. ✅ Esquí y tabla en la isla nevada.
+738. ✅ Hockey sobre hielo a las trompadas.
+739. ✅ Lucha libre con máscara, apodo y personaje.
 740. ✅ Rodeo de toros mecánicos.
-741. Pesca con mosca en el río de montaña.
+741. ✅ Pesca con mosca en el río de montaña.
 742. ✅ Barriletes con batalla de hilos.
 743. ✅ Campeonato de asado con jurado insoportable.
 744. ✅ Gimnasia en la plaza con el grupo de jubilados.

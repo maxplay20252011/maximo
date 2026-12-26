@@ -1322,3 +1322,22 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1212. **Once copas nuevas** para completar la vitrina.
 1213. Cámaras nuevas en los juegos de la fiesta para que ningún rival tape a ElFran.
 1214. Arreglado antes de salir: la pizarra de la olimpíada fallaba si se armaba antes de empezar la partida.
+
+## Ronda 55 · deportes grandes: golf, arpón, mosca, metegol, paintball, nieve, hockey y lucha
+
+1215. **Golf por la ciudad** en Norte: cinco hoyos en bocacalles, azoteas y el club, con viento, cuatro palos y vidrios que se pagan.
+1216. **El caddie ayuda**: elige palo y dirección simulando el tiro, y marca en la barra la fuerza justa.
+1217. **Pesca con arpón** en el Club Náutico: apnea de verdad, diez especies, peces que escapan y aire que se acaba.
+1218. **Pesca con mosca** en Colinas: arroyo con cascada, vaivén de la línea a ritmo y truchas que pelean.
+1219. **Metegol humano** en el Sur: vecinos atados a los caños, tres rivales cada vez más difíciles.
+1220. **Paintball por equipos** en el Este: campo con reparos, tres contra tres y manchas que quedan pintadas.
+1221. **Esquí** en la Isla Nevada: pista en espiral desde la cumbre, once puertas y tres rivales.
+1222. **Tabla de nieve** con cuatro rampas y cuatro trucos que descuentan tiempo.
+1223. **Hockey sobre hielo** al pie del cerro: tres rivales, arquero, tiros, trabas y peleas a guante limpio.
+1224. **Lucha libre** en el Oeste: elegís máscara, nombre y bando, y subís una escalera de cuatro rivales.
+1225. Llaves, vuelos desde la soga y cuentas de tres con árbitro y público que se enciende.
+1226. **Ocho copas nuevas** para la vitrina.
+1227. Los pinos pegados a la pista del cerro se corrieron: ya no tapan la cámara.
+1228. Cascos y máscaras van pegados a la cabeza aunque el personaje se incline o vuele.
+1229. La pista de hockey y la arena tienen luz propia de noche, sin encandilar.
+1230. Arreglado antes de salir: ElFran nadaba boca arriba con el arpón y los hoyos en azoteas eran imposibles.
