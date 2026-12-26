@@ -1086,3 +1086,51 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 997. Vestíbulo de hotel rehecho, con mostrador, casillero de llaves, sillones y carrito de equipaje.
 998. Piezas de hotel con heladera, sillón, lámpara y mesa.
 999. Arreglado: con la cámara muy pegada a una pared se veía la cabeza de ElFran por dentro.
+
+### Ronda 48: puertas que llevan a otro lado
+
+1000. Lugares nuevos que no ocupan manzana: viven en la pared de un edificio del barrio, con su fachada, su cartel y su puerta. Quince puertas en total.
+1001. Cada puerta busca sola una pared con vereda libre adelante, y siempre cae en la misma.
+1002. Se puede pasar de un interior a otro sin volver a la calle: de la iglesia al campanario, del cementerio a la cripta, del escenario a los camarines.
+1003. Biblioteca Popular Letra Chica (Oeste): estanterías altas, mesas con lámparas verdes y gente leyendo.
+1004. Seis libros que se leen de verdad. Cada uno suma poder la primera vez.
+1005. En uno de los libros hay una pista a lápiz, distinta cada día, que dice qué libro hay que tirar.
+1006. El libro correcto corre el estante del fondo y abre un cuarto secreto con un cofre y un expediente por día.
+1007. La persona que atiende la biblioteca te hace callar si corrés.
+1008. Parroquia Santa Paciencia (Norte): nave con columnas, vitrales que tiñen el piso, bancos y altar.
+1009. Se prenden velas, se deja limosna, se toca el órgano y hay confesionario.
+1010. Campanario con la ciudad entera alrededor y una campana de bronce que se balancea.
+1011. Tocar la campana es cuestión de ritmo: hay que tirar cuando sube. Diez campanadas y la colecta es tuya.
+1012. Cementerio del Reposo (Colinas): lápidas, cipreses, faroles, una fosa recién abierta y quien la cava.
+1013. Lápidas con epitafios para leer, y flores para dejar.
+1014. Seis bóvedas de familia. Cada día hay una sola que quedó entreabierta.
+1015. Adentro, una cripta con cajones apilados y uno que no guarda lo que parece.
+1016. De noche hay niebla, y el ángel de piedra se mueve cuando no lo mirás.
+1017. Matadero Viejo (Sur): reses colgadas que se hamacan cuando pasás entre ellas.
+1018. Alguien con cuchilla patrulla: las reses te tapan de su vista, correr hace ruido y si te ve frena, te mira y te corre.
+1019. Tres cosas escondidas en lugares que cambian cada día abren la cámara de frío.
+1020. Si te agarran tres veces, te sacan a la calle. El aliento se ve por el frío.
+1021. La cámara del matadero esconde la res que justo te tapa.
+1022. Sótano del 13 (Central): una puerta roja que vuelve siempre al mismo sótano, con algo cambiado.
+1023. Cada vuelta mueve sillas, cuadros, luz y sonido. A la cuarta hay sorpresa.
+1024. Altillo de la Nona (Norte): techo a dos aguas, rayo de sol con polvo flotando y palomas que se vuelan.
+1025. Cinco baúles que se abren, cada uno con un recuerdo. Los cinco juntos completan una foto.
+1026. Espejo, ventanita redonda y un caballito que se hamaca.
+1027. Cloacas: un laberinto bajo la ciudad con cuatro bocas, en Central, Este, Oeste y Sur.
+1028. Se entra por un barrio y se sale por otro.
+1029. Se puede bajar aunque te persiga la policía. Si salís por otra boca, te pierden el rastro.
+1030. Un mapa dibujado a mano que se encuentra abajo y después muestra dónde estás.
+1031. Alguien vive ahí: se asoma de lejos y desaparece. Si encontrás su rincón, vende datos y borra tu rastro.
+1032. Ratas que escapan cuando te acercás y agua que corre por el medio.
+1033. La cámara sigue el túnel y nunca queda metida en la pared (probado en todas las celdas, con seis ángulos).
+1034. Radio La Vereda (Este): consola con luces, discos, estudio con vidrio y cartel de AL AIRE.
+1035. Una vez por día te sentás al micrófono y elegís: saludar, desmentir, provocar o cantar. Cada una cambia algo distinto.
+1036. Canal 14 (Costanera): tres decorados de cartón, cámaras, reflectores, tribuna y maquillaje.
+1037. Actuar una toma en cada decorado paga una vez por día.
+1038. Si te buscan, podés esconderte entre los decorados y quedarte quieto mientras la policía revisa.
+1039. Museo de la Ciudad (Central): cuatro muestras que rotan por día: dinosaurio, arte moderno, armaduras y la historia de la ciudad.
+1040. La maqueta de la ciudad pinta de dorado los barrios que ya son tuyos, y el álbum cuelga tus fotos guardadas.
+1041. Carteles para leer en cada pieza, una banana que se come y un cañón que estaba cargado.
+1042. Ver las cuatro muestras te hace socio.
+1043. Teatro: puerta a los camarines, con espejos de luces, percheros y vestuario para disfrazarse.
+1044. Tramoya con palanca: baja un árbol, una luna o un barco sobre el escenario.
