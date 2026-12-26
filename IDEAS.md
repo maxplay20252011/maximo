@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (378 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (388 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -619,16 +619,16 @@ Las que tienen ✅ ya están en el juego (378 de 1500). Las demás todavía no. 
 578. ✅ Barrio Puerto: cantina de marineros con peleas por turno.
 579. ✅ Barrio Puerto: faro que se sube y guía barcos de contrabando.
 580. ✅ Barrio Puerto: niebla espesa con sirenas a lo lejos.
-581. Barrio Colinas: cabañas con chimenea y nieve en invierno.
-582. Barrio Colinas: mina con carros para recorrer en primera persona.
-583. Barrio Colinas: monasterio donde curan sin preguntar.
-584. Barrio Colinas: sendero de los miradores con siete placas.
-585. Barrio Colinas: aguas termales donde los jefes hablan de más.
-586. Barrio Costanera: rambla con músicos, patinadores y barquillos.
-587. Barrio Costanera: guardavidas que te rescatan o te contratan.
-588. Barrio Costanera: surf con olas de distinto tamaño.
-589. Barrio Costanera: acuario con tiburón que tiene nombre.
-590. Barrio Costanera: hotel art déco con piso clausurado.
+581. ✅ Barrio Colinas: cabañas con chimenea y nieve en invierno.
+582. ✅ Barrio Colinas: mina con carros para recorrer en primera persona.
+583. ✅ Barrio Colinas: monasterio donde curan sin preguntar.
+584. ✅ Barrio Colinas: sendero de los miradores con siete placas.
+585. ✅ Barrio Colinas: aguas termales donde los jefes hablan de más.
+586. ✅ Barrio Costanera: rambla con músicos, patinadores y barquillos.
+587. ✅ Barrio Costanera: guardavidas que te rescatan o te contratan.
+588. ✅ Barrio Costanera: surf con olas de distinto tamaño.
+589. ✅ Barrio Costanera: acuario con tiburón que tiene nombre.
+590. ✅ Barrio Costanera: hotel art déco con piso clausurado.
 591. Barrio Mirador: rascacielos con ascensor panorámico y oficinas activas.
 592. Barrio Mirador: helipuerto en altura para llegar a reuniones.
 593. Barrio Mirador: observatorio con telescopio que se usa.

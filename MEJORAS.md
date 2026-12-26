@@ -969,3 +969,27 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 892. Carteles con tres estilos de verdad: esmaltado, neón y madera.
 893. La cámara de los interiores baja cuando queda pegada a una pared, así no mira al piso al entrar.
 894. Un muñeco de ElFran aparece en la cama de la casa de la infancia si lo encargás en el hospital de muñecas.
+
+### Ronda 44 · Los distritos, uno por uno: Colinas y Costanera
+
+895. **Diez lugares nuevos con manzana propia:** cinco en Barrio Colinas y cinco en Barrio Costanera, con su gente y su marca en el mapa.
+896. **Las Cabañas del Humo:** casas de troncos con chimenea que larga humo. Cada doce días llegan cuatro de invierno, con nieve en los techos, en el piso y cayendo del cielo.
+897. **Fogón:** te sentás con los paisanos, asás la comida y la sacás cuando está dorada y te cuentan un secreto del barrio.
+898. **Guerra de nieve:** contra los pibes, atrás de una pared de nieve. Tirás cuando se asoman y te movés para esquivar.
+899. **Muñeco de nieve y cabaña en alquiler:** le ponés una bufanda y podés dormir al lado de la estufa hasta la mañana.
+900. **Mina La Candela:** se recorre en primera persona arriba de un carro, con linterna. Hay que inclinarse para juntar pepitas y frenar en las curvas para no volcar.
+901. **Dos caminos en la mina:** la veta vieja, con más oro, y un lago subterráneo con cristales. Conocer los dos tiene premio.
+902. **Monasterio de San Callado:** te curan sin preguntar y la policía se va de la puerta. Tiene campana, huerta con hierbas, velas y vitrales.
+903. **Sendero de los miradores:** siete placas con la historia de los jefes anteriores; leer cada una abre la vista. Al completar las siete aparece algo.
+904. **Termas del Descanso:** te metés al agua con los jefes y te hacés el dormido para que hablen de más. Si te ven despierto, se callan.
+905. **La Rambla:** piso de ondas blancas y negras, glorieta con trío en vivo, palmeras, bicisenda y patinadores.
+906. **Barquillero con ruleta:** girás, te plantás o seguís.
+907. **Zigzag en patines** entre conos, contra el reloj.
+908. **Guardavidas:** te contratan para tres rescates nadando. Y si estás malherido en el agua, o hace rato que nadás cerca de la playa, te sacan del agua.
+909. **Surf con tres tamaños de ola:** hay que mantenerse en la pared, meterse en el tubo y volar en la cresta. El tamaño del mar cambia todos los días y se guarda el récord de cada ola.
+910. **Acuario Mar Adentro:** túnel de vidrio con peces por los costados y Ramona, la tiburona, que se acuerda de vos si le das de comer.
+911. **Gran Hotel art déco:** hall con piso de damero, recepción y ascensor. El quinto piso está clausurado y las tres pistas para abrir su caja fuerte están en el hall.
+912. **Playa de arena continua** en la costa este de la Costanera, con sombrillas.
+913. **Avisos que no se pisan (en computadora):** cuando aparece una acción, el nombre del arma deja lugar.
+914. **Sin flechas en el medio de los minijuegos:** la ruta amarilla se esconde mientras surfeás, vas en el carro o hacés un rescate.
+915. **Arreglado:** en el mapa grande, el color del mar fuera de las islas no se aplicaba por un nombre repetido en el código.
