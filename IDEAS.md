@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (448 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (481 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -695,31 +695,31 @@ Las que tienen ✅ ya están en el juego (448 de 1500). Las demás todavía no. 
 
 ## Bares y vida nocturna (651 a 700)
 
-651. Dardos con pulso que tiembla según lo que tomaste.
-652. Pool con física real, tizado y apuestas.
-653. Metegol de a dos con gritos.
-654. Pulseada con el camionero invicto.
-655. Karaoke con ritmo en pantalla y público que te tira cosas.
-656. Boliche con baile por ritmo de toques.
-657. Fila en la puerta y patovica que decide según tu ropa.
-658. Zona vip donde se cierran negocios.
-659. Barman que escucha y da la mejor información a las tres de la mañana.
-660. Tragos inventados por vos que después piden otros.
-661. Borrachera con cámara que se balancea y controles tardíos.
-662. Resaca al otro día con lo que hiciste contado por testigos.
-663. Peleas de bar que se contagian de mesa en mesa.
-664. Boxeo clandestino en un galpón, con ranking y apodos.
-665. Dejarte ganar una pelea por plata y bancarte la vergüenza.
-666. Milonga con tango que se baila siguiendo la marca.
-667. Peña folclórica con zamba y pañuelo.
-668. Recital de rock con pogo y salto al público.
-669. Noche de comedia donde elegís remates.
-670. Bingo con señoras muy competitivas.
-671. Casino flotante que solo abre en aguas neutrales.
-672. Póker con caras que hay que leer.
-673. Bar secreto detrás de una heladera, con contraseña que cambia.
-674. Pizzería de madrugada donde se cruzan policías y ladrones en paz.
-675. Puesto de panchos con el mejor chisme de la noche.
+651. ✅ Dardos con pulso que tiembla según lo que tomaste.
+652. ✅ Pool con física real, tizado y apuestas.
+653. ✅ Metegol de a dos con gritos.
+654. ✅ Pulseada con el camionero invicto.
+655. ✅ Karaoke con ritmo en pantalla y público que te tira cosas.
+656. ✅ Boliche con baile por ritmo de toques.
+657. ✅ Fila en la puerta y patovica que decide según tu ropa.
+658. ✅ Zona vip donde se cierran negocios.
+659. ✅ Barman que escucha y da la mejor información a las tres de la mañana.
+660. ✅ Tragos inventados por vos que después piden otros.
+661. ✅ Borrachera con cámara que se balancea y controles tardíos.
+662. ✅ Resaca al otro día con lo que hiciste contado por testigos.
+663. ✅ Peleas de bar que se contagian de mesa en mesa.
+664. ✅ Boxeo clandestino en un galpón, con ranking y apodos.
+665. ✅ Dejarte ganar una pelea por plata y bancarte la vergüenza.
+666. ✅ Milonga con tango que se baila siguiendo la marca.
+667. ✅ Peña folclórica con zamba y pañuelo.
+668. ✅ Recital de rock con pogo y salto al público.
+669. ✅ Noche de comedia donde elegís remates.
+670. ✅ Bingo con señoras muy competitivas.
+671. ✅ Casino flotante que solo abre en aguas neutrales.
+672. ✅ Póker con caras que hay que leer.
+673. ✅ Bar secreto detrás de una heladera, con contraseña que cambia.
+674. ✅ Pizzería de madrugada donde se cruzan policías y ladrones en paz.
+675. ✅ Puesto de panchos con el mejor chisme de la noche.
 676. Taxi compartido con desconocidos de salida.
 677. Artistas de fuego y malabares en los semáforos.
 678. Feria nocturna con luces de colores y comidas del mundo.
@@ -737,14 +737,14 @@ Las que tienen ✅ ya están en el juego (448 de 1500). Las demás todavía no. 
 690. Pista de patinaje sobre ruedas con música retro.
 691. Arcade con cinco maquinitas jugables dentro del juego.
 692. Máquina de peluches que casi siempre pierde.
-693. Rocola donde elegís el tema y cambia el humor del bar.
-694. DJ propio: mezclás dos canciones con dos dedos.
-695. Tatuaje de madrugada que después no recordás.
-696. Apuesta de quién come más empanadas.
-697. Un piano que podés tocar con un toque por nota.
-698. Una cantante misteriosa que aparece un solo día por mes.
-699. Cerrar el bar para vos y tu banda después de una victoria.
-700. La última ronda: a las cinco se prenden las luces y se ve la cara real de todos.
+693. ✅ Rocola donde elegís el tema y cambia el humor del bar.
+694. ✅ DJ propio: mezclás dos canciones con dos dedos.
+695. ✅ Tatuaje de madrugada que después no recordás.
+696. ✅ Apuesta de quién come más empanadas.
+697. ✅ Un piano que podés tocar con un toque por nota.
+698. ✅ Una cantante misteriosa que aparece un solo día por mes.
+699. ✅ Cerrar el bar para vos y tu banda después de una victoria.
+700. ✅ La última ronda: a las cinco se prenden las luces y se ve la cara real de todos.
 
 ## Deportes y juegos (701 a 750)
 

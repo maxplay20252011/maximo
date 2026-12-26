@@ -1178,3 +1178,40 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1083. Corregido: todos los personajes tenían entre 50 y 90 agujeritos en el modelo (manos, brazos, ropa) por donde se veía el fondo. Ahora se tapan al cargarlos.
 1084. Corregido: las manchas en forma de rombo del antebrazo de ElFran eran esos agujeros, con el arma asomando.
 1085. Sonidos propios para tela y papel.
+
+## Ronda 50: bares y noche
+
+1086. Bar "El Último Trago" (Sur), con barra, mesas, rocola y clientela propia.
+1087. Dardos con pulso: cuanto más tomaste, más tiembla la mano.
+1088. Pool con choque de bolas de verdad, tiza y apuestas contra un rival que piensa.
+1089. Metegol de a dos, con gritos de gol.
+1090. Rocola: elegís el tema y cambia el humor del bar.
+1091. Barman que escucha; a las tres de la mañana suelta la mejor información.
+1092. Inventás un trago, le queda nombre y después lo piden otros.
+1093. Borrachera: la cámara se balancea y los controles llegan tarde.
+1094. Resaca al otro día, con testigos que cuentan lo que hiciste.
+1095. Si tomaste demasiado, amanecés con un tatuaje que no recordás.
+1096. Peleas de bar que se contagian de mesa en mesa y terminan solas.
+1097. Después de una victoria podés cerrar el bar para vos y tu banda.
+1098. A las cinco se prenden las luces y se ve la cara real de todos.
+1099. Bar secreto detrás de la heladera, con contraseña que cambia todos los días.
+1100. Póker con caras que hay que leer.
+1101. Boliche Nova (Central): fila, patovica que mira tu ropa y baile por ritmo.
+1102. Zona vip donde se cierran negocios.
+1103. Cabina de DJ: mezclás dos canciones a la vez.
+1104. Club Social Unidos (Este): karaoke con ritmo en pantalla y público que tira tomates.
+1105. Noche de comedia donde elegís los remates.
+1106. Bingo con señoras muy competitivas.
+1107. Galpón 9 (Oeste): boxeo clandestino con ranking y seis rivales con apodo.
+1108. Podés dejarte ganar por plata y bancarte la vergüenza.
+1109. Milonga La Ochava (Norte): tango siguiendo la marca y zamba con pañuelo.
+1110. Piano que se toca con un toque por nota.
+1111. Cantante misteriosa que aparece un solo día por mes.
+1112. Panchos El Rulo (Sur), el puesto con el mejor chisme de la noche.
+1113. Pizzería La Tregua (Central), donde se cruzan policías y ladrones en paz.
+1114. Apuesta de quién come más empanadas: si te apurás, te atragantás.
+1115. Recital en el Galpón Ruido (Puerto), con pogo y salto al público.
+1116. Casino flotante Don Neutro (Puerto), que solo abre en aguas neutrales, con ruleta y carrera de cangrejos.
+1117. Música tocada por instrumentos sintetizados en cada lugar, distinta por local.
+1118. Corregido: los personajes de estos lugares y el de la radio no podían levantar los brazos porque el animador general se los bajaba.
+1119. Más seguro: si un sonido no existe, el juego sigue en silencio en vez de cortarse.
