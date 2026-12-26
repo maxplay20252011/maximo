@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (388 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (398 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -629,16 +629,16 @@ Las que tienen ✅ ya están en el juego (388 de 1500). Las demás todavía no. 
 588. ✅ Barrio Costanera: surf con olas de distinto tamaño.
 589. ✅ Barrio Costanera: acuario con tiburón que tiene nombre.
 590. ✅ Barrio Costanera: hotel art déco con piso clausurado.
-591. Barrio Mirador: rascacielos con ascensor panorámico y oficinas activas.
-592. Barrio Mirador: helipuerto en altura para llegar a reuniones.
-593. Barrio Mirador: observatorio con telescopio que se usa.
-594. Barrio Mirador: limpiavidrios colgados que podés reemplazar para espiar.
-595. Barrio Mirador: bar en la azotea más alta con vista a tus barrios iluminados.
-596. Barrio Central: palacio de gobierno con salón de los pasos perdidos.
-597. Barrio Central: obelisco que se puede subir por dentro.
-598. Barrio Central: teatro antiguo con palcos y fantasma propio.
-599. Barrio Central: manifestaciones que cambian el tránsito.
-600. Barrio Central: la avenida más ancha, que tarda dos semáforos en cruzarse.
+591. ✅ Barrio Mirador: rascacielos con ascensor panorámico y oficinas activas.
+592. ✅ Barrio Mirador: helipuerto en altura para llegar a reuniones.
+593. ✅ Barrio Mirador: observatorio con telescopio que se usa.
+594. ✅ Barrio Mirador: limpiavidrios colgados que podés reemplazar para espiar.
+595. ✅ Barrio Mirador: bar en la azotea más alta con vista a tus barrios iluminados.
+596. ✅ Barrio Central: palacio de gobierno con salón de los pasos perdidos.
+597. ✅ Barrio Central: obelisco que se puede subir por dentro.
+598. ✅ Barrio Central: teatro antiguo con palcos y fantasma propio.
+599. ✅ Barrio Central: manifestaciones que cambian el tránsito.
+600. ✅ Barrio Central: la avenida más ancha, que tarda dos semáforos en cruzarse.
 
 ## Interiores (601 a 650)
 

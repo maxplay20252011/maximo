@@ -993,3 +993,22 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 913. **Avisos que no se pisan (en computadora):** cuando aparece una acción, el nombre del arma deja lugar.
 914. **Sin flechas en el medio de los minijuegos:** la ruta amarilla se esconde mientras surfeás, vas en el carro o hacés un rescate.
 915. **Arreglado:** en el mapa grande, el color del mar fuera de las islas no se aplicaba por un nombre repetido en el código.
+
+### Ronda 45 · Los distritos, uno por uno: Mirador y Central
+
+916. **Seis lugares nuevos:** Torre Cénit, Torre Alba y el Observatorio en Mirador; la avenida, el Palacio de Gobierno y el teatro La Penumbra en Central. Cada uno con su gente y su marca en el mapa.
+917. **Ascensor de vidrio:** subís por afuera de la Torre Cénit mirando la ciudad, a las oficinas, al bar o a la azotea.
+918. **Piso de oficinas:** entrás a fotocopiar la carpeta de la auditoría sin que te enganche el supervisor. También podés escuchar una reunión y servirte un café.
+919. **Bar El Cielo:** abajo ves los diez barrios en miniatura; de noche, los tuyos brillan en dorado.
+920. **Helicóptero a una reunión:** cinco aros con viento, contra el reloj, y aterrizaje en la otra torre. En la reunión elegís cómo negociar.
+921. **Limpiavidrios:** subís y bajás el andamio, limpiás vidrios sucios y espiás dos reuniones.
+922. **Observatorio con telescopio:** seis objetos del cielo para encontrar y enfocar. Si los ves todos, bautizan una estrella con tu nombre.
+923. **La avenida más ancha:** ocupa tres manzanas, con seis carriles, once autos propios, dos semáforos de peatones desfasados, fuentes, kioscos y túneles en las puntas.
+924. **Cruzar bien tiene premio:** si pasás las dos manos con el muñeco en verde sumás poder. Si cruzás en rojo te pueden atropellar.
+925. **Marchas:** a las once y a las seis de la tarde la gente corta una mano de la avenida. Podés sumarte, cantar a ritmo y perder a la policía entre la multitud.
+926. **El obelisco por dentro:** 206 escalones a ritmo, vista con los nombres de los barrios y tu bandera en la punta.
+927. **Palacio de Gobierno:** elegís la ley del día (por ejemplo, descuentos o la avenida peatonal) y dura hasta la medianoche.
+928. **Los pasos del salón:** el piso te muestra un camino, lo repetís de memoria y se abre la caja del ministro.
+929. **Teatro La Penumbra:** de día actuás una escena en el ensayo o subís al palco de honor.
+930. **El fantasma del teatro:** de noche aparece en tres lugares. Si lo mirás bien las tres veces, te deja su máscara.
+931. **Los autos de las calles que cruzan** respetan los semáforos de la avenida y pegan la vuelta si hay marcha.
