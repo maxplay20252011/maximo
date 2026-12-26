@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (481 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (498 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -720,23 +720,23 @@ Las que tienen ✅ ya están en el juego (481 de 1500). Las demás todavía no. 
 673. ✅ Bar secreto detrás de una heladera, con contraseña que cambia.
 674. ✅ Pizzería de madrugada donde se cruzan policías y ladrones en paz.
 675. ✅ Puesto de panchos con el mejor chisme de la noche.
-676. Taxi compartido con desconocidos de salida.
-677. Artistas de fuego y malabares en los semáforos.
-678. Feria nocturna con luces de colores y comidas del mundo.
-679. Autocine con parlante en la ventanilla.
-680. Terrazas con guirnaldas y música tranquila.
-681. Vida distinta por hora: oficinistas, jóvenes, trasnochados y panaderos.
-682. Vendedores de rosas que te ponen en un compromiso.
-683. Desayuno de medialunas al salir del sol.
-684. Partida de dominó eterna en el Puerto.
-685. Concurso de cocteles con agitado por movimiento.
-686. Torneo semanal de pool que se anuncia en el diario.
-687. Fiesta en la playa con fogón y guitarra.
-688. Fiesta privada en mansión, con pileta y secretos.
-689. Fiesta de disfraces donde todos parecen sospechosos.
-690. Pista de patinaje sobre ruedas con música retro.
-691. Arcade con cinco maquinitas jugables dentro del juego.
-692. Máquina de peluches que casi siempre pierde.
+676. ✅ Taxi compartido con desconocidos de salida.
+677. ✅ Artistas de fuego y malabares en los semáforos.
+678. ✅ Feria nocturna con luces de colores y comidas del mundo.
+679. ✅ Autocine con parlante en la ventanilla.
+680. ✅ Terrazas con guirnaldas y música tranquila.
+681. ✅ Vida distinta por hora: oficinistas, jóvenes, trasnochados y panaderos.
+682. ✅ Vendedores de rosas que te ponen en un compromiso.
+683. ✅ Desayuno de medialunas al salir del sol.
+684. ✅ Partida de dominó eterna en el Puerto.
+685. ✅ Concurso de cocteles con agitado por movimiento.
+686. ✅ Torneo semanal de pool que se anuncia en el diario.
+687. ✅ Fiesta en la playa con fogón y guitarra.
+688. ✅ Fiesta privada en mansión, con pileta y secretos.
+689. ✅ Fiesta de disfraces donde todos parecen sospechosos.
+690. ✅ Pista de patinaje sobre ruedas con música retro.
+691. ✅ Arcade con cinco maquinitas jugables dentro del juego.
+692. ✅ Máquina de peluches que casi siempre pierde.
 693. ✅ Rocola donde elegís el tema y cambia el humor del bar.
 694. ✅ DJ propio: mezclás dos canciones con dos dedos.
 695. ✅ Tatuaje de madrugada que después no recordás.

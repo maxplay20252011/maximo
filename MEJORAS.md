@@ -1215,3 +1215,28 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1117. Música tocada por instrumentos sintetizados en cada lugar, distinta por local.
 1118. Corregido: los personajes de estos lugares y el de la radio no podían levantar los brazos porque el animador general se los bajaba.
 1119. Más seguro: si un sonido no existe, el juego sigue en silencio en vez de cortarse.
+
+## Ronda 51: la noche sigue
+
+1120. Taxi compartido: de noche puede subir gente de salida que va para el mismo lado, con charla, pedidos raros y la mitad del viaje pago.
+1121. Artistas del semáforo: salen con la luz roja, hacen malabares y soplan fuego, y se corren con la verde.
+1122. Tres clavas para vos: atajalas en el momento justo mientras el ritmo se acelera.
+1123. Feria de la Luna (Este): ocho puestos de comida del mundo, farolitos de colores y un pasaporte para sellar.
+1124. Reto picante de la feria: soplá a tiempo y aguantá dieciséis segundos.
+1125. Autocine Dos Faros (Mirador): entrás con el auto, colgás el parlante y ves una de tres películas dibujadas cuadro a cuadro.
+1126. La Azotea (Mirador): terraza con guirnaldas, música tranquila, hamaca y telescopio con cuatro cosas para descubrir.
+1127. Concurso de coctelería: agitás con los costados (o sacudiendo el celular) y servís justo en la línea.
+1128. Desayuno de medialunas mirando salir el sol, de 5 a 8; también baja la borrachera.
+1129. La calle cambia por hora: panaderos y repartidores a la mañana temprano, oficina de día, jóvenes de noche y trasnochados a la madrugada.
+1130. La vendedora de rosas te pone en un compromiso delante de alguien.
+1131. Dominó eterno en la cantina del Puerto: la partida sigue donde la dejaste.
+1132. Copa La Blanca: torneo semanal de pool con tres rivales, anunciado en el diario.
+1133. Fogón de la Marejada (Costanera): fuego, malvaviscos en su punto y guitarra para tocar.
+1134. Quinta Los Cipreses (Norte): fiesta en la pileta con concurso de bombas y un escritorio privado con secretos, vigilado.
+1135. En noches alternadas la quinta tiene fiesta de disfraces: nueve sospechosos con máscara, pistas y una sola acusación. Siempre se puede deducir.
+1136. Rodados Retro (Oeste): pista de patines con trompos, estrellas, choques y caídas sentado.
+1137. Fichines Galaxia (Este): cinco maquinitas que se juegan de verdad, con récords y canje de vales.
+1138. Máquina de peluches que casi siempre pierde, con piedad si insistís.
+1139. Charcos de luz de colores y luces reales nocturnas en la feria, el autocine y el fogón.
+1140. Las ventanas de la ciudad vista desde la azotea se aclaran con el amanecer.
+1141. Corregido: los accesorios pegados a las personas (patines, máscaras, galeras) no se liberaban de memoria al salir de un lugar.
