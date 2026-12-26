@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (498 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (512 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -748,27 +748,27 @@ Las que tienen ✅ ya están en el juego (498 de 1500). Las demás todavía no. 
 
 ## Deportes y juegos (701 a 750)
 
-701. Partido de fútbol cinco completo con pases, gambeta y arquero.
-702. Campeonato entre barrios con hinchadas.
-703. Básquet callejero con volcadas exageradas.
-704. Tenis simple de un toque.
-705. Vóley de playa en dupla con tu mano derecha.
-706. Boxeo profesional con carrera hasta el título.
+701. ✅ Partido de fútbol cinco completo con pases, gambeta y arquero.
+702. ✅ Campeonato entre barrios con hinchadas.
+703. ✅ Básquet callejero con volcadas exageradas.
+704. ✅ Tenis simple de un toque.
+705. ✅ Vóley de playa en dupla con tu mano derecha.
+706. ✅ Boxeo profesional con carrera hasta el título.
 707. Golf con viento y hoyos que cruzan la ciudad.
-708. Bowling con bolas raras.
-709. Bochas con viejos tramposos.
-710. Carrera de barrio en 5K con gente alentando.
-711. Maratón de la ciudad por las diez zonas.
-712. Clavados desde el trampolín con jueces y puntaje.
-713. Escalada en las Colinas con presas que se rompen.
+708. ✅ Bowling con bolas raras.
+709. ✅ Bochas con viejos tramposos.
+710. ✅ Carrera de barrio en 5K con gente alentando.
+711. ✅ Maratón de la ciudad por las diez zonas.
+712. ✅ Clavados desde el trampolín con jueces y puntaje.
+713. ✅ Escalada en las Colinas con presas que se rompen.
 714. Pesca submarina con arpón.
 715. Tiro con arco en el campo.
 716. Polo a caballo.
 717. Pato, el deporte criollo, a caballo.
 718. Sortija gaucha a todo galope.
 719. Jineteada con puntaje y campana.
-720. Carrera de galgos de papel en la feria.
-721. Carrera de cucarachas en el fondo de un bar.
+720. ✅ Carrera de galgos de papel en la feria.
+721. ✅ Carrera de cucarachas en el fondo de un bar.
 722. Rayuela, bolita y figuritas con los pibes de la cuadra.
 723. Álbum de figuritas de los personajes del juego, con repetidas para cambiar.
 724. Ajedrez en la plaza con reloj.

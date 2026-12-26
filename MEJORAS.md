@@ -1240,3 +1240,31 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1139. Charcos de luz de colores y luces reales nocturnas en la feria, el autocine y el fogón.
 1140. Las ventanas de la ciudad vista desde la azotea se aclaran con el amanecer.
 1141. Corregido: los accesorios pegados a las personas (patines, máscaras, galeras) no se liberaban de memoria al salir de un lugar.
+
+## Ronda 52: deportes
+
+1142. Polideportivo La Unión (Puerto): fútbol cinco de verdad, con pases, pared, rebotes, arqueros que atajan y compañeros que se desmarcan.
+1143. La gambeta: un cambio de dirección de golpe deja al rival pagando, y la tribuna canta el olé.
+1144. Copa de los Barrios: cuartos, semifinal y final contra los otros distritos, con gol de oro si empatan.
+1145. Tablero electrónico, banderas de cada barrio, bombo e hinchadas que se paran con cada gol.
+1146. La vitrina de La Unión: doce trofeos que solo aparecen si los ganaste.
+1147. Bolos Don Palo (Oeste): cinco cuadros con pinos que chocan entre sí, dirección, fuerza y efecto mientras rueda.
+1148. Cinco bolas raras: la Sandía, la Indecisa, la Siamesa, la Cohete y la clásica. Ninguna va igual.
+1149. Tres chuzas seguidas van a la vitrina, y cada rival tiene algo para decir.
+1150. Natatorio Municipal (Norte): clavados desde tres alturas, con vueltas, giros y entrada al agua.
+1151. Cinco jueces con cartel propio, torneo de la semana y unos alfajores que no son soborno.
+1152. Estadio La Media Luna (Sur): carrera profesional de boxeo contra siete rivales hasta el cinturón.
+1153. Asaltos con campana, rincón para recuperar el aire, cuenta del árbitro y tarjetas si nadie cae.
+1154. El Playón (Oeste): básquet callejero uno contra uno, con amagues, tapones y tiros de lejos.
+1155. Volcadas imposibles: con giro, con mortal o rompiendo el tablero.
+1156. La Pared del Cóndor (Colinas): 17 metros de escalada con presas que se rompen, repisas para descansar, soga y campana arriba.
+1157. Largada Municipal (Central): 5K por las calles contra siete rivales, con gente que alienta, carteles y puestos de agua.
+1158. Maratón de las Diez Zonas: un tramo en cada distrito. Ir a rueda corta el viento y el aliento devuelve el aire.
+1159. Vóley de la Marejada (Costanera): dupla con tu mano derecha. Recibís, te la levanta y rematás.
+1160. Galgos de papel en la Feria de la Luna: la carrera se gana soplando a tiempo.
+1161. Carrera de cucarachas en El Último Trago: la lámpara se corta, y tres puñados de migas para guiar a la tuya.
+1162. Don Aldo hace trampa en las bochas: te distrae y mueve el bochín. Si lo agarrás, paga multa.
+1163. Tenis de un toque: Fran corre solo y vos le pegás.
+1164. Arreglo: el Club Social La Amistad (Oeste) abría por error el otro club. Cada uno volvió a tener su salón.
+1165. Arreglo: el Canal del Sur y el Canal 14 compartían nombre interno y uno tapaba al otro en el mapa.
+1166. Arreglo: en el boxeo del Galpón 9 el cartel decía los botones al revés.
