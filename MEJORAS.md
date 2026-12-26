@@ -1042,3 +1042,47 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 956. Arreglado: adentro, cuando algo acerca la cámara, después se aleja de a poco en vez de saltar.
 957. Arreglado: lámparas colgadas en el medio de las escaleras.
 958. Arreglado: en las peluquerías chicas un sillón y su espejo atravesaban la pared.
+
+### Ronda 47 · Edificios por dentro
+
+959. Ningún barrio tenía hospital ni shopping: el juego los definía pero nunca llegaban a construirse. Ahora hay hospital en Norte, Sur, Colinas, Costanera y Central, y shopping en Este, Costanera, Mirador y Central.
+960. Los edificios nuevos van en terrenos libres y no cambian los de las partidas guardadas.
+961. Hospital con guardia: gente esperando, biombo y tablero de turnos.
+962. En la guardia te atienden y salís con la vida completa.
+963. Podés sacar número. Van por el 67 y te toca el 70.
+964. Sala de rayos con placa que muestra los huesos.
+965. Quirófano con paciente, monitor y una operación donde podés dar una mano (o arruinarla).
+966. Sala de internación con camas, pacientes e historias clínicas para leer.
+967. Escuela con patio, mural, rayuela que se salta y campana que se toca.
+968. Aulas con alumnos en horario de clase, pizarrón donde dibujás y dibujos de los chicos en la pared.
+969. Prueba sorpresa con cuentas: si acertás, sumás poder.
+970. Comisaría con mesa de entradas y calabozo con rejas.
+971. La celda se puede abrir. Si hay un preso, te lo agradece con plata.
+972. Vestuario policial donde te ponés el uniforme.
+973. Máquina de café que a veces se traga la moneda.
+974. Tu afiche de SE BUSCA está en la pared y lo podés arrancar.
+975. Fábrica con cinta transportadora que te arrastra.
+976. Prensas que aplastan las cajas, y también a vos si te subís.
+977. Palanca para frenar la cinta y cajas de repuestos para llevarte.
+978. Estacionamiento con luces que titilan y pasos con eco.
+979. Podés gritar para escuchar el eco o patear un auto y que suene la alarma.
+980. Panadería con horno: el pan crece, se dora y, si te distraés, se quema.
+981. Si sacás el pan en el punto justo, te pagan.
+982. Mesa con canastos de pan en lugar del cubo liso que había.
+983. Supermercado con carrito que se maneja, con envión y golpes contra las góndolas.
+984. Agarrás productos de las góndolas, los ves en el carrito y pagás en la caja.
+985. También podés salir corriendo sin pagar: suena la alarma y viene la policía.
+986. Shopping de tres pisos con escaleras mecánicas que te llevan, para arriba y para abajo.
+987. Fuente con agua en el hall, donde se pide un deseo por día.
+988. Locales de zapatos, relojes, perfumes, discos, remeras y regalos, con vidrieras y maniquíes.
+989. Local de juegos y patio de comidas con tres puestos.
+990. Puestos con toldo en el hall, en lugar de los tres bloques de color que había.
+991. Cine con salas arriba: cortinados, butacas y pantalla grande.
+992. Tres películas hechas con el propio juego: una de pistoleros, una de persecuciones y una de monstruos.
+993. Podés sentarte a ver la película entera; cuando termina empieza la siguiente.
+994. Boletería con alfombra roja, afiches de las tres películas y máquina de pochoclos.
+995. Hotel con piezas ocupadas: huéspedes que duermen, parejas que discuten y mucamas trabajando.
+996. En las piezas podés dormir la siesta, revisar valijas ajenas o pedir una toalla.
+997. Vestíbulo de hotel rehecho, con mostrador, casillero de llaves, sillones y carrito de equipaje.
+998. Piezas de hotel con heladera, sillón, lámpara y mesa.
+999. Arreglado: con la cámara muy pegada a una pared se veía la cabeza de ElFran por dentro.
