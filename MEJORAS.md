@@ -1012,3 +1012,33 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 929. **Teatro La Penumbra:** de día actuás una escena en el ensayo o subís al palco de honor.
 930. **El fantasma del teatro:** de noche aparece en tres lugares. Si lo mirás bien las tres veces, te deja su máscara.
 931. **Los autos de las calles que cruzan** respetan los semáforos de la avenida y pegan la vuelta si hay marcha.
+
+## Ronda 46 · Los interiores viven
+
+932. Por las ventanas de cualquier interior se ve la calle de verdad: la hora, el cielo, los autos y la gente que pasa en ese momento.
+933. Entrás y salís sin pantalla de carga; la ciudad sigue andando del otro lado de la puerta.
+934. Al cerrar la puerta el ruido de la calle baja, y al abrirla vuelve.
+935. La luz del sol entra por las persianas y dibuja rayas en el piso según la hora.
+936. Polvo flotando en los rayos de sol.
+937. Los espejos reflejan de verdad: te ves vos y ves lo que tenés atrás.
+938. En la peluquería te sentás en el sillón y mirás el corte nuevo en el espejo.
+939. Los roperos y las mesas de luz se abren uno por uno, y a veces hay algo adentro.
+940. En el baño podés usar el inodoro y lavarte.
+941. Teles con canales distintos y radios prendidas en las casas.
+942. Te podés sentar en sillones y sofás.
+943. Los clientes entran, esperan, se sientan, comen, pagan y se van.
+944. Los mozos llevan bandejas, y a veces se les cae una.
+945. Podés sentarte a una mesa y pedir comida: te cobra y te cura.
+946. De noche los comercios cierran. Se puede forzar la puerta y adentro está oscuro y vacío.
+947. La caja registradora se puede vaciar.
+948. Si el local es tuyo, lo redecorás: ponés, sacás y pintás, y queda guardado.
+949. La fachada de tus negocios cambia con el nivel: toldo, cartel, pizarra y luces.
+950. Arreglado: ya no atravesás mesas, mostradores ni muebles.
+951. Arreglado: en pizzerías, restaurantes y cafeterías había mesas dibujadas del otro lado de la pared. Ahora todas entran en el local.
+952. Arreglado: góndolas, percheros y vitrinas que tapaban la puerta de entrada.
+953. Arreglado: matones encimados en el mismo punto dentro de los edificios.
+954. Arreglado: la cámara se escapaba del local por el hueco de la puerta.
+955. Arreglado: al llegar arriba o abajo de cualquier escalera la cámara pegaba un salto de más de cinco metros. Ahora acompaña la subida.
+956. Arreglado: adentro, cuando algo acerca la cámara, después se aleja de a poco en vez de saltar.
+957. Arreglado: lámparas colgadas en el medio de las escaleras.
+958. Arreglado: en las peluquerías chicas un sillón y su espejo atravesaban la pared.

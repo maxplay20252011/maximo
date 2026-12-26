@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (398 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (413 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -642,11 +642,11 @@ Las que tienen ✅ ya están en el juego (398 de 1500). Las demás todavía no. 
 
 ## Interiores (601 a 650)
 
-601. Entrar sin pantalla de carga, viendo la calle por la ventana.
-602. Ventanas interiores que muestran la hora y el clima real de afuera.
+601. ✅ Entrar sin pantalla de carga, viendo la calle por la ventana.
+602. ✅ Ventanas interiores que muestran la hora y el clima real de afuera.
 603. Muebles que se rompen, se corren y se usan para trabar puertas.
-604. Heladeras, cajones y roperos que se abren uno por uno.
-605. Baños donde el espejo refleja y el inodoro funciona.
+604. ✅ Heladeras, cajones y roperos que se abren uno por uno.
+605. ✅ Baños donde el espejo refleja y el inodoro funciona.
 606. Hospital completo con guardia, quirófano y salas.
 607. Escuela con aulas, patio y dibujos de los chicos.
 608. Comisaría con calabozo, vestuario y máquina de café.
@@ -660,7 +660,7 @@ Las que tienen ✅ ya están en el juego (398 de 1500). Las demás todavía no. 
 616. Panadería con horno donde se ve el pan levar.
 617. Shopping de tres pisos con escaleras mecánicas.
 618. Supermercado con carrito que se maneja.
-619. Peluquería con espejo donde mirás el cambio en vivo.
+619. ✅ Peluquería con espejo donde mirás el cambio en vivo.
 620. Hotel con pisos, mucamas y habitaciones ocupadas.
 621. Conventillo con patio compartido y ropa tendida.
 622. Departamento de estudiante desordenado y gracioso.
@@ -682,16 +682,16 @@ Las que tienen ✅ ya están en el juego (398 de 1500). Las demás todavía no. 
 638. Lavandería con máquinas girando y una que no lava ropa.
 639. Verdulería con pirámides de fruta que se desarman.
 640. Taller de costura con maniquíes que asustan de noche.
-641. Luz que entra por las persianas y dibuja rayas.
-642. Polvo flotando en los rayos de sol.
-643. Radio o tele encendida en cada casa con contenido distinto.
-644. Clientes sentados, comiendo, pagando y yéndose.
-645. Mozos que llevan bandejas y a veces se les cae una.
-646. Locales que cierran de noche y se pueden forzar.
-647. Local comprado que podés redecorar mueble por mueble.
-648. Diferencia visible entre negocio nivel 1 y nivel 3, con otra fachada.
-649. Escaleras reales entre pisos, sin saltos de cámara.
-650. Ruido de la calle que se apaga al cerrar la puerta.
+641. ✅ Luz que entra por las persianas y dibuja rayas.
+642. ✅ Polvo flotando en los rayos de sol.
+643. ✅ Radio o tele encendida en cada casa con contenido distinto.
+644. ✅ Clientes sentados, comiendo, pagando y yéndose.
+645. ✅ Mozos que llevan bandejas y a veces se les cae una.
+646. ✅ Locales que cierran de noche y se pueden forzar.
+647. ✅ Local comprado que podés redecorar mueble por mueble.
+648. ✅ Diferencia visible entre negocio nivel 1 y nivel 3, con otra fachada.
+649. ✅ Escaleras reales entre pisos, sin saltos de cámara.
+650. ✅ Ruido de la calle que se apaga al cerrar la puerta.
 
 ## Bares y vida nocturna (651 a 700)
 
