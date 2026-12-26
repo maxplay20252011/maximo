@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (436 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (448 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -644,7 +644,7 @@ Las que tienen ✅ ya están en el juego (436 de 1500). Las demás todavía no. 
 
 601. ✅ Entrar sin pantalla de carga, viendo la calle por la ventana.
 602. ✅ Ventanas interiores que muestran la hora y el clima real de afuera.
-603. Muebles que se rompen, se corren y se usan para trabar puertas.
+603. ✅ Muebles que se rompen, se corren y se usan para trabar puertas.
 604. ✅ Heladeras, cajones y roperos que se abren uno por uno.
 605. ✅ Baños donde el espejo refleja y el inodoro funciona.
 606. ✅ Hospital completo con guardia, quirófano y salas.
@@ -663,9 +663,9 @@ Las que tienen ✅ ya están en el juego (436 de 1500). Las demás todavía no. 
 619. ✅ Peluquería con espejo donde mirás el cambio en vivo.
 620. ✅ Hotel con pisos, mucamas y habitaciones ocupadas.
 621. ✅ Conventillo con patio compartido y ropa tendida.
-622. Departamento de estudiante desordenado y gracioso.
-623. Casa de la abuela con mantelitos y caramelos viejos.
-624. Casa de cada jefe decorada según su locura.
+622. ✅ Departamento de estudiante desordenado y gracioso.
+623. ✅ Casa de la abuela con mantelitos y caramelos viejos.
+624. ✅ Casa de cada jefe decorada según su locura.
 625. ✅ Sótanos con humedad y una puerta que no debería estar.
 626. ✅ Altillos con baúles y recuerdos que cuentan historias.
 627. ✅ Cloacas con mapa propio y un habitante misterioso.
@@ -674,14 +674,14 @@ Las que tienen ✅ ya están en el juego (436 de 1500). Las demás todavía no. 
 630. ✅ Canal de televisión con decorados falsos para esconderse.
 631. ✅ Museo con salas que cambian de muestra.
 632. ✅ Acuario por dentro con túnel de vidrio.
-633. Laboratorio clandestino con olores y humo de color.
-634. Joyería con vitrinas que se cierran de golpe.
-635. Tatuador que dibuja en vivo sobre tu brazo.
-636. Bodega de vinos con barriles y pasadizo.
-637. Aeropuerto con check‑in, valijas y duty free.
-638. Lavandería con máquinas girando y una que no lava ropa.
-639. Verdulería con pirámides de fruta que se desarman.
-640. Taller de costura con maniquíes que asustan de noche.
+633. ✅ Laboratorio clandestino con olores y humo de color.
+634. ✅ Joyería con vitrinas que se cierran de golpe.
+635. ✅ Tatuador que dibuja en vivo sobre tu brazo.
+636. ✅ Bodega de vinos con barriles y pasadizo.
+637. ✅ Aeropuerto con check‑in, valijas y duty free.
+638. ✅ Lavandería con máquinas girando y una que no lava ropa.
+639. ✅ Verdulería con pirámides de fruta que se desarman.
+640. ✅ Taller de costura con maniquíes que asustan de noche.
 641. ✅ Luz que entra por las persianas y dibuja rayas.
 642. ✅ Polvo flotando en los rayos de sol.
 643. ✅ Radio o tele encendida en cada casa con contenido distinto.

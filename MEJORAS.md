@@ -1134,3 +1134,47 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1042. Ver las cuatro muestras te hace socio.
 1043. Teatro: puerta a los camarines, con espejos de luces, percheros y vestuario para disfrazarse.
 1044. Tramoya con palanca: baja un árbol, una luna o un barco sobre el escenario.
+
+### Ronda 49: muebles vivos, casas y oficios
+
+1045. Los muebles de los interiores se rompen: a golpes, a tiros o con una granada, y cada uno aguanta según lo que es.
+1046. Los muebles livianos y medianos se empujan caminando contra ellos, con ruido de arrastre. Los pesados tardan más.
+1047. Un mueble corrido contra una puerta la traba: el que viene del otro lado tiene que romperlo para pasar.
+1048. Departamento de estudiantes (Este): ropa apilada, heladera misteriosa, apuntes y consola con el Potrero 98.
+1049. Potrero 98: tres penales con pulso.
+1050. Casa de la Nona (Sur): mantelitos, novela, gato, frasco de caramelos viejos y tres platos que no se pueden rechazar.
+1051. Si volvés cinco días a comer, la Nona te teje una bufanda: +10 de vida máxima.
+1052. Verdulería (Sur) con pirámides de fruta armadas bola por bola.
+1053. Sacar la fruta más linda es un pulso: si fallás, se viene toda abajo y rueda por el local.
+1054. La pirámide caída se puede volver a armar, y te pagan.
+1055. Lavadero (Puerto) con máquinas que giran de verdad y lavan la ropa.
+1056. La última máquina no lava ropa: mete billetes, saca billetes limpios. También sirve para el prontuario.
+1057. Tatuador (Central): seis diseños que se dibujan en vivo sobre tu brazo mientras respirás para no moverte.
+1058. El tatuaje usa la misma piel y los mismos huesos del antebrazo: se dobla con el brazo y queda guardado en la partida.
+1059. Se puede cambiar el color de la tinta o borrarlo.
+1060. Joyería Quilate (Costanera) con seis joyas distintas, a la venta.
+1061. O a robar: las vitrinas se cierran de golpe y hay que meter la mano en el momento justo.
+1062. Si la reja baja con vos adentro, perdés la mitad y salís buscado.
+1063. Bodega (Costanera) con barriles, cava y cata a ciegas.
+1064. Uno de los toneles gira: abre un pasadizo que se camina entero y sale adentro de la joyería.
+1065. Taller de costura (Norte): refuerzo para la campera, disfraz del día y un dobladillo con pulso.
+1066. De noche los maniquíes caminan cuando no los mirás. La luz está al fondo.
+1067. Laboratorio (Oeste): tres frascos, humo de color y un pedido distinto cada día.
+1068. Si mezclás los tres, explota y hay que toser hasta que ventile.
+1069. Casa de Lucas (Norte), con su manera de guardar la plata.
+1070. Casa de Nico (Sur).
+1071. Casa de Tomi (Este), llena de pantallas con código.
+1072. Casa de Lauti (Oeste), con toro mecánico: hay que aguantar para abrir la caja.
+1073. Casa de Rocco (Puerto), armada como la bodega de un barco.
+1074. Casa de Viole (Colinas).
+1075. Casa de Mateo (Costanera): puro cartón, y solo una caja dice la verdad.
+1076. Casa de Bruno (Mirador), con ruleta.
+1077. Casa de Dante (Central), con la ciudad en maqueta y dominó.
+1078. En las nueve hay una prueba para abrir la caja y un reloj: si el jefe vuelve, te saca a la calle.
+1079. Terminal del aeropuerto por dentro: mostrador, valijas, cinta, tablero, duty free y puerta de embarque.
+1080. Control con bandeja y arco: con el fierro encima no pasás.
+1081. Podés aceptar llevar una valija ajena, o agarrar una de la cinta cuando el guardia mira para otro lado.
+1082. Desde la puerta de embarque se sube directo al avión.
+1083. Corregido: todos los personajes tenían entre 50 y 90 agujeritos en el modelo (manos, brazos, ropa) por donde se veía el fondo. Ahora se tapan al cargarlos.
+1084. Corregido: las manchas en forma de rombo del antebrazo de ElFran eran esos agujeros, con el arma asomando.
+1085. Sonidos propios para tela y papel.
