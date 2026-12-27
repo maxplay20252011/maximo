@@ -1,6 +1,6 @@
 # 1500 ideas para ElFran: Imperio de Barrio
 
-Las que tienen ✅ ya están en el juego (548 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
+Las que tienen ✅ ya están en el juego (566 de 1500). Las demás todavía no. El detalle de todo lo hecho se lleva en `MEJORAS.md`.
 
 **Por dónde empezaría yo** (están en la lista, con su número): 1457, 199, 204, 151, 216, 60, 601, 1466, 1202, 1498.
 
@@ -801,14 +801,14 @@ Las que tienen ✅ ya están en el juego (548 de 1500). Las demás todavía no. 
 
 ## Comida, cuerpo y salud (751 a 800)
 
-751. Cocinar con toques: picar, revolver y dar vuelta en el momento justo.
-752. Recetas familiares que te enseña tu madre de a una.
-753. Asado completo con fuego, tiempos y opinólogos.
-754. Mate que se ceba, se comparte y mejora las charlas.
-755. Mate lavado: si cebás mal, te lo dicen.
-756. Comidas por región: pescado en el Puerto, cordero en Colinas, guiso en el Sur.
-757. Efectos lógicos: café para la puntería, fideos para el aguante.
-758. Comer demasiado te deja pesado un rato.
+751. ✅ Cocinar con toques: picar, revolver y dar vuelta en el momento justo.
+752. ✅ Recetas familiares que te enseña tu madre de a una.
+753. ✅ Asado completo con fuego, tiempos y opinólogos.
+754. ✅ Mate que se ceba, se comparte y mejora las charlas.
+755. ✅ Mate lavado: si cebás mal, te lo dicen.
+756. ✅ Comidas por región: pescado en el Puerto, cordero en Colinas, guiso en el Sur.
+757. ✅ Efectos lógicos: café para la puntería, fideos para el aguante.
+758. ✅ Comer demasiado te deja pesado un rato.
 759. Heridas por zona: brazo que tiembla o pierna que renguea.
 760. Vendarse solo en un rincón con animación.
 761. Médico clandestino con métodos dudosos.
@@ -829,19 +829,19 @@ Las que tienen ✅ ya están en el juego (548 de 1500). Las demás todavía no. 
 776. Diente de oro opcional.
 777. Alergia de ElFran a una comida que descubrís jugando.
 778. Embarazo de tu pareja con antojos a las tres de la mañana.
-779. Heladera de la casa que se vacía y se llena con compras.
-780. Mercado con frutas de estación.
-781. Huerta propia que se riega y cosecha.
-782. Gallinas que dan huevos y se escapan.
-783. Dulce casero para regalar y ganar vecinos.
-784. Picada para la banda antes de una guerra, con efecto real.
+779. ✅ Heladera de la casa que se vacía y se llena con compras.
+780. ✅ Mercado con frutas de estación.
+781. ✅ Huerta propia que se riega y cosecha.
+782. ✅ Gallinas que dan huevos y se escapan.
+783. ✅ Dulce casero para regalar y ganar vecinos.
+784. ✅ Picada para la banda antes de una guerra, con efecto real.
 785. Delivery que llega adonde estés, hasta a un techo.
 786. Restaurante de lujo donde no entendés la carta.
 787. Heladería propia donde inventás un gusto y el barrio le pone nombre.
 788. Pizza de cancha que cura más si ganó tu equipo.
-789. Ñoquis del 29 con el billete debajo del plato que trae suerte.
+789. ✅ Ñoquis del 29 con el billete debajo del plato que trae suerte.
 790. Facturas para sobornar a la guardia de la mañana.
-791. Vianda que te da tu madre y no podés rechazar.
+791. ✅ Vianda que te da tu madre y no podés rechazar.
 792. Donar sangre y ganarte al hospital.
 793. Análisis médico en una frase divertida.
 794. Adicción al azúcar con efecto y bajón.
@@ -849,8 +849,8 @@ Las que tienen ✅ ya están en el juego (548 de 1500). Las demás todavía no. 
 796. Congelamiento en la nieve si no llevás abrigo.
 797. Primeros auxilios a desconocidos con un ritmo de toques.
 798. Rehabilitación jugable después de una herida grave.
-799. Libro de recetas ilustrado que se completa.
-800. Mesa familiar donde cada plato abre una conversación.
+799. ✅ Libro de recetas ilustrado que se completa.
+800. ✅ Mesa familiar donde cada plato abre una conversación.
 
 ## Casa, amor y familia (801 a 850)
 

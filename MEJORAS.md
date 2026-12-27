@@ -1341,3 +1341,27 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1228. Cascos y máscaras van pegados a la cabeza aunque el personaje se incline o vuele.
 1229. La pista de hockey y la arena tienen luz propia de noche, sin encandilar.
 1230. Arreglado antes de salir: ElFran nadaba boca arriba con el arpón y los hoyos en azoteas eran imposibles.
+
+## Ronda 56 · la cocina: recetas, huerta, gallinas, mercado y mesa familiar
+
+1231. **Cocinar a mano** en la casa de la infancia: picar, revolver, salar y dar vuelta, cada paso con su punto justo.
+1232. **Diez recetas de tu vieja**, una por día, con hasta tres estrellas según cómo te salen.
+1233. **Libro de recetas ilustrado**: cada hoja se completa con la foto del plato y sus ingredientes.
+1234. **Heladera de verdad**: se abre, muestra lo que hay y la familia la va vaciando de noche.
+1235. **La comida se nota**: café para la puntería, fideos para el aguante, carne para la fuerza, fruta para recuperar vida.
+1236. Comer de más te deja pesado un rato: corrés menos y te cansás antes.
+1237. **Un plato típico por barrio**: diez para probar, del puchero de Origen a las tres arvejas de Mirador.
+1238. **Mercado de Abasto** en el Sur: cinco puestos, regateo con límite y café en la barra.
+1239. La fruta cambia con la estación: frutillas, duraznos, uvas o mandarinas.
+1240. **Huerta** en el patio: seis cuadros que se plantan, se riegan un día tras otro y se cosechan. Si llueve, riega el cielo.
+1241. **Gallinas** que ponen huevos, comen maíz y cada tanto se escapan a la vereda.
+1242. **Asado en familia** con el fuego del concurso y tres opinólogos de la casa.
+1243. **Mate cebado**: temperatura, chorros y ronda. Si está lavado o hervido, te lo dicen.
+1244. Una buena ronda abre charlas largas: ocho historias de la familia.
+1245. **Mesa familiar** bajo la parra: nueve platos, nueve conversaciones y dos respuestas en cada una.
+1246. **Dulce casero** para regalar a los vecinos por la calle y que te cubran más.
+1247. **Ñoquis del 29** con el billete abajo del plato: hasta el día siguiente cobrás un 20 % más.
+1248. **La vianda que no se rechaza**: tu vieja te corta el paso en la puerta y la comés sola cuando te agarra hambre.
+1249. **Picada antes de la guerra** en la guarida: cuanto mejor cortás, más pega y aguanta la banda.
+1250. La app Salud muestra qué efecto te queda y por cuánto tiempo.
+1251. El patio de la casa se rearmó: parra con luces, parrilla de ladrillo, gallinero y espantapájaros.
