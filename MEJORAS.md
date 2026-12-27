@@ -1365,3 +1365,26 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1249. **Picada antes de la guerra** en la guarida: cuanto mejor cortás, más pega y aguanta la banda.
 1250. La app Salud muestra qué efecto te queda y por cuánto tiempo.
 1251. El patio de la casa se rearmó: parra con luces, parrilla de ladrillo, gallinero y espantapájaros.
+
+## Ronda 57 · gente bien dibujada y calles con vida de verdad
+
+1252. **Todas las personas rehechas**: cuerpo, cara, manos y ropa nuevos, con proporciones naturales. Vecinos, enemigos, policías y jefes.
+1253. Codos y rodillas doblan parejo: se terminaron los brazos quebrados y las piernas de palo.
+1254. Peinados, barbas, anteojos, gorras, cascos y boinas que calzan en la cabeza sin que asome el pelo.
+1255. Cada barrio conserva su policía, ahora con uniforme, placa, radio y cinturón.
+1256. **Autos con gente adentro**: quien maneja lleva las manos en el volante, y a veces viaja acompañado.
+1257. **Motos con conductor**: casco integral, manos en el manubrio y pies en los estribos. Algunas llevan a alguien atrás.
+1258. Patrulleros y motos de la policía también llevan agentes a la vista.
+1259. Los vidrios son más claros para que se vea quién va adentro.
+1260. **Parás un auto o una moto en marcha y sacás a quien maneja**: lo tirás al piso, te subís y salís andando, sin forzar la cerradura ni hacer sonar la alarma.
+1261. La persona cae, se levanta y te grita, te corre, te denuncia o huye. Los acompañantes se bajan y escapan.
+1262. Si al que bajás es policía, se levanta con ganas de discutirlo.
+1263. Las motos que dejás tiradas quedan ahí: podés volver a buscarlas.
+1264. **Tránsito con ley**: semáforo en rojo se respeta, se dobla por el carril que corresponde y con guiño, y no se bloquea la esquina.
+1265. Quien dobla a la izquierda deja pasar al de frente, y todos frenan ante peatones.
+1266. Una fila en el semáforo ya no se pasa por la mano contraria. Sólo se rodea lo que está roto o abandonado, y si no viene nadie.
+1267. Luces de freno y guiños en todos los autos y motos.
+1268. **Nada aparece de la nada**: los autos nuevos entran siempre fuera de tu vista y los estacionados se ven desde lejos.
+1269. Los autos ya no saltan de un borde al otro del barrio: siguen por la ruta y los de la ruta entran al barrio.
+1270. La policía viene manejando desde lejos en vez de aparecer en la esquina.
+1271. Más autos por barrio, con un modelo liviano a la distancia para que ande bien en el celular.
