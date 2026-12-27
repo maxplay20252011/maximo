@@ -1388,3 +1388,26 @@ Cada línea es un cambio real que se puede ver o probar en el juego. Se cuenta d
 1269. Los autos ya no saltan de un borde al otro del barrio: siguen por la ruta y los de la ruta entran al barrio.
 1270. La policía viene manejando desde lejos en vez de aparecer en la esquina.
 1271. Más autos por barrio, con un modelo liviano a la distancia para que ande bien en el celular.
+
+### Ronda 58 — distritos con forma propia y calles que llevan a algún lado
+
+1272. **Ningún distrito es cuadrado**: los diez tienen un contorno distinto (Norte en triángulo, Oeste en herradura, Puerto con tres muelles de manzanas, Mirador en diagonal, Central redondeado…).
+1273. **Ninguna calle termina mirando a la nada**: cada calle existe sólo si tiene una manzana al lado, y en la punta sigue por otra calle.
+1274. Las puntas del barrio doblan en curva, con vereda, cordón y raya que acompañan.
+1275. Las rutas entran por una calle de verdad: el asfalto de la ruta y el del barrio se juntan en la esquina, con el arco de bienvenida justo ahí.
+1276. Los autos van de la ruta al distrito y del distrito a la ruta por todas las entradas.
+1277. Cuando a la ruta le faltan autos, los de la avenida que lleva a ella la eligen más.
+1278. En las curvas los autos doblan abierto, sin semáforo en el medio.
+1279. Los caminos a los lugares (parque, cancha, aeropuerto, base…) salen de una esquina del barrio, de frente y sin cruzar la ciudad por arriba de las casas.
+1280. Donde una calle llega a la avenida del borde hay una plazoleta con fuente, glorieta, busto o cantero, y dos bancos.
+1281. Hilera de árboles y ligustros acompañando el contorno de cada distrito.
+1282. Las manzanas que quedaron verdes tienen monte de verdad.
+1283. Edificios, zonas, lugares, faroles, paradas, semáforos y autos estacionados sólo en manzanas y calles que existen.
+1284. Los edificios que caían afuera se mudaron a otra manzana sin cambiar de tipo ni de nombre.
+1285. Las líneas de freno están en el carril que llega a la esquina (antes estaban en el contrario).
+1286. La gente camina sólo por veredas que existen y dobla bien en las esquinas nuevas.
+1287. El minimapa, el mapa grande y el mapa de cada barrio dibujan la forma real y las calles reales.
+1288. **El GPS va por las calles y los caminos** en vez de cortar por el medio del bosque.
+1289. Adornos, contenedores, tambores y alijos escondidos quedan dentro de una manzana, no en el medio de la calle.
+1290. La vía muerta del Puerto corre por afuera de la ciudad, sin cruzar calles.
+1291. Vereda desde la calle hasta los lugares que están afuera del damero (sendero, dársena, faro, rambla).
