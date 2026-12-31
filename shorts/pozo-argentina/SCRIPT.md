@@ -1,4 +1,4 @@
-# Cavás un pozo desde Argentina: ¿dónde salís? (Short, 22 s)
+# Cavás un pozo desde Argentina: ¿dónde salís? (Short, 36 s)
 
 ## Narración
 Cavás un pozo derecho desde tu casa. ¿Dónde salís? Desde Buenos Aires atravesás la corteza, el manto y el núcleo de la Tierra. Y al salir... ¡te ahogás! Aparecés en medio del mar, frente a China. ¿Por qué justo ahí? Porque el punto opuesto cambia sur por norte, y además te corre media vuelta al planeta. Ahora probá desde Córdoba: salís en tierra firme. ¡En plena China! ¿Desde Posadas o Corrientes? Mala suerte: otra vez al agua. En Comodoro Rivadavia ni siquiera es China: salís en Mongolia. ¿Y desde Ushuaia? Más lejos todavía: aparecés en Siberia, cerca del lago Baikal. Comentá tu ciudad y te digo dónde salís. Porque cuando vos… *(enlaza con el principio)*

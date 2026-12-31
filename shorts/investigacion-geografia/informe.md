@@ -31,7 +31,7 @@ Relevado el 31/12/2026 en páginas públicas de YouTube: 83 canales de nicho (de
 | Hallazgo | En el video |
 |---|---|
 | Formato hipótesis | "Cavás un pozo derecho desde tu casa. ¿Dónde salís?" |
-| El país del espectador | Buenos Aires, Córdoba y Ushuaia |
+| El país del espectador | Buenos Aires, Córdoba, Posadas, Comodoro Rivadavia y Ushuaia |
 | Personaje con ojos | Pelota argentina con taladro |
 | Contador | Profundidad en km y capa de la Tierra |
 | Imagen satelital | Globo NASA Blue Marble con nubes y atmósfera |
