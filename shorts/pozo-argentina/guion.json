@@ -1,0 +1,11 @@
+[
+ ["hook", "Cavás un pozo derecho desde tu casa. ¿Dónde salís?", 0.25],
+ ["cavar", "Desde Buenos Aires atravesás la corteza, el manto y el núcleo de la Tierra.", 0.25],
+ ["mar", "Y al salir... ¡te ahogás! Aparecés en medio del mar, frente a China.", 0.35],
+ ["regla", "¿Por qué justo ahí? Porque el punto opuesto cambia sur por norte, y además te corre media vuelta al planeta.", 0.35],
+ ["cordoba", "Ahora probá desde Córdoba: salís en tierra firme. ¡En plena China!", 0.35],
+ ["litoral", "¿Desde Posadas o Corrientes? Mala suerte: otra vez al agua.", 0.35],
+ ["comodoro", "En Comodoro Rivadavia ni siquiera es China: salís en Mongolia.", 0.35],
+ ["ushuaia", "¿Y desde Ushuaia? Más lejos todavía: aparecés en Siberia, cerca del lago Baikal.", 0.4],
+ ["fin", "Comentá tu ciudad y te digo dónde salís. Porque cuando vos", 0.1]
+]

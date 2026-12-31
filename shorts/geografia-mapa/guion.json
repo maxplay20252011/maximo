@@ -1,0 +1,10 @@
+[
+ ["hook", "Tu mapa mental está mal. Te lo demuestro en tres preguntas.", 0.15],
+ ["q1", "Uno. ¿Qué está más al oeste: Santiago de Chile, o Miami?", 2.1],
+ ["a1", "¡Miami! Todo Chile continental queda más al este.", 0.55],
+ ["q2", "Dos. ¿Qué está más al norte: Roma, o Nueva York?", 2.1],
+ ["a2", "¡Roma! Nueva York está casi a la altura de Madrid.", 0.55],
+ ["q3", "Tres. ¿Con qué país tiene Francia su frontera más larga: España, o Brasil?", 2.1],
+ ["a3", "¡Brasil! La Guayana Francesa es Francia, y su borde con Brasil le gana a toda la frontera con España.", 0.45],
+ ["fin", "Comentá cuántas acertaste. Y si fallaste alguna, es porque", 0.1]
+]
