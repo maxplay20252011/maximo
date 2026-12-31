@@ -1,0 +1,11 @@
+{
+  "_doc": "Wilayah tulis agent yang punya hook (scripts/guard_paths.mjs). Path relatif ke projects/<slug>/. Glob: * = satu segmen, ** = banyak segmen. Tiap agent otomatis juga boleh menulis REQUESTS/<agent>__*.md. mc-builder dan mc-keyer tidak memakai hook: kepemilikan shot dijaga build.py (satu pemilik per shot).",
+  "agents": {
+    "formula-analyst": { "own": ["FORMULA.md"],                                    "read": ["refs/**", "<SKILL>/RULES.md"] },
+    "script-writer":   { "own": ["SCRIPT.md"],                                     "read": ["FORMULA.md", "<SKILL>/RULES.md", "<SKILL>/VOICE.md", "<SKILL>/SERIES_LOG.md"] },
+    "sound-designer":  { "own": ["audio/SOUND_PLAN.md", "audio/sfx_raw/**", "audio/mc_sfx/**", "audio/music/**"], "read": ["SCRIPT.md", "STORYBOARD.md", "SHOTLIST.md", "audio/**"] },
+    "packager-qa":     { "own": ["PUBLISH.md", "captions.srt", "QA.md"],           "read": ["**"] }
+  },
+  "director_doc": "Ditulis sutradara (sesi utama), bukan agent: STATE.md, OWNER, CAST.md, SHOTLIST.md, STORYBOARD.md, anim/project.json, anim/autokey.json, anim/KEYING_BRIEF.md, anim/hooks.py, audio/vo.wav, audio/words.json, audio/TIMING.md, audio/build/**, audio/stems/**, assets/skins/**.",
+  "readonly_after_storyboard": ["SCRIPT.md", "CAST.md", "SHOTLIST.md", "STORYBOARD.md", "anim/autokey.json", "audio/vo.wav", "audio/words.json", "audio/TIMING.md", "assets/skins/**"]
+}

@@ -1,0 +1,5 @@
+# Genre phrases (VOICE.md §1b). One phrase per line; n-grams inside a phrase are not counted by overlap_check.mjs.
+# Rule: a phrase goes here only when videos of at least 2 different creators use it, and never a signature line.
+# Add the two sources in a comment after the phrase, e.g.:
+#   but that's not the end of it   # <creator A video id>, <creator B video id>
+# Started empty on 2026-12-01: the reference transcripts (stories/viral-refs) share no 5- or 6-word phrase.
