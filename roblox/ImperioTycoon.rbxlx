@@ -1,0 +1,2196 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2</float>
+      <float name="ClockTime">14</float>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Catalog</string>
+          <string name="Source"><![CDATA[--!strict
+-- Carga todos los negocios de Config/Businesses. Agregar uno = agregar un archivo.
+export type Business = {
+	id: string,
+	order: number,
+	name: string,
+	action: string,
+	progressText: string?,
+	extra: { name: string, cost: number, multiplier: number, cooldown: number }?,
+	color: { number },
+	hireCost: number,
+	mechanic: string,
+	actionSeconds: number,
+	taps: number?,
+	cooldown: number?,
+	stock: number?,
+	customerEvery: number?,
+	tipStock: number?,
+	readyAt: number?,
+	perfectUntil: number?,
+	burnsAfter: number?,
+	perfectBonus: number?,
+}
+
+local list: { Business } = {}
+local byId: { [string]: Business } = {}
+
+for _, module in script.Parent.Config.Businesses:GetChildren() do
+	local business = (require :: any)(module) :: Business
+	assert(byId[business.id] == nil, "id repetido: " .. business.id)
+	table.insert(list, business)
+	byId[business.id] = business
+end
+
+table.sort(list, function(a, b)
+	return a.order < b.order
+end)
+
+return { list = list, byId = byId }
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="4">
+        <Properties>
+          <string name="Name">Config</string>
+        </Properties>
+        <Item class="ModuleScript" referent="5">
+          <Properties>
+            <string name="Name">Balance</string>
+            <string name="Source"><![CDATA[--!strict
+-- Numeros del juego. Los de la primera seccion salen del documento de diseno.
+return {
+	firstIncome = 2,
+	incomeRatio = 1.42,
+	costFactor = 55,
+	costRatio = 1.085,
+	upgradeFactor = 0.08,
+	upgradeRatio = 1.14,
+	freeBusinessUpgradeBase = 25, -- la limonada abre gratis
+	levelBonus = 0.10,
+	doubleAt = { 25, 50 },
+	maxLevel = 50,
+
+	-- Decisiones propias (el documento no las define)
+	tipFactor = 0.5, -- atender a mano con empleado suma este porcentaje de una venta
+	tapInterval = 0.2, -- segundos minimos entre toques validos
+	staffEfficiency = 0.8, -- el empleado rinde 80% de la calidad maxima
+}
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="Folder" referent="6">
+          <Properties>
+            <string name="Name">Businesses</string>
+          </Properties>
+          <Item class="ModuleScript" referent="7">
+            <Properties>
+              <string name="Name">Bakery</string>
+              <string name="Source"><![CDATA[--!strict
+return {
+	id = "bakery", -- NUNCA cambiar: se usa en el guardado
+	order = 3,
+	name = "Panadería",
+	action = "Hornear",
+	color = { 214, 122, 62 },
+	hireCost = 1200,
+	mechanic = "bake",
+	readyAt = 2.5, -- antes de esto esta crudo
+	perfectUntil = 4,
+	burnsAfter = 5.5,
+	perfectBonus = 1.5,
+	actionSeconds = 3.5, -- una horneada paga estos segundos de ingreso
+}
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="8">
+            <Properties>
+              <string name="Name">Kiosk</string>
+              <string name="Source"><![CDATA[--!strict
+return {
+	id = "kiosk", -- NUNCA cambiar: se usa en el guardado
+	order = 2,
+	name = "Kiosco",
+	action = "Reponer",
+	color = { 66, 135, 245 },
+	hireCost = 500,
+	mechanic = "stock",
+	stock = 6, -- unidades en la gondola
+	customerEvery = 2, -- segundos entre clientes
+	tipStock = 2, -- con empleado, reponer con esto o menos da propina
+	actionSeconds = 6, -- base de la propina
+}
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="9">
+            <Properties>
+              <string name="Name">Lemonade</string>
+              <string name="Source"><![CDATA[--!strict
+return {
+	id = "lemonade", -- NUNCA cambiar: se usa en el guardado
+	order = 1,
+	name = "Puesto de limonada",
+	action = "Exprimir",
+	progressText = "Exprimiendo",
+	color = { 255, 214, 64 },
+	hireCost = 280,
+	mechanic = "taps",
+	taps = 3, -- toques por vaso
+	cooldown = 1.5, -- espera hasta el proximo cliente
+	actionSeconds = 3, -- un vaso paga estos segundos de ingreso
+	extra = { name = "Cartel", cost = 30, multiplier = 1.25, cooldown = 0.8 }, -- llegan mas clientes
+}
+]]></string>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Economy</string>
+          <string name="Source"><![CDATA[--!strict
+local Balance = require(script.Parent.Config.Balance)
+
+local Economy = {}
+
+-- Redondea a 2 cifras significativas.
+function Economy.round2(x: number): number
+	if x == 0 then
+		return 0
+	end
+	local exponent = math.floor(math.log10(math.abs(x))) - 1
+	if exponent >= 0 then
+		local scale = 10 ^ exponent
+		return math.floor(x / scale + 0.5) * scale
+	end
+	local scale = 10 ^ -exponent
+	return math.floor(x * scale + 0.5) / scale
+end
+
+function Economy.baseIncome(order: number): number
+	return Economy.round2(Balance.firstIncome * Balance.incomeRatio ^ (order - 1))
+end
+
+function Economy.cost(order: number): number
+	if order <= 1 then
+		return 0
+	end
+	local previous = 0
+	for i = 1, order - 1 do
+		previous += Economy.baseIncome(i)
+	end
+	return Economy.round2(previous * Balance.costFactor * Balance.costRatio ^ (order - 2))
+end
+
+function Economy.income(order: number, level: number): number
+	local income = Economy.baseIncome(order) * (1 + Balance.levelBonus * level)
+	for _, threshold in Balance.doubleAt do
+		if level >= threshold then
+			income *= 2
+		end
+	end
+	return income
+end
+
+function Economy.upgradeCost(order: number, level: number): number
+	local base = Economy.cost(order)
+	if base == 0 then
+		base = Balance.freeBusinessUpgradeBase
+	end
+	local cost = base * Balance.upgradeFactor * Balance.upgradeRatio ^ level
+	return math.max(1, math.floor(cost + 0.5))
+end
+
+-- Cuantos niveles y cuanto cuestan. Con "max" compra lo que alcanza; si no alcanza
+-- ni uno devuelve 0 y el precio del siguiente.
+function Economy.upgradePlan(order: number, level: number, quantity: number | string, cash: number): (number, number)
+	local count, total = 0, 0
+	local wanted = if quantity == "max" then Balance.maxLevel else quantity :: number
+	while count < wanted and level + count < Balance.maxLevel do
+		local cost = Economy.upgradeCost(order, level + count)
+		if quantity == "max" and total + cost > cash then
+			break
+		end
+		total += cost
+		count += 1
+	end
+	if quantity == "max" and count == 0 then
+		return 0, Economy.upgradeCost(order, level)
+	end
+	return count, total
+end
+
+return Economy
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">Format</string>
+          <string name="Source"><![CDATA[--!strict
+local Format = {}
+
+local SUFFIXES = { "", "K", "M", "B", "T", "Qa" }
+
+-- Siempre redondea hacia abajo: nunca mostrar mas plata de la que hay.
+function Format.money(amount: number): string
+	local value = math.max(0, amount)
+	local index = 1
+	while value >= 1000 and index < #SUFFIXES do
+		value /= 1000
+		index += 1
+	end
+	if index == 1 or value >= 100 then
+		return "$" .. tostring(math.floor(value)) .. SUFFIXES[index]
+	end
+	local tenths = math.floor(value * 10 + 1e-6)
+	local text = tostring(tenths // 10)
+	if tenths % 10 ~= 0 then
+		text ..= "." .. tostring(tenths % 10)
+	end
+	return "$" .. text .. SUFFIXES[index]
+end
+
+function Format.rate(perSecond: number): string
+	if perSecond < 100 then
+		local tenths = math.floor(perSecond * 10 + 1e-6)
+		local text = tostring(tenths // 10)
+		if tenths % 10 ~= 0 then
+			text ..= "." .. tostring(tenths % 10)
+		end
+		return "$" .. text .. "/s"
+	end
+	return Format.money(perSecond) .. "/s"
+end
+
+return Format
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">Goals</string>
+          <string name="Source"><![CDATA[--!strict
+-- "Siempre hay un proximo objetivo visible".
+local Balance = require(script.Parent.Config.Balance)
+local Catalog = require(script.Parent.Catalog)
+local Economy = require(script.Parent.Economy)
+
+export type Goal = { kind: string, id: string, cost: number, text: string }
+
+local Goals = {}
+
+local function cheapest(goals: { Goal }): Goal?
+	local best: Goal? = nil
+	for _, goal in goals do
+		if not best or goal.cost < best.cost then
+			best = goal
+		end
+	end
+	return best
+end
+
+function Goals.next(profile: any): Goal?
+	local big: { Goal } = {}
+	for _, def in Catalog.list do
+		local business = profile.businesses[def.id]
+		if not business then
+			local previous = Catalog.list[def.order - 1]
+			if not previous or profile.businesses[previous.id] then
+				table.insert(big, { kind = "open", id = def.id, cost = Economy.cost(def.order), text = "Abrí: " .. def.name })
+			end
+		else
+			if def.extra and not business.extra then
+				local text = "Comprá: " .. def.extra.name
+				table.insert(big, { kind = "extra", id = def.id, cost = def.extra.cost, text = text })
+			end
+			if not business.staff then
+				table.insert(big, { kind = "hire", id = def.id, cost = def.hireCost, text = "Contratá en " .. def.name })
+			end
+		end
+	end
+	if #big > 0 then
+		return cheapest(big)
+	end
+
+	local levels: { Goal } = {}
+	for _, def in Catalog.list do
+		local business = profile.businesses[def.id]
+		if business and business.level < Balance.maxLevel then
+			local target = Balance.maxLevel
+			for _, threshold in Balance.doubleAt do
+				if business.level < threshold then
+					target = threshold
+					break
+				end
+			end
+			table.insert(levels, {
+				kind = "level",
+				id = def.id,
+				cost = Economy.upgradeCost(def.order, business.level),
+				text = `{def.name}: llegá al nivel {target}`,
+			})
+		end
+	end
+	return cheapest(levels)
+end
+
+return Goals
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Net</string>
+          <string name="Source"><![CDATA[--!strict
+-- Los tres remotos del juego. El cliente solo manda (accion, id): nunca montos.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local NAMES = { "Action", "State", "Feedback" }
+
+-- Acciones que acepta el servidor. true = necesita el id de un negocio.
+local ACTIONS: { [string]: boolean } = {
+	ready = false,
+	home = false,
+	open = true,
+	upgrade = true,
+	upgrade10 = true,
+	upgradeMax = true,
+	extra = true,
+	hire = true,
+}
+
+export type Remotes = { Action: RemoteEvent, State: RemoteEvent, Feedback: RemoteEvent }
+
+local Net = {}
+
+function Net.validate(action: any, id: any, isBusiness: (string) -> boolean): boolean
+	if type(action) ~= "string" or ACTIONS[action] == nil then
+		return false
+	end
+	if ACTIONS[action] then
+		return type(id) == "string" and isBusiness(id)
+	end
+	return true
+end
+
+function Net.create(): Remotes
+	local folder = Instance.new("Folder")
+	folder.Name = "Remotes"
+	local remotes = {}
+	for _, name in NAMES do
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = name
+		remote.Parent = folder
+		remotes[name] = remote
+	end
+	folder.Parent = ReplicatedStorage
+	return remotes :: any
+end
+
+function Net.wait(): Remotes
+	local folder = ReplicatedStorage:WaitForChild("Remotes")
+	local remotes = {}
+	for _, name in NAMES do
+		remotes[name] = folder:WaitForChild(name)
+	end
+	return remotes :: any
+end
+
+return Net
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">RateLimiter</string>
+          <string name="Source"><![CDATA[--!strict
+-- Balde de fichas: permite rafagas de `burst` y `rate` pedidos por segundo.
+local RateLimiter = {}
+RateLimiter.__index = RateLimiter
+
+function RateLimiter.new(rate: number, burst: number, clock: () -> number)
+	return setmetatable({ rate = rate, burst = burst, clock = clock, buckets = {} :: { [any]: any } }, RateLimiter)
+end
+
+function RateLimiter.allow(self: any, key: any): boolean
+	local now = self.clock()
+	local bucket = self.buckets[key]
+	if not bucket then
+		bucket = { tokens = self.burst, at = now }
+		self.buckets[key] = bucket
+	end
+	bucket.tokens = math.min(self.burst, bucket.tokens + (now - bucket.at) * self.rate)
+	bucket.at = now
+	if bucket.tokens < 1 then
+		return false
+	end
+	bucket.tokens -= 1
+	return true
+end
+
+function RateLimiter.forget(self: any, key: any)
+	self.buckets[key] = nil
+end
+
+return RateLimiter
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">Rules</string>
+          <string name="Source"><![CDATA[--!strict
+-- Reglas del juego, sin APIs de Roblox. Solo el servidor las ejecuta sobre datos reales.
+local Balance = require(script.Parent.Config.Balance)
+local Catalog = require(script.Parent.Catalog)
+local Economy = require(script.Parent.Economy)
+
+-- Un corte (lag, servidor colgado) nunca paga mas que estos segundos de golpe.
+local MAX_TICK = 5
+
+export type Profile = {
+	version: number,
+	cash: number,
+	lastSeen: number,
+	businesses: { [string]: { level: number, staff: boolean, extra: boolean? } },
+}
+export type Result = { kind: string, amount: number, taps: number? }
+
+local Rules = {}
+
+function Rules.newProfile(): Profile
+	return {
+		version = 1,
+		cash = 0,
+		lastSeen = 0,
+		businesses = { lemonade = { level = 0, staff = false } },
+	}
+end
+
+-- Estado de la sesion que no se guarda (stock, horno, toques).
+function Rules.newRuntime(): any
+	return { lastTick = nil, businesses = {} }
+end
+
+local function stateOf(runtime: any, def: any): any
+	local state = runtime.businesses[def.id]
+	if not state then
+		state = { stock = def.stock, taps = 0 }
+		runtime.businesses[def.id] = state
+	end
+	return state
+end
+
+function Rules.open(profile: Profile, runtime: any, id: string, now: number): (boolean, string?)
+	local def = Catalog.byId[id]
+	if not def then
+		return false, "unknown"
+	end
+	if profile.businesses[id] then
+		return false, "already"
+	end
+	local previous = Catalog.list[def.order - 1]
+	if previous and not profile.businesses[previous.id] then
+		return false, "locked"
+	end
+	local cost = Economy.cost(def.order)
+	if profile.cash < cost then
+		return false, "money"
+	end
+	profile.cash -= cost
+	profile.businesses[id] = { level = 0, staff = false }
+	local state = stateOf(runtime, def)
+	if def.customerEvery then
+		state.nextCustomerAt = now + def.customerEvery
+	end
+	return true, nil
+end
+
+-- quantity: 1, 10 (todo o nada) o "max" (lo que alcance).
+function Rules.upgrade(profile: Profile, id: string, quantity: (number | string)?): (boolean, string?)
+	local def = Catalog.byId[id]
+	if not def then
+		return false, "unknown"
+	end
+	local business = profile.businesses[id]
+	if not business then
+		return false, "closed"
+	end
+	if business.level >= Balance.maxLevel then
+		return false, "max"
+	end
+	local count, cost = Economy.upgradePlan(def.order, business.level, quantity or 1, profile.cash)
+	if count == 0 or profile.cash < cost then
+		return false, "money"
+	end
+	profile.cash -= cost
+	business.level += count
+	return true, nil
+end
+
+-- Compra unica propia de algunos negocios (el cartel de la limonada).
+function Rules.buyExtra(profile: Profile, id: string): (boolean, string?)
+	local def = Catalog.byId[id]
+	if not def or not def.extra then
+		return false, "unknown"
+	end
+	local business = profile.businesses[id]
+	if not business then
+		return false, "closed"
+	end
+	if business.extra then
+		return false, "already"
+	end
+	if profile.cash < def.extra.cost then
+		return false, "money"
+	end
+	profile.cash -= def.extra.cost
+	business.extra = true
+	return true, nil
+end
+
+function Rules.hire(profile: Profile, id: string): (boolean, string?)
+	local def = Catalog.byId[id]
+	if not def then
+		return false, "unknown"
+	end
+	local business = profile.businesses[id]
+	if not business then
+		return false, "closed"
+	end
+	if business.staff then
+		return false, "already"
+	end
+	if profile.cash < def.hireCost then
+		return false, "money"
+	end
+	profile.cash -= def.hireCost
+	business.staff = true
+	return true, nil
+end
+
+-- Ingreso base del negocio, con nivel y compra unica.
+function Rules.income(def: any, business: any): number
+	local income = Economy.income(def.order, business.level)
+	if business.extra and def.extra then
+		income *= def.extra.multiplier
+	end
+	return income
+end
+
+-- El empleado trabaja a un porcentaje de la mejor calidad posible del negocio.
+function Rules.staffRate(def: any, business: any): number
+	return Rules.income(def, business) * Balance.staffEfficiency * (def.perfectBonus or 1)
+end
+
+-- Lo que gana por segundo sin tocar nada (solo negocios con empleado).
+function Rules.perSecond(profile: Profile): number
+	local total = 0
+	for _, def in Catalog.list do
+		local business = profile.businesses[def.id]
+		if business and business.staff then
+			total += Rules.staffRate(def, business)
+		end
+	end
+	return total
+end
+
+local function result(kind: string, amount: number?): Result
+	return { kind = kind, amount = amount or 0 }
+end
+
+-- El jugador acciono un puesto.
+function Rules.interact(profile: Profile, runtime: any, id: string, now: number): Result
+	local def = Catalog.byId[id]
+	local business = def and profile.businesses[id]
+	if not def or not business then
+		return result("invalid")
+	end
+	local state = stateOf(runtime, def)
+	local income = Rules.income(def, business)
+	local share = if business.staff then Balance.tipFactor else 1
+	local payKind = if business.staff then "tip" else nil
+
+	local function pay(kind: string, amount: number): Result
+		profile.cash += amount
+		return result(payKind or kind, amount)
+	end
+
+	if def.mechanic == "taps" then
+		if (state.readyAt and now < state.readyAt) or (state.lastTapAt and now - state.lastTapAt < Balance.tapInterval - 1e-6) then
+			return result("wait")
+		end
+		state.lastTapAt = now
+		state.taps += 1
+		if state.taps < (def.taps :: number) then
+			local progress = result("progress")
+			progress.taps = state.taps
+			return progress
+		end
+		state.taps = 0
+		local cooldown = if business.extra and def.extra then def.extra.cooldown else def.cooldown :: number
+		state.readyAt = now + cooldown
+		return pay("sale", income * def.actionSeconds * share)
+	elseif def.mechanic == "stock" then
+		local limit = if business.staff then def.tipStock :: number else (def.stock :: number) - 1
+		if state.stock > limit then
+			return result("wait")
+		end
+		state.stock = def.stock
+		if business.staff then
+			return pay("tip", income * def.actionSeconds * share)
+		end
+		return result("restock")
+	else
+		if not state.bakeStartedAt then
+			state.bakeStartedAt = now
+			return result("bake_start")
+		end
+		local elapsed = now - state.bakeStartedAt
+		if elapsed < (def.readyAt :: number) then
+			return result("early")
+		end
+		state.bakeStartedAt = nil
+		if elapsed > (def.burnsAfter :: number) then
+			return result("burnt")
+		end
+		local perfect = elapsed <= (def.perfectUntil :: number)
+		local quality = if perfect then def.perfectBonus :: number else 1
+		return pay(if perfect then "perfect" else "ok", income * def.actionSeconds * quality * share)
+	end
+end
+
+-- Avanza la economia hasta `now` y devuelve lo ganado.
+function Rules.tick(profile: Profile, runtime: any, now: number): number
+	local dt = if runtime.lastTick then math.clamp(now - runtime.lastTick, 0, MAX_TICK) else 0
+	runtime.lastTick = now
+
+	local earned = 0
+	for _, def in Catalog.list do
+		local business = profile.businesses[def.id]
+		if not business then
+			continue
+		end
+		local income = Rules.income(def, business)
+		if business.staff then
+			earned += Rules.staffRate(def, business) * dt
+		end
+		if def.mechanic == "stock" then
+			local every = def.customerEvery :: number
+			local state = stateOf(runtime, def)
+			if not state.nextCustomerAt or now - state.nextCustomerAt > MAX_TICK then
+				state.nextCustomerAt = if state.nextCustomerAt then now else now + every
+			end
+			while now >= state.nextCustomerAt do
+				state.nextCustomerAt += every
+				if state.stock == 0 and business.staff then
+					state.stock = def.stock -- el empleado repone
+				end
+				if state.stock > 0 then
+					state.stock -= 1
+					if not business.staff then
+						earned += income * every
+					end
+				end
+			end
+		end
+	end
+
+	profile.cash += earned
+	return earned
+end
+
+return Rules
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="16">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="17">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="Script" referent="18">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared.Net)
+
+local Services = script.Parent.Services
+local DataService = require(Services.DataService)
+local GameService = require(Services.GameService)
+local PlotService = require(Services.PlotService)
+local MemoryStore = require(Services.MemoryStore)
+
+local STORE_NAME = "ImperioTycoon_v1"
+
+local function openStore(): any
+	local ok, store = pcall(function()
+		local dataStore = DataStoreService:GetDataStore(STORE_NAME)
+		if RunService:IsStudio() then
+			dataStore:GetAsync("probe") -- falla si Studio no tiene acceso a la API
+		end
+		return dataStore
+	end)
+	if ok then
+		return store
+	end
+	if RunService:IsStudio() then
+		warn("[Imperio] Sin acceso a DataStore: el progreso NO se guarda en esta prueba.")
+		return MemoryStore.new()
+	end
+	error("No se pudo abrir el DataStore: " .. tostring(store))
+end
+
+local function clock(): number
+	return Workspace:GetServerTimeNow()
+end
+
+local remotes = Net.create()
+
+local data = DataService.new({
+	store = openStore(),
+	serverId = if game.JobId ~= "" then game.JobId else HttpService:GenerateGUID(false),
+	clock = clock,
+	sleep = task.wait,
+	guid = function()
+		return HttpService:GenerateGUID(false)
+	end,
+})
+
+local service
+local plots = PlotService.new(Workspace, function(plot, id, player)
+	service:trigger(plot, id, player)
+end)
+service = GameService.new({ data = data, plots = plots, remotes = remotes, clock = clock })
+service:start()
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="19">
+        <Properties>
+          <string name="Name">Services</string>
+        </Properties>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">DataService</string>
+            <string name="Source"><![CDATA[--!strict
+-- Guardado con bloqueo de sesion: un perfil solo puede estar abierto en un lugar.
+-- No usa APIs de Roblox directamente; recibe el store (GlobalDataStore) y el reloj.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Balance = require(Shared.Config.Balance)
+local Rules = require(Shared.Rules)
+
+local VERSION = 1
+
+local DataService = {}
+DataService.__index = DataService
+
+export type Options = {
+	store: any,
+	serverId: string,
+	clock: () -> number,
+	sleep: (number) -> any,
+	guid: () -> string,
+	lockTimeout: number?, -- mayor que el intervalo de autoguardado
+	retries: number?,
+	retryDelay: number?, -- espera inicial; crece en cada intento
+}
+
+function DataService.new(options: Options)
+	return setmetatable({
+		store = options.store,
+		serverId = options.serverId,
+		clock = options.clock,
+		sleep = options.sleep,
+		guid = options.guid,
+		lockTimeout = options.lockTimeout or 180,
+		retries = options.retries or 4,
+		retryDelay = options.retryDelay or 2,
+	}, DataService)
+end
+
+local function keyOf(userId: number): string
+	return "player_" .. userId
+end
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, item in value do
+		copy[key] = deepCopy(item)
+	end
+	return copy
+end
+
+local function finite(value: any, fallback: number): number
+	if type(value) ~= "number" or value ~= value or value == math.huge or value < 0 then
+		return fallback
+	end
+	return value
+end
+
+-- Corrige valores imposibles sin borrar nada que este codigo no conozca.
+local function sanitize(data: any): any
+	local profile = deepCopy(data) or Rules.newProfile()
+	profile.version = VERSION
+	profile.cash = finite(profile.cash, 0)
+	profile.lastSeen = finite(profile.lastSeen, 0)
+	if type(profile.businesses) ~= "table" then
+		profile.businesses = {}
+	end
+	for id, business in profile.businesses do
+		if type(business) ~= "table" then
+			profile.businesses[id] = { level = 0, staff = false }
+			continue
+		end
+		business.level = math.min(Balance.maxLevel, math.floor(finite(business.level, 0)))
+		business.staff = business.staff == true
+		if business.extra ~= nil then
+			business.extra = business.extra == true
+		end
+	end
+	if not profile.businesses.lemonade then
+		profile.businesses.lemonade = { level = 0, staff = false }
+	end
+	return profile
+end
+
+-- UpdateAsync con reintentos y espera creciente.
+local function update(self: any, userId: number, transform: (any) -> any): boolean
+	for attempt = 1, self.retries do
+		local ok, err = pcall(function()
+			self.store:UpdateAsync(keyOf(userId), transform)
+		end)
+		if ok then
+			return true
+		end
+		warn(`DataStore (intento {attempt}): {err}`)
+		if attempt < self.retries then
+			self.sleep(self.retryDelay * 2 ^ (attempt - 1))
+		end
+	end
+	return false
+end
+
+-- Devuelve (perfil, sesion) o (nil, "locked" | "newer" | "error").
+function DataService.load(self: any, userId: number): (any, string)
+	local session = self.guid()
+	local profile, reason
+
+	local ok = update(self, userId, function(old: any): any
+		profile, reason = nil, nil
+		local record = old or {}
+		local lock = record.lock
+		if lock and lock.server ~= self.serverId and self.clock() - lock.time < self.lockTimeout then
+			reason = "locked"
+			return nil
+		end
+		if record.data and (record.data.version or 1) > VERSION then
+			reason = "newer"
+			return nil
+		end
+		profile = sanitize(record.data)
+		return {
+			data = deepCopy(profile),
+			lock = { server = self.serverId, session = session, time = self.clock() },
+		}
+	end)
+
+	if not ok then
+		return nil, "error"
+	end
+	if not profile then
+		return nil, reason or "error"
+	end
+	return profile, session
+end
+
+-- release = true libera el lock (el jugador se va). Devuelve (ok, "stolen" | "error").
+function DataService.save(self: any, userId: number, session: string, profile: any, release: boolean): (boolean, string?)
+	local stolen = false
+	local ok = update(self, userId, function(old: any): any
+		local lock = old and old.lock
+		if not lock or lock.session ~= session then
+			stolen = true
+			return nil
+		end
+		stolen = false
+		return {
+			data = deepCopy(profile),
+			lock = if release then nil else { server = self.serverId, session = session, time = self.clock() },
+		}
+	end)
+	if not ok then
+		return false, "error"
+	end
+	if stolen then
+		return false, "stolen"
+	end
+	return true, nil
+end
+
+return DataService
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="21">
+          <Properties>
+            <string name="Name">GameService</string>
+            <string name="Source"><![CDATA[--!strict
+-- Unico lugar que conecta eventos de Roblox con las reglas. El servidor decide todo.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = require(Shared.Catalog)
+local Rules = require(Shared.Rules)
+local RateLimiter = require(Shared.RateLimiter)
+local Net = require(Shared.Net)
+
+local MAX_DISTANCE = 16
+local AUTOSAVE_EVERY = 60
+
+local KICK_MESSAGES = {
+	locked = "Tu progreso todavía está abierto en otro servidor. Esperá unos minutos y volvé a entrar.",
+	error = "No pudimos leer tu progreso. No se perdió nada: volvé a entrar en un rato.",
+	newer = "Este servidor es viejo. Volvé a entrar para ir a uno actualizado.",
+	stolen = "Tu progreso se abrió en otro servidor. Volvé a entrar.",
+	full = "Este servidor no tiene parcelas libres.",
+}
+
+local GameService = {}
+GameService.__index = GameService
+
+export type Deps = { data: any, plots: any?, remotes: any, clock: () -> number }
+
+function GameService.new(deps: Deps)
+	return setmetatable({
+		data = deps.data,
+		plots = deps.plots,
+		remotes = deps.remotes,
+		clock = deps.clock,
+		sessions = {} :: { [Player]: any },
+		busy = {} :: { [number]: boolean }, -- userId cargando o guardando
+		rejected = {} :: { [Player]: number }, -- pedidos invalidos (posibles trampas)
+		actionLimit = RateLimiter.new(8, 12, deps.clock),
+		promptLimit = RateLimiter.new(8, 8, deps.clock),
+	}, GameService)
+end
+
+local function sendState(self: any, player: Player)
+	local session = self.sessions[player]
+	if session then
+		self.remotes.State:FireClient(player, {
+			cash = session.profile.cash,
+			perSecond = Rules.perSecond(session.profile),
+			businesses = session.profile.businesses,
+			runtime = session.runtime.businesses,
+		})
+	end
+end
+
+local function teleport(self: any, player: Player, character: Model)
+	local session = self.sessions[player]
+	if not session then
+		return
+	end
+	local target = self.plots:spawnCFrame(session.plot)
+	pcall(function()
+		player:RequestStreamAroundAsync(target.Position)
+	end)
+	character:PivotTo(target)
+end
+
+function GameService.join(self: any, player: Player)
+	local userId = player.UserId
+	while self.busy[userId] do
+		task.wait(0.1)
+	end
+	if player.Parent == nil or self.sessions[player] then
+		return
+	end
+
+	local plot = self.plots:claim(player)
+	if not plot then
+		player:Kick(KICK_MESSAGES.full)
+		return
+	end
+
+	self.busy[userId] = true
+	local profile, session = self.data:load(userId)
+	if profile and player.Parent == nil then
+		-- se fue mientras cargaba: soltar el lock sin tocar los datos
+		self.data:save(userId, session, profile, true)
+		profile = nil
+	end
+	self.busy[userId] = nil
+
+	if not profile then
+		self.plots:release(plot)
+		if player.Parent ~= nil then
+			player:Kick(KICK_MESSAGES[session] or KICK_MESSAGES.error)
+		end
+		return
+	end
+
+	local now = self.clock()
+	self.sessions[player] = {
+		profile = profile,
+		runtime = Rules.newRuntime(),
+		sessionId = session,
+		plot = plot,
+		savedAt = now,
+	}
+	self.plots:render(plot, profile)
+
+	player.CharacterAdded:Connect(function(character: Model)
+		-- esperar a que Roblox termine de ubicarlo para no pisar el teletransporte
+		character:WaitForChild("HumanoidRootPart", 5)
+		task.wait()
+		teleport(self, player, character)
+	end)
+	if player.Character then
+		teleport(self, player, player.Character)
+	end
+	sendState(self, player)
+end
+
+function GameService.leave(self: any, player: Player)
+	local session = self.sessions[player]
+	self.actionLimit:forget(player)
+	self.promptLimit:forget(player)
+	self.rejected[player] = nil
+	if not session then
+		return
+	end
+	self.sessions[player] = nil
+	self.plots:release(session.plot)
+
+	local userId = player.UserId
+	self.busy[userId] = true
+	session.profile.lastSeen = self.clock()
+	if not self.data:save(userId, session.sessionId, session.profile, true) then
+		warn(`No se pudo guardar al salir: {userId}`)
+	end
+	self.busy[userId] = nil
+end
+
+local function isBusiness(id: string): boolean
+	return Catalog.byId[id] ~= nil
+end
+
+-- Pedidos de la interfaz: abrir, mejorar, contratar, volver.
+function GameService.action(self: any, player: Player, action: any, id: any)
+	if not self.actionLimit:allow(player) then
+		return
+	end
+	if not Net.validate(action, id, isBusiness) then
+		local count = (self.rejected[player] or 0) + 1
+		self.rejected[player] = count
+		if count == 20 then
+			warn(`Muchos pedidos invalidos de {player.UserId}`)
+		end
+		return
+	end
+	if action == "ready" then
+		sendState(self, player)
+		return
+	end
+	local session = self.sessions[player]
+	if not session then
+		return
+	end
+	if action == "home" then
+		if player.Character then
+			teleport(self, player, player.Character)
+		end
+		return
+	end
+
+	local ok, reason
+	local kind = action
+	if action == "open" then
+		ok, reason = Rules.open(session.profile, session.runtime, id, self.clock())
+	elseif action == "hire" then
+		ok, reason = Rules.hire(session.profile, id)
+	elseif action == "extra" then
+		ok, reason = Rules.buyExtra(session.profile, id)
+	else
+		local quantity: (number | string) = if action == "upgradeMax" then "max" elseif action == "upgrade10" then 10 else 1
+		ok, reason = Rules.upgrade(session.profile, id, quantity)
+		kind = "upgrade"
+	end
+
+	-- primero construir, despues avisar: el cliente anima lo que ya existe
+	if ok then
+		self.plots:render(session.plot, session.profile)
+	end
+	self.remotes.Feedback:FireClient(player, id, { kind = if ok then kind else reason, amount = 0 })
+	if ok then
+		sendState(self, player)
+	end
+end
+
+-- Alguien toco el ProximityPrompt de un puesto.
+function GameService.trigger(self: any, plot: number, id: string, player: Player)
+	local session = self.sessions[player]
+	if not session or session.plot ~= plot or not self.promptLimit:allow(player) then
+		return
+	end
+	local counter = self.plots:counter(plot, id)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not counter or not root or (root.CFrame.Position - counter.CFrame.Position).Magnitude > MAX_DISTANCE then
+		return
+	end
+	local result = Rules.interact(session.profile, session.runtime, id, self.clock())
+	self.remotes.Feedback:FireClient(player, id, result)
+	sendState(self, player)
+end
+
+-- Bucle unico de economia (una vez por segundo).
+function GameService.step(self: any)
+	local now = self.clock()
+	for player, session in self.sessions do
+		Rules.tick(session.profile, session.runtime, now)
+		sendState(self, player)
+		if now - session.savedAt >= AUTOSAVE_EVERY then
+			session.savedAt = now
+			task.spawn(function()
+				local ok, reason = self.data:save(player.UserId, session.sessionId, session.profile, false)
+				if not ok and reason == "stolen" and self.sessions[player] == session then
+					-- no guardar encima: otro servidor es el duenio
+					self.sessions[player] = nil
+					self.plots:release(session.plot)
+					player:Kick(KICK_MESSAGES.stolen)
+				end
+			end)
+		end
+	end
+end
+
+-- Para BindToClose: guarda a todos y espera a que terminen.
+function GameService.shutdown(self: any)
+	for player in table.clone(self.sessions) do
+		task.spawn(GameService.leave, self, player)
+	end
+	local waited = 0
+	while next(self.busy) ~= nil and waited < 25 do
+		waited += task.wait(0.1)
+	end
+end
+
+function GameService.start(self: any)
+	Players.PlayerAdded:Connect(function(player)
+		self:join(player)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		self:leave(player)
+	end)
+	self.remotes.Action.OnServerEvent:Connect(function(player, action, id)
+		self:action(player, action, id)
+	end)
+	for _, player in Players:GetPlayers() do
+		task.spawn(GameService.join, self, player)
+	end
+	game:BindToClose(function()
+		self:shutdown()
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			self:step()
+		end
+	end)
+end
+
+return GameService
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="22">
+          <Properties>
+            <string name="Name">MemoryStore</string>
+            <string name="Source"><![CDATA[--!strict
+-- Reemplazo en memoria del DataStore, SOLO para probar en Studio sin acceso a la API.
+local MemoryStore = {}
+
+function MemoryStore.new()
+	local data: { [string]: any } = {}
+	local store = {}
+	function store.UpdateAsync(_self: any, key: string, transform: (any) -> any): any
+		local new = transform(data[key])
+		if new ~= nil then
+			data[key] = new
+		end
+		return new
+	end
+	return store
+end
+
+return MemoryStore
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">PlotService</string>
+            <string name="Source"><![CDATA[--!strict
+-- Construye las parcelas con bloques y las mantiene segun el perfil del duenio.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = require(Shared.Catalog)
+local Economy = require(Shared.Economy)
+local Format = require(Shared.Format)
+
+local PLOTS = 8
+local PER_ROW = 4
+local SPACING_X = 64
+local ROW_Z = 45
+local SLOT_X = 18
+
+local WOOD = Color3.fromRGB(150, 105, 70)
+local GOLD = Color3.fromRGB(255, 200, 40)
+local GRAY = Color3.fromRGB(110, 110, 110)
+
+local PlotService = {}
+PlotService.__index = PlotService
+
+local function part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
+	local block = Instance.new("Part")
+	block.Name = name
+	block.Anchored = true
+	block.Size = size
+	block.CFrame = cframe
+	block.Color = color
+	block.Material = Enum.Material.SmoothPlastic
+	block.TopSurface = Enum.SurfaceType.Smooth
+	block.BottomSurface = Enum.SurfaceType.Smooth
+	block.Parent = parent
+	return block
+end
+
+local function sign(parent: BasePart, text: string, height: number): TextLabel
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Sign"
+	gui.Size = UDim2.fromScale(12, 2.4)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	gui.MaxDistance = 120
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBold
+	label.Text = text
+	label.Parent = gui
+	gui.Parent = parent
+	return label
+end
+
+local function plotOrigin(index: number): CFrame
+	local column = (index - 1) % PER_ROW
+	local row = (index - 1) // PER_ROW
+	local x = (column - (PER_ROW - 1) / 2) * SPACING_X
+	local origin = CFrame.new(x, 0, if row == 0 then -ROW_Z else ROW_Z)
+	-- las dos filas miran a la calle del medio (+Z local)
+	if row == 1 then
+		origin *= CFrame.Angles(0, math.pi, 0)
+	end
+	return origin
+end
+
+function PlotService.new(parent: Instance, onTrigger: (number, string, Player) -> ())
+	local folder = Instance.new("Folder")
+	folder.Name = "Plots"
+
+	local self = setmetatable({ plots = {} :: { any }, onTrigger = onTrigger }, PlotService)
+	for index = 1, PLOTS do
+		local origin = plotOrigin(index)
+		local model = Instance.new("Model")
+		model.Name = "Plot" .. index
+		part(model, "Floor", Vector3.new(56, 1, 40), origin * CFrame.new(0, 0.5, 0), Color3.fromRGB(196, 190, 178))
+		local post = part(model, "OwnerPost", Vector3.new(1, 6, 1), origin * CFrame.new(-26, 4, 18), WOOD)
+		sign(post, "Parcela libre", 4)
+		model.Parent = folder
+		self.plots[index] = { index = index, model = model, origin = origin, owner = nil, built = {} }
+	end
+	folder.Parent = parent
+	return self
+end
+
+function PlotService.claim(self: any, player: Player): number?
+	for index, plot in self.plots do
+		if plot.owner == nil then
+			plot.owner = player
+			plot.model:SetAttribute("OwnerUserId", player.UserId)
+			plot.model.OwnerPost.Sign.Label.Text = "Parcela de " .. player.DisplayName
+			return index
+		end
+	end
+	return nil
+end
+
+function PlotService.release(self: any, index: number)
+	local plot = self.plots[index]
+	for _, entry in plot.built do
+		entry.folder:Destroy()
+	end
+	plot.built = {}
+	plot.owner = nil
+	plot.model:SetAttribute("OwnerUserId", nil)
+	plot.model.OwnerPost.Sign.Label.Text = "Parcela libre"
+end
+
+-- Posicion x de cada puesto dentro de la parcela, centrados.
+local function slotX(order: number): number
+	return (order - (#Catalog.list + 1) / 2) * SLOT_X
+end
+
+-- Aparece frente al primer puesto, ya al alcance de su boton.
+function PlotService.spawnCFrame(self: any, index: number): CFrame
+	local origin = self.plots[index].origin
+	local x = slotX(1)
+	return CFrame.lookAt((origin * CFrame.new(x, 4, 8)).Position, (origin * CFrame.new(x, 4, 0)).Position)
+end
+
+function PlotService.counter(self: any, index: number, id: string): BasePart?
+	local entry = self.plots[index].built[id]
+	return entry and entry.counter
+end
+
+local function slotCFrame(plot: any, order: number): CFrame
+	return plot.origin * CFrame.new(slotX(order), 1, -2)
+end
+
+local function buildStall(self: any, plot: any, def: any, folder: Folder): BasePart
+	local base = slotCFrame(plot, def.order)
+	local color = Color3.fromRGB(def.color[1], def.color[2], def.color[3])
+	local counter = part(folder, "Counter", Vector3.new(10, 3.5, 3), base * CFrame.new(0, 1.75, 2), WOOD)
+	part(folder, "PostL", Vector3.new(0.8, 9, 0.8), base * CFrame.new(-5, 4.5, -2), WOOD)
+	part(folder, "PostR", Vector3.new(0.8, 9, 0.8), base * CFrame.new(5, 4.5, -2), WOOD)
+	local roof = part(folder, "Roof", Vector3.new(12, 1, 7), base * CFrame.new(0, 9.2, 0), color)
+	part(folder, "Back", Vector3.new(10, 5, 0.6), base * CFrame.new(0, 2.5, -2.5), color)
+	sign(roof, def.name, 2)
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Prompt"
+	prompt.ActionText = def.action
+	prompt.ObjectText = def.name
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = counter
+	prompt.Triggered:Connect(function(player: Player)
+		self.onTrigger(plot.index, def.id, player)
+	end)
+	return counter
+end
+
+-- Deja la parcela igual al perfil: puestos abiertos, carteles y adornos de nivel.
+function PlotService.render(self: any, index: number, profile: any)
+	local plot = self.plots[index]
+	for _, def in Catalog.list do
+		local business = profile.businesses[def.id]
+		local tier = 0
+		if business then
+			tier = 1 + (if business.level >= 25 then 1 else 0) + (if business.level >= 50 then 1 else 0)
+		end
+		local entry = plot.built[def.id]
+		if not entry then
+			local folder = Instance.new("Folder")
+			folder.Name = def.id
+			folder.Parent = plot.model
+			entry = { folder = folder, tier = -1, counter = nil }
+			plot.built[def.id] = entry
+		end
+		if entry.tier ~= tier then
+			local base = slotCFrame(plot, def.order)
+			if tier == 0 then
+				local pad = part(entry.folder, "Pad", Vector3.new(12, 0.2, 8), base * CFrame.new(0, 0.1, 0), GRAY)
+				sign(pad, `{def.name}\nAbrir: {Format.money(Economy.cost(def.order))}`, 3)
+			else
+				if not entry.counter then
+					entry.folder:ClearAllChildren()
+					entry.counter = buildStall(self, plot, def, entry.folder)
+				end
+				if tier >= 2 and not entry.folder:FindFirstChild("Trim") then
+					part(entry.folder, "Trim", Vector3.new(12.4, 0.5, 7.4), base * CFrame.new(0, 8.5, 0), GOLD)
+				end
+				if tier >= 3 and not entry.folder:FindFirstChild("Crown") then
+					part(entry.folder, "Crown", Vector3.new(3, 3, 3), base * CFrame.new(0, 12.5, 0), GOLD)
+				end
+			end
+			entry.tier = tier
+		end
+		-- la compra unica se dibuja despues de que el puesto exista
+		if business and business.extra and def.extra and not entry.folder:FindFirstChild("Extra") then
+			local spot = slotCFrame(plot, def.order) * CFrame.new(6.5, 2, 4)
+			local board = part(entry.folder, "Extra", Vector3.new(3, 4, 0.4), spot, GOLD)
+			sign(board, def.extra.name, 3)
+		end
+	end
+end
+
+return PlotService
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="24">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="25">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="26">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="Folder" referent="27">
+          <Properties>
+            <string name="Name">Controllers</string>
+          </Properties>
+          <Item class="ModuleScript" referent="28">
+            <Properties>
+              <string name="Name">UIController</string>
+              <string name="Source"><![CDATA[--!strict
+-- HUD pensado para un dedo: plata arriba, proximo objetivo y un panel de negocios.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = require(Shared.Catalog)
+local Economy = require(Shared.Economy)
+local Balance = require(Shared.Config.Balance)
+local Format = require(Shared.Format)
+local Goals = require(Shared.Goals)
+local Rules = require(Shared.Rules)
+
+local DARK = Color3.fromRGB(28, 32, 44)
+local ROW = Color3.fromRGB(45, 51, 68)
+local GREEN = Color3.fromRGB(52, 168, 83)
+local BLUE = Color3.fromRGB(58, 120, 220)
+local GRAY = Color3.fromRGB(100, 104, 115)
+local WHITE = Color3.new(1, 1, 1)
+
+local QUANTITIES = {
+	{ label = "x1", value = 1 :: number | string, action = "upgrade" },
+	{ label = "x10", value = 10 :: number | string, action = "upgrade10" },
+	{ label = "Máx", value = "max" :: number | string, action = "upgradeMax" },
+}
+
+local UIController = {}
+UIController.__index = UIController
+
+local function create(class: string, properties: { [string]: any }, parent: Instance?): any
+	local instance = Instance.new(class)
+	for key, value in properties do
+		(instance :: any)[key] = value
+	end
+	instance.Parent = parent
+	return instance
+end
+
+local function round(parent: Instance)
+	create("UICorner", { CornerRadius = UDim.new(0, 10) }, parent)
+end
+
+local function label(parent: Instance, properties: { [string]: any }): TextLabel
+	local merged: { [string]: any } = {
+		BackgroundTransparency = 1,
+		TextColor3 = WHITE,
+		Font = Enum.Font.GothamBold,
+		TextSize = 16,
+		TextWrapped = true,
+		Text = "",
+	}
+	for key, value in properties do
+		merged[key] = value
+	end
+	return create("TextLabel", merged, parent)
+end
+
+local function button(parent: Instance, properties: { [string]: any }): TextButton
+	local merged: { [string]: any } = {
+		BackgroundColor3 = GREEN,
+		TextColor3 = WHITE,
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		TextWrapped = true,
+		Text = "",
+		BorderSizePixel = 0,
+	}
+	for key, value in properties do
+		merged[key] = value
+	end
+	local instance = create("TextButton", merged, parent)
+	round(instance)
+	return instance
+end
+
+-- send(accion, id) es lo unico que sale hacia el servidor.
+function UIController.new(playerGui: Instance, send: (string, string) -> ())
+	local gui = create("ScreenGui", { Name = "ImperioHUD", ResetOnSpawn = false }, playerGui)
+	local self = setmetatable({ gui = gui, rows = {} :: { [string]: any }, quantity = 1, state = nil :: any, toastId = 0 }, UIController)
+
+	local top = create("Frame", {
+		Name = "Money",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 4),
+		Size = UDim2.fromOffset(290, 82),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.15,
+		BorderSizePixel = 0,
+	}, gui)
+	round(top)
+	self.cash = label(top, { Name = "Cash", Size = UDim2.new(1, 0, 0, 32), TextSize = 28, Text = "$0" })
+	self.rate = label(top, { Name = "Rate", Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 14), TextSize = 12 })
+	self.goal = label(top, { Name = "Goal", Position = UDim2.fromOffset(6, 46), Size = UDim2.new(1, -12, 0, 20), TextSize = 13 })
+	local bar = create("Frame", {
+		Name = "Bar",
+		Position = UDim2.new(0, 10, 1, -11),
+		Size = UDim2.new(1, -20, 0, 6),
+		BackgroundColor3 = GRAY,
+		BorderSizePixel = 0,
+	}, top)
+	self.fill = create("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0 }, bar)
+
+	-- a media altura y a la izquierda: no tapa joystick ni salto
+	local openButton = button(gui, {
+		Name = "OpenPanel",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 8, 0.4, 0),
+		Size = UDim2.fromOffset(110, 48),
+		BackgroundColor3 = BLUE,
+		Text = "Imperio",
+		TextSize = 18,
+	})
+	self.openButton = openButton
+	local home = button(gui, {
+		Name = "Home",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 8, 0.4, 54),
+		Size = UDim2.fromOffset(110, 44),
+		BackgroundColor3 = GRAY,
+		Text = "Ir a mi negocio",
+		TextSize = 13,
+	})
+
+	local panel = create("Frame", {
+		Name = "Panel",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 90),
+		Size = UDim2.new(0.94, 0, 0, 46 + #Catalog.list * 58),
+		BackgroundColor3 = DARK,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 2,
+	}, gui)
+	round(panel)
+	create("UISizeConstraint", { MaxSize = Vector2.new(460, 1000) }, panel)
+	self.panel = panel
+	label(panel, { Name = "Title", Size = UDim2.new(1, 0, 0, 44), TextSize = 18, Text = "Mis negocios" })
+	local quantity = button(panel, {
+		Name = "Quantity",
+		Position = UDim2.fromOffset(2, 0),
+		Size = UDim2.fromOffset(64, 44),
+		BackgroundColor3 = BLUE,
+		Text = "x1",
+	})
+	local close = button(panel, {
+		Name = "Close",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -2, 0, 0),
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = GRAY,
+		Text = "X",
+	})
+
+	for index, def in Catalog.list do
+		local row = create("Frame", {
+			Name = def.id,
+			Position = UDim2.fromOffset(6, 46 + (index - 1) * 58),
+			Size = UDim2.new(1, -12, 0, 54),
+			BackgroundColor3 = ROW,
+			BorderSizePixel = 0,
+		}, panel)
+		round(row)
+		local entry = {
+			name = label(row, {
+				Name = "Title",
+				Position = UDim2.fromOffset(8, 4),
+				Size = UDim2.new(0.42, -8, 0, 28),
+				TextSize = 13,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			info = label(row, {
+				Name = "Info",
+				Position = UDim2.fromOffset(8, 33),
+				Size = UDim2.new(0.42, -8, 0, 17),
+				TextSize = 11,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			main = button(row, { Name = "Main", Position = UDim2.new(0.42, 2, 0, 5), Size = UDim2.new(0.29, -4, 0, 44), TextSize = 13 }),
+			second = button(row, {
+				Name = "Second",
+				Position = UDim2.new(0.71, 2, 0, 5),
+				Size = UDim2.new(0.29, -6, 0, 44),
+				TextSize = 13,
+				BackgroundColor3 = BLUE,
+			}),
+			mainAction = "open",
+			secondAction = "hire",
+		}
+		self.rows[def.id] = entry
+		entry.main.Activated:Connect(function()
+			send(entry.mainAction, def.id)
+		end)
+		entry.second.Activated:Connect(function()
+			send(entry.secondAction, def.id)
+		end)
+	end
+
+	self.toast = label(gui, {
+		Name = "Toast",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.74),
+		Size = UDim2.fromOffset(320, 36),
+		TextSize = 24,
+		TextStrokeTransparency = 0,
+		ZIndex = 3,
+	})
+
+	openButton.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+	end)
+	close.Activated:Connect(function()
+		panel.Visible = false
+	end)
+	home.Activated:Connect(function()
+		panel.Visible = false
+		send("home", "")
+	end)
+	quantity.Activated:Connect(function()
+		self.quantity = self.quantity % #QUANTITIES + 1
+		quantity.Text = QUANTITIES[self.quantity].label
+		if self.state then
+			self:update(self.state)
+		end
+	end)
+
+	return self
+end
+
+local function updateRow(self: any, def: any, state: any)
+	local row = self.rows[def.id]
+	local business = state.businesses[def.id]
+
+	if not business then
+		local locked = def.order > 1 and not state.businesses[Catalog.list[def.order - 1].id]
+		local cost = Economy.cost(def.order)
+		row.name.Text = def.name
+		row.info.Text = if locked then "Abrí el anterior primero" else "Cerrado"
+		row.mainAction = "open"
+		row.main.Text = `Abrir\n{Format.money(cost)}`
+		row.main.BackgroundColor3 = if not locked and state.cash >= cost then GREEN else GRAY
+		row.second.Visible = false
+		return
+	end
+
+	row.name.Text = `{def.name} · Nv {business.level}`
+	row.info.Text = if business.staff
+		then Format.rate(Rules.staffRate(def, business)) .. " solo"
+		else "Atendelo para ganar"
+
+	local choice = QUANTITIES[self.quantity]
+	row.mainAction = choice.action
+	if business.level >= Balance.maxLevel then
+		row.main.Text = "Nivel máximo"
+		row.main.BackgroundColor3 = GRAY
+	else
+		local count, cost = Economy.upgradePlan(def.order, business.level, choice.value, state.cash)
+		local levels = if choice.value == 1 then "" else ` +{math.max(count, 1)}`
+		row.main.Text = `Mejorar{levels}\n{Format.money(cost)}`
+		row.main.BackgroundColor3 = if count > 0 and state.cash >= cost then GREEN else GRAY
+	end
+
+	-- el segundo boton es la proxima compra unica: cartel y despues empleado
+	row.second.Visible = true
+	if def.extra and not business.extra then
+		row.secondAction = "extra"
+		row.second.Text = `{def.extra.name}\n{Format.money(def.extra.cost)}`
+		row.second.BackgroundColor3 = if state.cash >= def.extra.cost then BLUE else GRAY
+	elseif not business.staff then
+		row.secondAction = "hire"
+		row.second.Text = `Contratar\n{Format.money(def.hireCost)}`
+		row.second.BackgroundColor3 = if state.cash >= def.hireCost then BLUE else GRAY
+	else
+		row.secondAction = "hire"
+		row.second.Text = "Con empleado"
+		row.second.BackgroundColor3 = GRAY
+	end
+end
+
+function UIController.update(self: any, state: any)
+	self.state = state
+	self.cash.Text = Format.money(state.cash)
+	self.rate.Text = if state.perSecond > 0 then "Automático: " .. Format.rate(state.perSecond) else "Atendé para ganar"
+
+	local goal = Goals.next(state)
+	if goal then
+		-- un jugador nuevo no sabe que las compras estan detras del boton
+		local affordable = state.cash >= goal.cost
+		self.goal.Text = if affordable then "¡Ya te alcanza! Tocá Imperio" else `{goal.text} · {Format.money(goal.cost)}`
+		self.openButton.Text = if affordable then "¡Comprar!" else "Imperio"
+		self.openButton.BackgroundColor3 = if affordable then GREEN else BLUE
+		self.fill.Size = UDim2.fromScale(math.clamp(state.cash / goal.cost, 0, 1), 1)
+	else
+		self.goal.Text = "¡Completaste la Versión 0!"
+		self.openButton.Text = "Imperio"
+		self.openButton.BackgroundColor3 = BLUE
+		self.fill.Size = UDim2.fromScale(1, 1)
+	end
+
+	for _, def in Catalog.list do
+		updateRow(self, def, state)
+	end
+end
+
+local MESSAGES: { [string]: string } = {
+	sale = "+{amount}",
+	tip = "Propina +{amount}",
+	perfect = "¡Perfecto! +{amount}",
+	ok = "+{amount}",
+	burnt = "¡Se quemó!",
+	early = "Todavía está crudo",
+	bake_start = "Horneando…",
+	progress = "{verb} {taps}",
+	restock = "Góndola llena",
+	open = "¡Negocio abierto!",
+	upgrade = "¡Mejorado!",
+	extra = "¡Ahora llegan más clientes!",
+	hire = "¡Empleado contratado!",
+	money = "Te falta plata",
+	locked = "Abrí el anterior primero",
+}
+
+function UIController.feedback(self: any, id: string, result: any)
+	local template = MESSAGES[result.kind]
+	local def = Catalog.byId[id]
+	if not template or not def then
+		return
+	end
+	local text = string.gsub(template, "{amount}", Format.money(result.amount))
+	text = string.gsub(text, "{verb}", def.progressText or def.action)
+	text = string.gsub(text, "{taps}", if result.taps and def.taps then `{result.taps}/{def.taps}` else "")
+
+	self.toastId += 1
+	local current = self.toastId
+	self.toast.Text = text
+	self.toast.TextTransparency = 0
+	self.toast.TextStrokeTransparency = 0
+	task.delay(1, function()
+		if self.toastId == current then
+			TweenService:Create(self.toast, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+
+return UIController
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="29">
+            <Properties>
+              <string name="Name">WorldController</string>
+              <string name="Source"><![CDATA[--!strict
+-- Lo que solo ve el duenio: clientes, gondola, barra del horno, animaciones y sonidos.
+-- Dibuja segun la mecanica de cada negocio, no segun su nombre.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = require(Shared.Catalog)
+
+-- Sonidos que vienen incluidos con Roblox.
+local SOUNDS = {
+	coin = "rbxasset://sounds/clickfast.wav",
+	buy = "rbxasset://sounds/electronicpingshort.wav",
+}
+local PURCHASES = { open = true, upgrade = true, extra = true, hire = true }
+local SALES = { sale = true, tip = true, perfect = true, ok = true }
+
+local WorldController = {}
+WorldController.__index = WorldController
+
+local function block(parent: Instance, name: string, size: Vector3, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.Size = size
+	part.Color = color
+	part.Parent = parent
+	return part
+end
+
+local function billboard(parent: BasePart, name: string, size: UDim2, height: number): BillboardGui
+	local gui = Instance.new("BillboardGui")
+	gui.Name = name
+	gui.Size = size
+	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = 80
+	gui.Parent = parent
+	return gui
+end
+
+function WorldController.new(player: Player)
+	local folder = Instance.new("Folder")
+	folder.Name = "LocalView"
+	folder.Parent = Workspace
+	return setmetatable({
+		player = player,
+		folder = folder,
+		state = nil :: any,
+		views = {} :: { [string]: any }, -- dibujos por negocio
+		sold = false,
+	}, WorldController)
+end
+
+function WorldController.ownPlot(self: any): Instance?
+	local plots = Workspace:FindFirstChild("Plots")
+	if not plots then
+		return nil
+	end
+	for _, plot in plots:GetChildren() do
+		if plot:GetAttribute("OwnerUserId") == self.player.UserId then
+			return plot
+		end
+	end
+	return nil
+end
+
+local function counterOf(plot: Instance, id: string): BasePart?
+	local folder = plot:FindFirstChild(id)
+	return folder and folder:FindFirstChild("Counter") :: BasePart?
+end
+
+-- Los ProximityPrompt ajenos se apagan en esta pantalla (el servidor igual los rechaza).
+function WorldController.refreshPrompts(self: any)
+	local plots = Workspace:FindFirstChild("Plots")
+	if not plots then
+		return
+	end
+	local own = self:ownPlot()
+	for _, plot in plots:GetChildren() do
+		for _, def in Catalog.list do
+			local counter = counterOf(plot, def.id)
+			local prompt = counter and counter:FindFirstChild("Prompt")
+			if prompt then
+				(prompt :: ProximityPrompt).Enabled = plot == own
+			end
+		end
+	end
+end
+
+-- Mecanica "taps": un cliente que espera frente al mostrador.
+local function drawCustomer(self: any, view: any, counter: BasePart, visible: boolean)
+	if not view.customer then
+		local model = Instance.new("Model")
+		model.Name = "Customer"
+		block(model, "Body", Vector3.new(2, 3, 1), Color3.fromRGB(90, 150, 230))
+		block(model, "Head", Vector3.new(1.4, 1.4, 1.4), Color3.fromRGB(240, 200, 160))
+		view.customer = model
+	end
+	local front = counter.CFrame * CFrame.new(0, 0, 3.5)
+	view.customer.Body.CFrame = front
+	view.customer.Head.CFrame = front * CFrame.new(0, 2.3, 0)
+	view.customer.Parent = if visible then self.folder else nil
+end
+
+local function drawHint(self: any, view: any, counter: BasePart)
+	local visible = not self.sold and self.state.cash == 0
+	-- con StreamingEnabled el puesto puede volver a crearse: rehacer el cartel
+	if not view.hint or view.hint.Parent ~= counter then
+		view.hint = billboard(counter, "Hint", UDim2.fromScale(10, 2), 5)
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(1, 1)
+		text.BackgroundTransparency = 1
+		text.TextScaled = true
+		text.Font = Enum.Font.GothamBold
+		text.TextColor3 = Color3.fromRGB(255, 240, 120)
+		text.TextStrokeTransparency = 0
+		text.Text = "¡Tocá para servir!"
+		text.Parent = view.hint
+	end
+	view.hint.Enabled = visible
+end
+
+-- Mecanica "stock": las unidades que quedan sobre el mostrador.
+local function drawShelf(self: any, view: any, def: any, counter: BasePart, stock: number)
+	view.items = view.items or {}
+	for index = 1, def.stock do
+		local item = view.items[index]
+		if not item then
+			item = block(self.folder, def.id .. "Item" .. index, Vector3.new(1, 1.2, 1), Color3.fromRGB(235, 80, 90))
+			view.items[index] = item
+		end
+		item.CFrame = counter.CFrame * CFrame.new(-4.5 + (index - 1) * 9 / (def.stock - 1), 2.4, 0)
+		item.Transparency = if index <= stock then 0 else 1
+	end
+end
+
+-- Mecanica "bake": barra con la zona verde.
+local function drawOven(self: any, view: any, def: any, counter: BasePart, started: number?)
+	if not view.oven or view.oven.Parent ~= counter then
+		local gui = billboard(counter, "OvenBar", UDim2.fromScale(8, 1), 4)
+		local back = Instance.new("Frame")
+		back.Size = UDim2.fromScale(1, 1)
+		back.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+		back.BorderSizePixel = 0
+		back.Parent = gui
+		local zone = Instance.new("Frame")
+		zone.Name = "Perfect"
+		zone.Position = UDim2.fromScale(def.readyAt / def.burnsAfter, 0)
+		zone.Size = UDim2.fromScale((def.perfectUntil - def.readyAt) / def.burnsAfter, 1)
+		zone.BackgroundColor3 = Color3.fromRGB(52, 168, 83)
+		zone.BorderSizePixel = 0
+		zone.Parent = back
+		local needle = Instance.new("Frame")
+		needle.Name = "Needle"
+		needle.Size = UDim2.new(0, 4, 1.4, 0)
+		needle.Position = UDim2.fromScale(0, -0.2)
+		needle.BackgroundColor3 = Color3.new(1, 1, 1)
+		needle.BorderSizePixel = 0
+		needle.Parent = back
+		view.oven = gui
+		view.needle = needle
+	end
+	view.oven.Enabled = started ~= nil
+	if started then
+		local elapsed = Workspace:GetServerTimeNow() - started + self.player:GetNetworkPing()
+		view.needle.Position = UDim2.new(math.clamp(elapsed / def.burnsAfter, 0, 1), -2, -0.2, 0)
+	end
+end
+
+local function playSound(id: string)
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = 0.5
+	sound.Parent = SoundService
+	sound:Play()
+	task.delay(2, function()
+		sound:Destroy()
+	end)
+end
+
+local function sparkle(counter: BasePart, amount: number)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 215, 60))
+	emitter.Lifetime = NumberRange.new(0.6, 1)
+	emitter.Speed = NumberRange.new(6, 12)
+	emitter.SpreadAngle = Vector2.new(60, 60)
+	emitter.Parent = counter
+	emitter:Emit(amount)
+	task.delay(1.5, function()
+		emitter:Destroy()
+	end)
+end
+
+-- El puesto nuevo "se construye": cada parte crece hasta su tamanio.
+local function build(folder: Instance?)
+	if not folder then
+		return -- con StreamingEnabled puede no haber llegado todavia
+	end
+	for _, part in folder:GetChildren() do
+		if part:IsA("BasePart") then
+			local size = (part :: BasePart).Size
+			;(part :: BasePart).Size = size * 0.2
+			TweenService:Create(part, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Size = size }):Play()
+		end
+	end
+end
+
+function WorldController.update(self: any, state: any)
+	self.state = state
+	self:step()
+end
+
+function WorldController.feedback(self: any, id: string, result: any)
+	local plot = self:ownPlot()
+	local counter = plot and counterOf(plot, id)
+	if SALES[result.kind] then
+		self.sold = true
+		playSound(SOUNDS.coin)
+		if counter then
+			sparkle(counter, 8)
+		end
+	elseif PURCHASES[result.kind] then
+		playSound(SOUNDS.buy)
+		if counter then
+			sparkle(counter, 30)
+			if result.kind == "open" then
+				build((plot :: Instance):FindFirstChild(id))
+			end
+		end
+	end
+end
+
+-- Se llama en cada cuadro: todo lo de aca es visual.
+function WorldController.step(self: any)
+	local state = self.state
+	local plot = state and self:ownPlot()
+	if not plot then
+		return
+	end
+	local now = Workspace:GetServerTimeNow()
+
+	for _, def in Catalog.list do
+		local counter = counterOf(plot, def.id)
+		if not counter then
+			continue
+		end
+		local view = self.views[def.id]
+		if not view then
+			view = {}
+			self.views[def.id] = view
+		end
+		local runtime = state.runtime[def.id]
+		if def.mechanic == "taps" then
+			drawCustomer(self, view, counter, not (runtime and runtime.readyAt and now < runtime.readyAt))
+			if def.order == 1 then
+				drawHint(self, view, counter)
+			end
+		elseif def.mechanic == "stock" then
+			if runtime and runtime.stock then
+				drawShelf(self, view, def, counter, runtime.stock)
+			end
+		else
+			drawOven(self, view, def, counter, runtime and runtime.bakeStartedAt)
+		end
+	end
+end
+
+return WorldController
+]]></string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="LocalScript" referent="30">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared.Net)
+
+local Controllers = script.Parent:WaitForChild("Controllers")
+local UIController = require(Controllers:WaitForChild("UIController"))
+local WorldController = require(Controllers:WaitForChild("WorldController"))
+
+local player = Players.LocalPlayer
+local remotes = Net.wait()
+
+local ui = UIController.new(player:WaitForChild("PlayerGui"), function(action, id)
+	remotes.Action:FireServer(action, id)
+end)
+local world = WorldController.new(player)
+
+remotes.State.OnClientEvent:Connect(function(state)
+	ui:update(state)
+	world:update(state)
+end)
+remotes.Feedback.OnClientEvent:Connect(function(id, result)
+	ui:feedback(id, result)
+	world:feedback(id, result)
+end)
+
+RunService.Heartbeat:Connect(function()
+	world:step()
+end)
+
+local sincePrompts = 0
+RunService.Heartbeat:Connect(function(delta)
+	sincePrompts += delta
+	if sincePrompts >= 0.5 then
+		sincePrompts = 0
+		world:refreshPrompts()
+	end
+end)
+
+remotes.Action:FireServer("ready", "")
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="31">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">true</bool>
+    </Properties>
+    <Item class="Part" referent="32">
+      <Properties>
+        <string name="Name">Baseplate</string>
+        <bool name="Anchored">true</bool>
+        <Color3uint8 name="Color3uint8">5211973</Color3uint8>
+        <Vector3 name="Position">
+          <X>0</X>
+          <Y>-2</Y>
+          <Z>0</Z>
+        </Vector3>
+        <Vector3 name="size">
+          <X>600</X>
+          <Y>4</Y>
+          <Z>400</Z>
+        </Vector3>
+        <token name="TopSurface">0</token>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>

@@ -48,3 +48,16 @@ primer empleado cerca de 2:30, Panadería cerca de 4:00.
 Lógica, economía, guardado y arranque se prueban fuera de Roblox con Lune.
 Lo que no se puede verificar acá: sensación de juego, disposición de pantalla en un
 celular real y DataStore real. Esa prueba es manual, en Studio.
+
+## Cambios posteriores (tras leer `PROMPT_GIGANTE.md`, fases 0 y 1)
+Reemplazan lo de arriba donde se contradigan.
+
+- El empleado rinde 80% de la calidad máxima (no 100%). La propina a mano sigue en 50%.
+- Mejorar x1, x10 (todo o nada) y Máx.
+- Cartel de la limonada: $30, +25% de ingreso y clientes cada 0,8 s.
+- Precios de empleado: limonada $280, kiosco $500, panadería $1200.
+- Botón "Ir a mi negocio", aviso de compra disponible, animación y sonido al construir.
+- Acciones de red declaradas y validadas en `Net.luau`; los pedidos inválidos se cuentan.
+- Ritmo de la simulación (jugador que nunca duda): cartel 0:20, Kiosco 0:48, primer empleado 2:05,
+  Panadería 2:26. Una persona real tarda más; falta medirlo.
+- No se implementó `Init()`/`Start()` por servicio: con dos servicios no aporta. Revisar en Fase 2.

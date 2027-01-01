@@ -80,3 +80,8 @@ El servidor es autoritativo y solo traduce eventos a `Rules`; el cliente dibuja 
 - [ ] `rojo build -o ImperioTycoon.rbxlx`; releer el archivo y comprobar que cada módulo está en su lugar.
 - [ ] README: abrir, probar (lista de qué debería verse), publicar (8 jugadores, DataStore), límites.
 - [ ] Suite completa en verde, revisión del diff, commit, push a `claude/friendly-planck-86i0zo`.
+
+---
+
+**Nota de cierre:** ver "Cambios posteriores" en el diseño: varios valores de este plan quedaron reemplazados.
+

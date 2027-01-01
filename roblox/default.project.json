@@ -1,0 +1,33 @@
+{
+  "name": "ImperioTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [600, 4, 400],
+          "Position": [0, -2, 0],
+          "Color": [0.31, 0.53, 0.27],
+          "TopSurface": "Smooth"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 14, "Brightness": 2 }
+    }
+  }
+}
