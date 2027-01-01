@@ -20,17 +20,18 @@ correr en tu PC:
 1. En Studio: abrí **Assistant**, botón **…**, **Manage MCP Servers**, y activá
    **Enable Studio as MCP server**.
 2. En **Quick connect** activá **Claude Code** (si no aparece, instalalo y reiniciá Studio).
-   A mano, en PowerShell:
+   A mano, en el Símbolo del sistema (cmd):
 
-```powershell
-claude mcp add Roblox_Studio -- cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat
+```bash
+claude mcp add --scope user Roblox_Studio -- cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat
 ```
 
-3. Abrí Claude Code en tu PC y pegale:
+3. Abrí una sesión nueva de Claude Code en tu PC (el MCP se carga al iniciar) y pegale:
 
 > Cloná https://github.com/maxplay20252011/maximo, rama `claude/friendly-planck-86i0zo`.
-> Leé `roblox/README.md`. Con el MCP de Roblox Studio, probá `roblox/ImperioTycoon.rbxlx`:
-> dale Play, revisá la consola y mostrame capturas de cada barrio.
+> Leé `roblox/README.md` y decime la ruta de `ImperioTycoon.rbxlx` para que lo abra en Studio.
+> Después, con el MCP de Roblox Studio: dale Play, revisá la consola, sacá capturas y arreglá lo
+> que falle. Los cambios van en el código del repo, no solo en Studio.
 
 El MCP puede leer y modificar cualquier lugar que abras en Studio: conectá solo clientes de confianza.
 
