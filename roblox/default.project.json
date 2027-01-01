@@ -15,13 +15,15 @@
     },
     "Workspace": {
       "$properties": { "StreamingEnabled": true },
+      "Mundo": { "$path": "world/Mundo.rbxmx" },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [600, 4, 400],
-          "Position": [0, -2, 0],
+          "CFrame": [0, -2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
           "Color": [0.31, 0.53, 0.27],
+          "Material": "Grass",
           "TopSurface": "Smooth"
         }
       }

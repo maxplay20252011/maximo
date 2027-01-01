@@ -26,6 +26,24 @@ Prototipo de 3 negocios: Puesto de limonada, Kiosco y Panadería.
 | Con empleado | Cobra solo al 80%; atenderlo vos suma propina |
 | Salir y volver | Conservás plata, niveles y empleados (si activaste el paso 3) |
 
+## El mundo (Puerto Imperio, primer barrio)
+
+Calles, plaza con fuente y torre del reloj, casas, arco de entrada, parque, puerto con muelle, barco
+y faro. Se ve en Studio sin apretar Play (las parcelas aparecen al jugar).
+
+Está definido en `world/Layout.luau`. Para cambiarlo:
+
+```bash
+lune run tools/world
+```
+
+```bash
+rojo build -o ImperioTycoon.rbxlx
+```
+
+**Ojo:** lo que muevas a mano en Studio no vuelve a este código. Un archivo nuevo generado desde
+acá no lo va a tener.
+
 ## Probar en celular
 
 Publicá el juego y entrá desde la app de Roblox. Revisá: que el panel **Imperio** se lea,
@@ -61,7 +79,7 @@ Dónde está cada cosa:
 
 ## No incluido en la V0
 
-Ciudad, vehículos, armas y ladrones, misiones, ganancias offline, cadena de suministro,
+El resto de la ciudad, vehículos, armas y ladrones, misiones, ganancias offline, cadena de suministro,
 compras con Robux, modelos 3D (todo son bloques) y música. Los dos sonidos son los incluidos en
 Roblox; no los pude escuchar (se cambian en `WorldController.luau`).
 
