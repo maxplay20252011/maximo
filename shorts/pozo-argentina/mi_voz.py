@@ -1,5 +1,6 @@
 # Usa TU grabación (sin IA en la voz): limpia el audio, ubica cada línea del guion y arma voz.wav + timing.json.
 #   python mi_voz.py guion.json grabacion.ogg     (cualquier formato que lea ffmpeg)
+#   Agregar "suave" si el audio ya viene limpio (p. ej. exportado de VoiceStudio): no aplica reducción de ruido.
 # Grabá el guion de corrido, en un lugar sin eco. Si te trabás, repetí la línea entera.
 import json, sys, subprocess, difflib
 import numpy as np, soundfile as sf
@@ -9,6 +10,8 @@ from tiempos import norm, guardar
 SR = 48000
 LIMPIEZA = ("highpass=f=75,afftdn=nr=14:nf=-35,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3400:t=q:w=1:g=3,"
             "deesser,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=3,loudnorm=I=-16:TP=-1.5")
+if "suave" in sys.argv[3:]:
+    LIMPIEZA = "highpass=f=60,acompressor=threshold=-18dB:ratio=2:attack=10:release=160:makeup=2,loudnorm=I=-16:TP=-1.5"
 lineas = json.load(open(sys.argv[1]))
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sys.argv[2], "-af", LIMPIEZA, "-ac", "1", "-ar", str(SR), "limpia.wav"], check=True)
 audio, _ = sf.read("limpia.wav", dtype="float32")

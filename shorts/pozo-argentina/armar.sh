@@ -1,10 +1,11 @@
 #!/bin/sh
 # Arma el Short completo. Ejecutar desde la carpeta de trabajo (ver render.mjs):
 #   armar.sh              -> voz sintética (Dora)
-#   armar.sh audio.ogg    -> tu propia voz
+#   armar.sh audio.ogg    -> tu propia voz grabada
+#   armar.sh audio.wav suave -> audio ya limpio (VoiceStudio)
 set -e
 D=$(dirname "$(readlink -f "$0")")
-if [ -n "$1" ]; then python "$D/mi_voz.py" "$D/guion.json" "$1"; else python "$D/voz.py" "$D/guion.json"; fi
+if [ -n "$1" ]; then python "$D/mi_voz.py" "$D/guion.json" "$1" $2; else python "$D/voz.py" "$D/guion.json"; fi
 python "$D/musica.py"
 fluidsynth -ni -F musica.wav -r 48000 /usr/share/sounds/sf2/FluidR3_GM.sf2 musica.mid >/dev/null
 DUR=$(python -c "import json;print(json.load(open('timing.json'))['dur'])")
