@@ -4,6 +4,8 @@ return {
 	order = 3,
 	name = "Panadería",
 	action = "Hornear",
+	emoji = "🥖",
+	decor = "oven",
 	color = { 214, 122, 62 },
 	hireCost = 1200,
 	mechanic = "bake",

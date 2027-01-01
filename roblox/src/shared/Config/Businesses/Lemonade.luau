@@ -4,6 +4,8 @@ return {
 	order = 1,
 	name = "Puesto de limonada",
 	action = "Exprimir",
+	emoji = "🍋",
+	decor = "lemons",
 	progressText = "Exprimiendo",
 	color = { 255, 214, 64 },
 	hireCost = 280,

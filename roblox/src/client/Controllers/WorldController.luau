@@ -92,18 +92,38 @@ function WorldController.refreshPrompts(self: any)
 	end
 end
 
+-- Un cliente con piernas, brazos y cara. Las posiciones son relativas a sus pies.
+local function newCustomer(shirt: Color3)
+	local model = Instance.new("Model")
+	model.Name = "Customer"
+	local skin = Color3.fromRGB(240, 200, 160)
+	local pants = Color3.fromRGB(60, 65, 85)
+	local head = block(model, "Head", Vector3.new(1.4, 1.4, 1.4), skin)
+	head.Shape = Enum.PartType.Ball
+	local parts = {
+		{ block(model, "LegL", Vector3.new(0.8, 2, 0.9), pants), CFrame.new(-0.5, 1, 0) },
+		{ block(model, "LegR", Vector3.new(0.8, 2, 0.9), pants), CFrame.new(0.5, 1, 0) },
+		{ block(model, "Body", Vector3.new(2, 2.1, 1.1), shirt), CFrame.new(0, 3.05, 0) },
+		{ block(model, "ArmL", Vector3.new(0.5, 1.9, 0.7), shirt), CFrame.new(-1.25, 3.1, 0) },
+		{ block(model, "ArmR", Vector3.new(0.5, 1.9, 0.7), shirt), CFrame.new(1.25, 3.1, 0) },
+		{ head, CFrame.new(0, 4.8, 0) },
+		{ block(model, "EyeL", Vector3.new(0.2, 0.25, 0.1), Color3.new(0, 0, 0)), CFrame.new(-0.25, 4.95, -0.68) },
+		{ block(model, "EyeR", Vector3.new(0.2, 0.25, 0.1), Color3.new(0, 0, 0)), CFrame.new(0.25, 4.95, -0.68) },
+	}
+	return model, parts
+end
+
 -- Mecanica "taps": un cliente que espera frente al mostrador.
-local function drawCustomer(self: any, view: any, counter: BasePart, visible: boolean)
+local function drawCustomer(self: any, view: any, def: any, counter: BasePart, visible: boolean)
 	if not view.customer then
-		local model = Instance.new("Model")
-		model.Name = "Customer"
-		block(model, "Body", Vector3.new(2, 3, 1), Color3.fromRGB(90, 150, 230))
-		block(model, "Head", Vector3.new(1.4, 1.4, 1.4), Color3.fromRGB(240, 200, 160))
-		view.customer = model
+		local shirt = Color3.fromRGB(def.color[3], def.color[1], def.color[2])
+		view.customer, view.customerParts = newCustomer(shirt)
 	end
-	local front = counter.CFrame * CFrame.new(0, 0, 3.5)
-	view.customer.Body.CFrame = front
-	view.customer.Head.CFrame = front * CFrame.new(0, 2.3, 0)
+	-- parado delante del mostrador, mirandolo
+	local feet = counter.CFrame * CFrame.new(0, -1.75, 3.5)
+	for _, entry in view.customerParts do
+		entry[1].CFrame = feet * entry[2]
+	end
 	view.customer.Parent = if visible then self.folder else nil
 end
 
@@ -131,11 +151,12 @@ local function drawShelf(self: any, view: any, def: any, counter: BasePart, stoc
 	for index = 1, def.stock do
 		local item = view.items[index]
 		if not item then
-			item = block(self.folder, def.id .. "Item" .. index, Vector3.new(1, 1.2, 1), Color3.fromRGB(235, 80, 90))
+			item = block(self.folder, def.id .. "Item" .. index, Vector3.new(1, 1.2, 1), Color3.fromRGB(def.color[1], def.color[2], def.color[3]))
 			view.items[index] = item
 		end
-		item.CFrame = counter.CFrame * CFrame.new(-4.5 + (index - 1) * 9 / (def.stock - 1), 2.4, 0)
+		item.CFrame = counter.CFrame * CFrame.new(-4.5 + (index - 1) * 9 / (def.stock - 1), 2.6, 0)
 		item.Transparency = if index <= stock then 0 else 1
+		item.Parent = self.folder
 	end
 end
 
@@ -236,6 +257,16 @@ function WorldController.feedback(self: any, id: string, result: any)
 	end
 end
 
+-- El puesto no esta cargado (streaming): esconder sus dibujos para que no floten.
+local function hide(view: any)
+	if view.customer then
+		view.customer.Parent = nil
+	end
+	for _, item in view.items or {} do
+		item.Parent = nil
+	end
+end
+
 -- Se llama en cada cuadro: todo lo de aca es visual.
 function WorldController.step(self: any)
 	local state = self.state
@@ -248,6 +279,9 @@ function WorldController.step(self: any)
 	for _, def in Catalog.list do
 		local counter = counterOf(plot, def.id)
 		if not counter then
+			if self.views[def.id] then
+				hide(self.views[def.id])
+			end
 			continue
 		end
 		local view = self.views[def.id]
@@ -257,7 +291,7 @@ function WorldController.step(self: any)
 		end
 		local runtime = state.runtime[def.id]
 		if def.mechanic == "taps" then
-			drawCustomer(self, view, counter, not (runtime and runtime.readyAt and now < runtime.readyAt))
+			drawCustomer(self, view, def, counter, not (runtime and runtime.readyAt and now < runtime.readyAt))
 			if def.order == 1 then
 				drawHint(self, view, counter)
 			end

@@ -1,7 +1,7 @@
 -- Arranca el servidor y el cliente reales sobre servicios simulados.
 local Mocks = require("./harness_mocks")
 
-return function(t)
+return function(t, load)
 	local function server(options)
 		local mocks = Mocks.new(options)
 		mocks.startServer()
@@ -240,23 +240,24 @@ return function(t)
 		t.ok(hud, "sin HUD")
 		t.eq(hud:FindFirstChild("Money"):FindFirstChild("Cash").Text, "$100K")
 		local panel = hud:FindFirstChild("Panel")
+		local rows = panel:FindFirstChild("List")
 		local function press(parent, name)
 			parent:FindFirstChild(name).Activated:Fire()
 			mocks.advance(0.5)
 		end
 		press(hud, "OpenPanel")
 		t.eq(panel.Visible, true)
-		local kiosk = panel:FindFirstChild("kiosk")
+		local kiosk = rows:FindFirstChild("kiosk")
 		press(kiosk, "Main") -- abrir
-		press(panel:FindFirstChild("bakery"), "Main")
-		press(panel:FindFirstChild("lemonade"), "Second") -- cartel
-		press(panel:FindFirstChild("lemonade"), "Second") -- empleado
+		press(rows:FindFirstChild("bakery"), "Main")
+		press(rows:FindFirstChild("lemonade"), "Second") -- cartel
+		press(rows:FindFirstChild("lemonade"), "Second") -- empleado
 		press(panel, "Quantity")
 		press(kiosk, "Main") -- mejorar x10
 		local state = mocks.states[player]
 		t.eq(state.businesses.kiosk.level, 10)
 		t.eq(state.businesses.lemonade.staff, true)
-		t.eq(kiosk:FindFirstChild("Title").Text, "Kiosco · Nv 10")
+		t.eq(kiosk:FindFirstChild("Title").Text, "🏪 Kiosco · Nv 10")
 		tap(player, plotOf(player), "bakery")
 		mocks.frame()
 		local oven = plotOf(player):FindFirstChild("bakery"):FindFirstChild("Counter"):FindFirstChild("OvenBar")
@@ -266,5 +267,125 @@ return function(t)
 		t.ok(mocks.emitted.count > 0 and #mocks.emitted.sounds > 0, "efectos")
 		press(hud, "Home")
 		mocks.advance(2)
+	end)
+
+	local function rich(mocks, userId, level)
+		local businesses = {}
+		for _, def in load("shared/Catalog").list do
+			if level then
+				businesses[def.id] = { level = level, staff = true, extra = def.extra ~= nil }
+			end
+		end
+		mocks.store.data["player_" .. userId] = { data = { version = 1, cash = 1e9, businesses = businesses } }
+	end
+
+	t.test("los 12 negocios al maximo entran en la parcela", function()
+		local mocks, _, plotOf = server()
+		rich(mocks, 1, 50)
+		local player = mocks.player(1)
+		player:join()
+		mocks.advance(1)
+		local plot = plotOf(player)
+		local floor = plot:FindFirstChild("Floor")
+		local half, center = floor.Size / 2, floor.CFrame.Position
+		local stalls = 0
+		for _, def in load("shared/Catalog").list do
+			local folder = plot:FindFirstChild(def.id)
+			t.ok(folder and folder:FindFirstChild("Counter"), "sin puesto " .. def.id)
+			t.ok(folder:FindFirstChild("Crown"), "sin corona " .. def.id)
+			stalls += 1
+			for _, item in folder:GetDescendants() do
+				if item:IsA("BasePart") then
+					local at = item.CFrame.Position
+					t.ok(
+						math.abs(at.X - center.X) <= half.X and math.abs(at.Z - center.Z) <= half.Z,
+						`{def.id}/{item.Name} fuera de la parcela`
+					)
+				end
+			end
+		end
+		t.eq(stalls, 12)
+	end)
+
+	t.test("viajar por el mapa lleva al barrio; un barrio inventado no hace nada", function()
+		local mocks, act = server()
+		local player = mocks.player(1)
+		player:join()
+		mocks.advance(0.5)
+		local farm = load("shared/Config/Districts").byId.farm
+		act(player, "travel", farm.id)
+		mocks.advance(0.5)
+		local at = player.root.CFrame.Position
+		t.eq(at.X, farm.spawn[1])
+		t.eq(at.Z, farm.spawn[2])
+		for _, junk in { "marte", 5, "lemonade" } do
+			act(player, "travel", junk)
+			mocks.advance(0.5)
+		end
+		act(player, "travel", nil)
+		mocks.advance(0.5)
+		t.eq(player.root.CFrame.Position.X, farm.spawn[1])
+	end)
+
+	t.test("el boton Mapa viaja y hay autos y peatones cerca", function()
+		local mocks = server()
+		local player = mocks.player(1)
+		player:join()
+		mocks.advance(0.5)
+		mocks.startClient(player)
+		local hud = player.gui:FindFirstChild("ImperioHUD")
+		local map = hud:FindFirstChild("Map")
+		hud:FindFirstChild("OpenMap").Activated:Fire()
+		t.eq(map.Visible, true)
+		map:FindFirstChild("List"):FindFirstChild("downtown").Activated:Fire()
+		mocks.advance(0.5)
+		t.eq(map.Visible, false)
+		local spawn = load("shared/Config/Districts").byId.downtown.spawn
+		t.eq(player.root.CFrame.Position.Z, spawn[2])
+		hud:FindFirstChild("Run").Activated:Fire()
+		mocks.frame()
+		local life = mocks.workspace:FindFirstChild("Life")
+		t.ok(life:FindFirstChild("Car"), "sin autos")
+		t.ok(life:FindFirstChild("Person"), "sin peatones")
+		for _, model in life:GetChildren() do
+			for _, part in model:GetChildren() do
+				t.eq(part.CanCollide, false)
+				t.eq(part.Anchored, true)
+			end
+		end
+		player.root.CFrame = require("@lune/roblox").CFrame.new(5000, 5, 5000)
+		mocks.frame()
+		t.eq(#life:GetChildren(), 0, "lejos de todo no se dibuja nada")
+	end)
+
+	t.test("si el puesto deja de estar cargado, sus dibujos no quedan flotando", function()
+		local mocks, _, plotOf = server()
+		rich(mocks, 1, 0)
+		local player = mocks.player(1)
+		mocks.store.data["player_1"].data.businesses.lemonade.staff = false
+		mocks.store.data["player_1"].data.businesses.kiosk.staff = false
+		player:join()
+		mocks.advance(1.5) -- el primer ciclo de economia llena la gondola
+		mocks.startClient(player)
+		mocks.frame()
+		local view = mocks.workspace:FindFirstChild("LocalView")
+		t.ok(view:FindFirstChild("kioskItem1"), "gondola")
+		t.ok(view:FindFirstChild("Customer"), "cliente")
+		local plot = plotOf(player)
+		local removed = {}
+		for _, id in { "lemonade", "kiosk", "ice_cream", "clothing", "books" } do
+			local counter = plot:FindFirstChild(id):FindFirstChild("Counter")
+			removed[id] = counter
+			counter.Parent = nil -- como cuando el streaming la descarga
+		end
+		mocks.frame()
+		t.eq(view:FindFirstChild("kioskItem1"), nil)
+		t.eq(view:FindFirstChild("Customer"), nil)
+		for id, counter in removed do
+			counter.Parent = plot:FindFirstChild(id)
+		end
+		mocks.frame()
+		t.ok(view:FindFirstChild("kioskItem1"), "gondola de vuelta")
+		t.ok(view:FindFirstChild("Customer"), "cliente de vuelta")
 	end)
 end

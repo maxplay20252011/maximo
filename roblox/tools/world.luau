@@ -36,10 +36,15 @@ local function addSign(part, text, face)
 end
 
 for _, piece in pieces do
-	local part = Instance.new("Part")
+	local part
+	if piece.shape == "Wedge" then
+		part = Instance.new("WedgePart")
+	else
+		part = Instance.new("Part")
+		part.Shape = Enum.PartType[piece.shape or "Block"]
+	end
 	part.Name = piece.name
 	part.Anchored = true
-	part.Shape = Enum.PartType[piece.shape or "Block"]
 	part.Size = roblox.Vector3.new(table.unpack(piece.size))
 	local rot = piece.rot or { 0, 0, 0 }
 	part.CFrame = roblox.CFrame.new(table.unpack(piece.pos))
@@ -50,6 +55,16 @@ for _, piece in pieces do
 	part.CanCollide = piece.collide ~= false
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
+	-- las piezas chicas o chatas no proyectan sombra: ahorra en celular
+	local size = piece.size
+	part.CastShadow = math.max(size[1], size[2], size[3]) > 5 and size[2] > 0.6
+	if piece.light then
+		local light = Instance.new("PointLight")
+		light.Range = 30
+		light.Brightness = 0.9
+		light.Color = part.Color
+		light.Parent = part
+	end
 	part.Parent = groupFor(piece.group)
 	if piece.sign then
 		for _, face in piece.faces or { "Front" } do

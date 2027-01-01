@@ -63,3 +63,6 @@ Reemplazan lo de arriba donde se contradigan.
 - No se implementó `Init()`/`Start()` por servicio: con dos servicios no aporta. Revisar en Fase 2.
 - A pedido del dueño se sumó un primer barrio (`roblox/world/`), generado desde datos. Las casas son
   decorado: no se entra ni se compran.
+- A pedido del dueño ("agrandámela mínimo por 10"): la ciudad pasa a 14 barrios (15 veces más tierra),
+  con lotes libres reservados, y el juego a 12 negocios. Parcelas de 12 lotes, mapa para viajar,
+  botón de correr, tránsito y peatones solo del lado del cliente, y ciclo día/noche.

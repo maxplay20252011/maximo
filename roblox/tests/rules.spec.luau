@@ -218,8 +218,12 @@ return function(t, load)
 		Rules.hire(profile, "lemonade")
 		t.eq(Goals.next(profile).id, "bakery")
 		Rules.open(profile, runtime, "bakery", 0)
-		Rules.hire(profile, "kiosk")
-		Rules.hire(profile, "bakery")
+		-- con el resto de los negocios abiertos y atendidos solo quedan niveles
+		for _, def in load("shared/Catalog").list do
+			local business = profile.businesses[def.id] or { level = 0, staff = false }
+			business.staff = true
+			profile.businesses[def.id] = business
+		end
 		local goal = Goals.next(profile)
 		t.eq(goal.kind, "level")
 		t.eq(goal.cost, Economy.upgradeCost(1, 0))

@@ -8,6 +8,7 @@ local Catalog = require(Shared.Catalog)
 local Rules = require(Shared.Rules)
 local RateLimiter = require(Shared.RateLimiter)
 local Net = require(Shared.Net)
+local Districts = require(Shared.Config.Districts)
 
 local MAX_DISTANCE = 16
 local AUTOSAVE_EVERY = 60
@@ -137,8 +138,27 @@ function GameService.leave(self: any, player: Player)
 	self.busy[userId] = nil
 end
 
-local function isBusiness(id: string): boolean
-	return Catalog.byId[id] ~= nil
+local EXISTS = {
+	business = function(id: string): boolean
+		return Catalog.byId[id] ~= nil
+	end,
+	district = function(id: string): boolean
+		return Districts.byId[id] ~= nil
+	end,
+}
+
+-- Viaje rapido: la ciudad grande no puede ser un castigo.
+local function travel(player: Player, id: string)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local spot = Districts.byId[id].spawn
+	local target = CFrame.new(spot[1], 5, spot[2])
+	pcall(function()
+		player:RequestStreamAroundAsync(target.Position)
+	end)
+	character:PivotTo(target)
 end
 
 -- Pedidos de la interfaz: abrir, mejorar, contratar, volver.
@@ -146,7 +166,7 @@ function GameService.action(self: any, player: Player, action: any, id: any)
 	if not self.actionLimit:allow(player) then
 		return
 	end
-	if not Net.validate(action, id, isBusiness) then
+	if not Net.validate(action, id, EXISTS) then
 		local count = (self.rejected[player] or 0) + 1
 		self.rejected[player] = count
 		if count == 20 then
@@ -166,6 +186,11 @@ function GameService.action(self: any, player: Player, action: any, id: any)
 		if player.Character then
 			teleport(self, player, player.Character)
 		end
+		return
+	end
+
+	if action == "travel" then
+		travel(player, id)
 		return
 	end
 

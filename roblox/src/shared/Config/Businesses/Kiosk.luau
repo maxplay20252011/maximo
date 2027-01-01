@@ -4,6 +4,8 @@ return {
 	order = 2,
 	name = "Kiosco",
 	action = "Reponer",
+	emoji = "🏪",
+	decor = "shelves",
 	color = { 66, 135, 245 },
 	hireCost = 500,
 	mechanic = "stock",

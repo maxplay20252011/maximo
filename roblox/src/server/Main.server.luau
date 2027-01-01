@@ -56,3 +56,15 @@ local plots = PlotService.new(Workspace, function(plot, id, player)
 end)
 service = GameService.new({ data = data, plots = plots, remotes = remotes, clock = clock })
 service:start()
+
+-- Dia y noche: una vuelta completa cada 20 minutos.
+local Lighting = game:GetService("Lighting")
+local DAY_SECONDS = 1200
+local clockTime = 14
+task.spawn(function()
+	while true do
+		task.wait(1)
+		clockTime = (clockTime + 24 / DAY_SECONDS) % 24
+		Lighting.ClockTime = clockTime
+	end
+end)

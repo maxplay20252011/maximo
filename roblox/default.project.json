@@ -3,33 +3,113 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
-      "Server": { "$path": "src/server" }
+      "Server": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "Client": { "$path": "src/client" }
+        "Client": {
+          "$path": "src/client"
+        }
       }
     },
     "Workspace": {
-      "$properties": { "StreamingEnabled": true },
-      "Mundo": { "$path": "world/Mundo.rbxmx" },
+      "$properties": {
+        "StreamingEnabled": true
+      },
+      "Mundo": {
+        "$path": "world/Mundo.rbxmx"
+      },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [600, 4, 400],
-          "CFrame": [0, -2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
-          "Color": [0.31, 0.53, 0.27],
+          "Size": [
+            2020,
+            4,
+            1800
+          ],
+          "CFrame": [
+            -190,
+            -2,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "Color": [
+            0.31,
+            0.53,
+            0.27
+          ],
           "Material": "Grass",
           "TopSurface": "Smooth"
         }
       }
     },
     "Lighting": {
-      "$properties": { "ClockTime": 14, "Brightness": 2 }
+      "$properties": {
+        "TimeOfDay": "14:00:00",
+        "Brightness": 2.2,
+        "OutdoorAmbient": [
+          0.45,
+          0.45,
+          0.52
+        ],
+        "GlobalShadows": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.26,
+          "Offset": 0.2,
+          "Haze": 1.2,
+          "Color": [
+            0.78,
+            0.84,
+            0.92
+          ],
+          "Decay": [
+            0.6,
+            0.66,
+            0.78
+          ]
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.6,
+          "Size": 24,
+          "Threshold": 1.4
+        }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Saturation": 0.15,
+          "Contrast": 0.06
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.05,
+          "Spread": 0.8
+        }
+      }
     }
   }
 }

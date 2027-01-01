@@ -34,8 +34,12 @@ return function(t, load)
 		t.eq(Format.rate(2.8), "$2.8/s")
 	end)
 
-	t.test("catalogo ordenado: limonada, kiosco, panaderia", function()
-		t.eq(#Catalog.list, 3)
+	t.test("catalogo: 12 negocios en orden, los tres primeros sin cambios", function()
+		t.eq(#Catalog.list, 12)
+		for position, def in Catalog.list do
+			t.eq(def.order, position, def.id)
+			t.ok(def.decor and def.emoji, def.id .. " sin adorno")
+		end
 		t.eq(Catalog.list[1].id, "lemonade")
 		t.eq(Catalog.list[2].id, "kiosk")
 		t.eq(Catalog.list[3].id, "bakery")

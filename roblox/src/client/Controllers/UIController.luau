@@ -1,5 +1,5 @@
 --!strict
--- HUD pensado para un dedo: plata arriba, proximo objetivo y un panel de negocios.
+-- HUD pensado para un dedo: plata arriba, botones a la izquierda, paneles con lista.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Economy)
 local Balance = require(Shared.Config.Balance)
+local Districts = require(Shared.Config.Districts)
 local Format = require(Shared.Format)
 local Goals = require(Shared.Goals)
 local Rules = require(Shared.Rules)
@@ -16,7 +17,10 @@ local ROW = Color3.fromRGB(45, 51, 68)
 local GREEN = Color3.fromRGB(52, 168, 83)
 local BLUE = Color3.fromRGB(58, 120, 220)
 local GRAY = Color3.fromRGB(100, 104, 115)
+local ORANGE = Color3.fromRGB(230, 130, 40)
 local WHITE = Color3.new(1, 1, 1)
+
+local ROW_HEIGHT = 58
 
 local QUANTITIES = {
 	{ label = "x1", value = 1 :: number | string, action = "upgrade" },
@@ -37,7 +41,24 @@ local function create(class: string, properties: { [string]: any }, parent: Inst
 end
 
 local function round(parent: Instance)
-	create("UICorner", { CornerRadius = UDim.new(0, 10) }, parent)
+	create("UICorner", { CornerRadius = UDim.new(0, 12) }, parent)
+end
+
+local function outline(parent: Instance)
+	create("UIStroke", {
+		Color = Color3.new(0, 0, 0),
+		Transparency = 0.45,
+		Thickness = 2,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, parent)
+end
+
+-- Degrade suave de arriba hacia abajo.
+local function shine(parent: Instance)
+	create("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(185, 185, 195)),
+	}, parent)
 end
 
 local function label(parent: Instance, properties: { [string]: any }): TextLabel
@@ -59,6 +80,7 @@ local function button(parent: Instance, properties: { [string]: any }): TextButt
 	local merged: { [string]: any } = {
 		BackgroundColor3 = GREEN,
 		TextColor3 = WHITE,
+		TextStrokeTransparency = 0.6,
 		Font = Enum.Font.GothamBold,
 		TextSize = 15,
 		TextWrapped = true,
@@ -70,78 +92,26 @@ local function button(parent: Instance, properties: { [string]: any }): TextButt
 	end
 	local instance = create("TextButton", merged, parent)
 	round(instance)
+	shine(instance)
 	return instance
 end
 
--- send(accion, id) es lo unico que sale hacia el servidor.
-function UIController.new(playerGui: Instance, send: (string, string) -> ())
-	local gui = create("ScreenGui", { Name = "ImperioHUD", ResetOnSpawn = false }, playerGui)
-	local self = setmetatable({ gui = gui, rows = {} :: { [string]: any }, quantity = 1, state = nil :: any, toastId = 0 }, UIController)
-
-	local top = create("Frame", {
-		Name = "Money",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.fromOffset(290, 82),
-		BackgroundColor3 = DARK,
-		BackgroundTransparency = 0.15,
-		BorderSizePixel = 0,
-	}, gui)
-	round(top)
-	self.cash = label(top, { Name = "Cash", Size = UDim2.new(1, 0, 0, 32), TextSize = 28, Text = "$0" })
-	self.rate = label(top, { Name = "Rate", Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 14), TextSize = 12 })
-	self.goal = label(top, { Name = "Goal", Position = UDim2.fromOffset(6, 46), Size = UDim2.new(1, -12, 0, 20), TextSize = 13 })
-	local bar = create("Frame", {
-		Name = "Bar",
-		Position = UDim2.new(0, 10, 1, -11),
-		Size = UDim2.new(1, -20, 0, 6),
-		BackgroundColor3 = GRAY,
-		BorderSizePixel = 0,
-	}, top)
-	self.fill = create("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0 }, bar)
-
-	-- a media altura y a la izquierda: no tapa joystick ni salto
-	local openButton = button(gui, {
-		Name = "OpenPanel",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.4, 0),
-		Size = UDim2.fromOffset(110, 48),
-		BackgroundColor3 = BLUE,
-		Text = "Imperio",
-		TextSize = 18,
-	})
-	self.openButton = openButton
-	local home = button(gui, {
-		Name = "Home",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.4, 54),
-		Size = UDim2.fromOffset(110, 44),
-		BackgroundColor3 = GRAY,
-		Text = "Ir a mi negocio",
-		TextSize = 13,
-	})
-
+-- Panel con titulo, boton de cerrar y una lista que se desliza.
+local function panelWithList(gui: Instance, name: string, title: string, rows: number, rowHeight: number)
 	local panel = create("Frame", {
-		Name = "Panel",
+		Name = name,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 90),
-		Size = UDim2.new(0.94, 0, 0, 46 + #Catalog.list * 58),
+		Position = UDim2.new(0.5, 0, 0, 92),
+		Size = UDim2.new(0.94, 0, 1, -104),
 		BackgroundColor3 = DARK,
 		BorderSizePixel = 0,
 		Visible = false,
 		ZIndex = 2,
 	}, gui)
 	round(panel)
-	create("UISizeConstraint", { MaxSize = Vector2.new(460, 1000) }, panel)
-	self.panel = panel
-	label(panel, { Name = "Title", Size = UDim2.new(1, 0, 0, 44), TextSize = 18, Text = "Mis negocios" })
-	local quantity = button(panel, {
-		Name = "Quantity",
-		Position = UDim2.fromOffset(2, 0),
-		Size = UDim2.fromOffset(64, 44),
-		BackgroundColor3 = BLUE,
-		Text = "x1",
-	})
+	outline(panel)
+	create("UISizeConstraint", { MaxSize = Vector2.new(470, 46 + rows * rowHeight + 6) }, panel)
+	label(panel, { Name = "Title", Size = UDim2.new(1, 0, 0, 44), TextSize = 18, Text = title })
 	local close = button(panel, {
 		Name = "Close",
 		AnchorPoint = Vector2.new(1, 0),
@@ -150,15 +120,97 @@ function UIController.new(playerGui: Instance, send: (string, string) -> ())
 		BackgroundColor3 = GRAY,
 		Text = "X",
 	})
+	close.Activated:Connect(function()
+		panel.Visible = false
+	end)
+	local list = create("ScrollingFrame", {
+		Name = "List",
+		Position = UDim2.fromOffset(0, 46),
+		Size = UDim2.new(1, 0, 1, -50),
+		CanvasSize = UDim2.fromOffset(0, rows * rowHeight),
+		ScrollBarThickness = 6,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+	}, panel)
+	return panel, list
+end
+
+-- send(accion, id) es lo unico que sale hacia el servidor. sprint() es solo local.
+function UIController.new(playerGui: Instance, send: (string, string) -> (), sprint: (boolean) -> ())
+	local gui = create("ScreenGui", { Name = "ImperioHUD", ResetOnSpawn = false }, playerGui)
+	local self = setmetatable({ gui = gui, rows = {} :: { [string]: any }, quantity = 1, state = nil :: any, toastId = 0 }, UIController)
+
+	local top = create("Frame", {
+		Name = "Money",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 4),
+		Size = UDim2.fromOffset(300, 84),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.1,
+		BorderSizePixel = 0,
+	}, gui)
+	round(top)
+	outline(top)
+	self.cash = label(top, {
+		Name = "Cash",
+		Size = UDim2.new(1, 0, 0, 32),
+		TextSize = 29,
+		Text = "$0",
+		TextColor3 = Color3.fromRGB(140, 255, 150),
+		TextStrokeTransparency = 0.4,
+	})
+	self.rate = label(top, { Name = "Rate", Position = UDim2.fromOffset(0, 31), Size = UDim2.new(1, 0, 0, 14), TextSize = 12 })
+	self.goal = label(top, { Name = "Goal", Position = UDim2.fromOffset(6, 47), Size = UDim2.new(1, -12, 0, 20), TextSize = 13 })
+	local bar = create("Frame", {
+		Name = "Bar",
+		Position = UDim2.new(0, 10, 1, -12),
+		Size = UDim2.new(1, -20, 0, 7),
+		BackgroundColor3 = GRAY,
+		BorderSizePixel = 0,
+	}, top)
+	self.fill = create("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0 }, bar)
+	round(bar)
+	round(self.fill)
+
+	-- dos columnas a media altura: no tapan joystick ni salto
+	local function side(name: string, column: number, row: number, color: Color3, text: string): TextButton
+		local instance = button(gui, {
+			Name = name,
+			Position = UDim2.new(0, 8 + column * 92, 0.38, row * 54 - 26),
+			Size = UDim2.fromOffset(86, 48),
+			BackgroundColor3 = color,
+			Text = text,
+			TextSize = 14,
+		})
+		outline(instance)
+		return instance
+	end
+	local openButton = side("OpenPanel", 0, 0, BLUE, "Imperio")
+	local mapButton = side("OpenMap", 1, 0, ORANGE, "🗺 Mapa")
+	local home = side("Home", 0, 1, GRAY, "🏠 Mi negocio")
+	local run = side("Run", 1, 1, GRAY, "🏃 Correr")
+	self.openButton = openButton
+
+	local panel, list = panelWithList(gui, "Panel", "Mis negocios", #Catalog.list, ROW_HEIGHT)
+	local map, places = panelWithList(gui, "Map", "Puerto Imperio", math.ceil(#Districts.list / 2), 52)
+	self.panel = panel
+
+	local quantity = button(panel, {
+		Name = "Quantity",
+		Position = UDim2.fromOffset(2, 0),
+		Size = UDim2.fromOffset(64, 44),
+		BackgroundColor3 = BLUE,
+		Text = "x1",
+	})
 
 	for index, def in Catalog.list do
 		local row = create("Frame", {
 			Name = def.id,
-			Position = UDim2.fromOffset(6, 46 + (index - 1) * 58),
-			Size = UDim2.new(1, -12, 0, 54),
+			Position = UDim2.fromOffset(6, (index - 1) * ROW_HEIGHT),
+			Size = UDim2.new(1, -16, 0, ROW_HEIGHT - 4),
 			BackgroundColor3 = ROW,
 			BorderSizePixel = 0,
-		}, panel)
+		}, list)
 		round(row)
 		local entry = {
 			name = label(row, {
@@ -195,25 +247,50 @@ function UIController.new(playerGui: Instance, send: (string, string) -> ())
 		end)
 	end
 
+	for index, district in Districts.list do
+		local column, row = (index - 1) % 2, (index - 1) // 2
+		local place = button(places, {
+			Name = district.id,
+			Position = UDim2.new(column * 0.5, 6, 0, row * 52),
+			Size = UDim2.new(0.5, -12, 0, 48),
+			BackgroundColor3 = ROW,
+			Text = `{district.emoji} {district.name}`,
+			TextSize = 13,
+		})
+		place.Activated:Connect(function()
+			map.Visible = false
+			send("travel", district.id)
+		end)
+	end
+
 	self.toast = label(gui, {
 		Name = "Toast",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.74),
-		Size = UDim2.fromOffset(320, 36),
+		Size = UDim2.fromOffset(340, 36),
 		TextSize = 24,
 		TextStrokeTransparency = 0,
 		ZIndex = 3,
 	})
 
 	openButton.Activated:Connect(function()
+		map.Visible = false
 		panel.Visible = not panel.Visible
 	end)
-	close.Activated:Connect(function()
+	mapButton.Activated:Connect(function()
 		panel.Visible = false
+		map.Visible = not map.Visible
 	end)
 	home.Activated:Connect(function()
 		panel.Visible = false
+		map.Visible = false
 		send("home", "")
+	end)
+	local running = false
+	run.Activated:Connect(function()
+		running = not running
+		run.BackgroundColor3 = if running then GREEN else GRAY
+		sprint(running)
 	end)
 	quantity.Activated:Connect(function()
 		self.quantity = self.quantity % #QUANTITIES + 1
@@ -226,14 +303,15 @@ function UIController.new(playerGui: Instance, send: (string, string) -> ())
 	return self
 end
 
-local function updateRow(self: any, def: any, state: any)
+local function updateRow(self: any, position: number, def: any, state: any)
 	local row = self.rows[def.id]
 	local business = state.businesses[def.id]
 
 	if not business then
-		local locked = def.order > 1 and not state.businesses[Catalog.list[def.order - 1].id]
+		local previous = Catalog.list[position - 1]
+		local locked = previous ~= nil and not state.businesses[previous.id]
 		local cost = Economy.cost(def.order)
-		row.name.Text = def.name
+		row.name.Text = `{if locked then "🔒" else def.emoji} {def.name}`
 		row.info.Text = if locked then "Abrí el anterior primero" else "Cerrado"
 		row.mainAction = "open"
 		row.main.Text = `Abrir\n{Format.money(cost)}`
@@ -242,7 +320,7 @@ local function updateRow(self: any, def: any, state: any)
 		return
 	end
 
-	row.name.Text = `{def.name} · Nv {business.level}`
+	row.name.Text = `{def.emoji} {def.name} · Nv {business.level}`
 	row.info.Text = if business.staff
 		then Format.rate(Rules.staffRate(def, business)) .. " solo"
 		else "Atendelo para ganar"
@@ -290,14 +368,14 @@ function UIController.update(self: any, state: any)
 		self.openButton.BackgroundColor3 = if affordable then GREEN else BLUE
 		self.fill.Size = UDim2.fromScale(math.clamp(state.cash / goal.cost, 0, 1), 1)
 	else
-		self.goal.Text = "¡Completaste la Versión 0!"
+		self.goal.Text = "¡Tu imperio está completo!"
 		self.openButton.Text = "Imperio"
 		self.openButton.BackgroundColor3 = BLUE
 		self.fill.Size = UDim2.fromScale(1, 1)
 	end
 
-	for _, def in Catalog.list do
-		updateRow(self, def, state)
+	for position, def in Catalog.list do
+		updateRow(self, position, def, state)
 	end
 end
 
@@ -320,9 +398,12 @@ local MESSAGES: { [string]: string } = {
 }
 
 function UIController.feedback(self: any, id: string, result: any)
-	local template = MESSAGES[result.kind]
 	local def = Catalog.byId[id]
-	if not template or not def then
+	if not def then
+		return
+	end
+	local template = (def.texts and def.texts[result.kind]) or MESSAGES[result.kind]
+	if not template then
 		return
 	end
 	local text = string.gsub(template, "{amount}", Format.money(result.amount))

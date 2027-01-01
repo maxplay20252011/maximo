@@ -4,30 +4,35 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local NAMES = { "Action", "State", "Feedback" }
 
--- Acciones que acepta el servidor. true = necesita el id de un negocio.
-local ACTIONS: { [string]: boolean } = {
-	ready = false,
-	home = false,
-	open = true,
-	upgrade = true,
-	upgrade10 = true,
-	upgradeMax = true,
-	extra = true,
-	hire = true,
+-- Acciones que acepta el servidor y que clase de id necesita cada una.
+local ACTIONS: { [string]: string } = {
+	ready = "none",
+	home = "none",
+	travel = "district",
+	open = "business",
+	upgrade = "business",
+	upgrade10 = "business",
+	upgradeMax = "business",
+	extra = "business",
+	hire = "business",
 }
 
 export type Remotes = { Action: RemoteEvent, State: RemoteEvent, Feedback: RemoteEvent }
 
 local Net = {}
 
-function Net.validate(action: any, id: any, isBusiness: (string) -> boolean): boolean
-	if type(action) ~= "string" or ACTIONS[action] == nil then
+function Net.validate(action: any, id: any, exists: { [string]: (string) -> boolean }): boolean
+	if type(action) ~= "string" then
 		return false
 	end
-	if ACTIONS[action] then
-		return type(id) == "string" and isBusiness(id)
+	local kind = ACTIONS[action]
+	if kind == nil then
+		return false
 	end
-	return true
+	if kind == "none" then
+		return true
+	end
+	return type(id) == "string" and exists[kind](id)
 end
 
 function Net.create(): Remotes
