@@ -1,15 +1,31 @@
-# Cavás un pozo desde Argentina: ¿dónde salís? (Short, 36 s)
+# Te mintieron: el pozo no sale en China (Short, 36 s)
 
 ## Narración
-Cavás un pozo derecho desde tu casa. ¿Dónde salís? Desde Buenos Aires atravesás la corteza, el manto y el núcleo de la Tierra. Y al salir... ¡te ahogás! Aparecés en medio del mar, frente a China. ¿Por qué justo ahí? Porque el punto opuesto cambia sur por norte, y además te corre media vuelta al planeta. Ahora probá desde Córdoba: salís en tierra firme. ¡En plena China! ¿Desde Posadas o Corrientes? Mala suerte: otra vez al agua. En Comodoro Rivadavia ni siquiera es China: salís en Mongolia. ¿Y desde Ushuaia? Más lejos todavía: aparecés en Siberia, cerca del lago Baikal. Comentá tu ciudad y te digo dónde salís. Porque cuando vos… *(enlaza con el principio)*
+Te mintieron: si cavás un pozo en Buenos Aires, no salís en China. Atravesás la corteza, el manto, y un núcleo a más de cinco mil grados. Y cuando salís... ¡te ahogás! Estás en pleno mar. ¿Por qué? Cambiás sur por norte, das media vuelta al planeta, y Argentina queda así: patas para arriba. Córdoba, Rosario y Mendoza caen en China. Posadas, Corrientes y Formosa: al agua. En Comodoro Rivadavia, Mongolia. Y Río Gallegos y Ushuaia... ¡Siberia! Abrigate. Y ojo: apenas el quince por ciento de la tierra firme tiene tierra del otro lado. Tuviste que nacer con suerte. ¿Y vos? Comentá tu ciudad y te digo si nadás o caminás. Porque a vos también *(enlaza con el principio)*
 
 ## Título y descripción
-**Título:** ¿Cavás un pozo y salís en China? Depende de tu ciudad 🕳️🇦🇷
+**Título:** ¿Cavás un pozo y salís en China? En Buenos Aires, NO 🕳️🇦🇷
 
 **Descripción:**
-Del mar a China, Mongolia y Siberia: depende de dónde caves. Comentá tu ciudad y te digo dónde salís.
-Imágenes: NASA Blue Marble. Fronteras: Natural Earth.
+Mar, China, Mongolia o Siberia: depende de dónde caves. Comentá tu ciudad y te digo si nadás o caminás.
+Imágenes: NASA Blue Marble. Fronteras: Natural Earth. Dato del 15 %: https://en.wikipedia.org/wiki/Antipodes
 #geografia #mapas #argentina #shorts
+
+## Para grabar con tu voz
+Leé de corrido, sin eco y sin música, a unos 15 cm del micrófono. Con ganas, como contándoselo a un amigo. Si te trabás, repetí la línea entera y seguí.
+
+1. Te mintieron: si cavás un pozo en Buenos Aires, no salís en China.
+2. Atravesás la corteza, el manto, y un núcleo a más de cinco mil grados.
+3. Y cuando salís... ¡te ahogás! Estás en pleno mar.
+4. ¿Por qué? Cambiás sur por norte, das media vuelta al planeta, y Argentina queda así: patas para arriba.
+5. Córdoba, Rosario y Mendoza caen en China.
+6. Posadas, Corrientes y Formosa: al agua.
+7. En Comodoro Rivadavia, Mongolia.
+8. Y Río Gallegos y Ushuaia... ¡Siberia! Abrigate.
+9. Y ojo: apenas el quince por ciento de la tierra firme tiene tierra del otro lado. Tuviste que nacer con suerte.
+10. ¿Y vos? Comentá tu ciudad y te digo si nadás o caminás. Porque a vos también
+
+La última frase queda abierta a propósito: engancha con el principio.
 
 ## Para contestar comentarios: dónde sale cada ciudad
 Punto opuesto exacto (antípoda), calculado sobre el mapa Natural Earth 1:10M.
@@ -47,9 +63,9 @@ Punto opuesto exacto (antípoda), calculado sobre el mapa Natural Earth 1:10M.
 | Ushuaia | Rusia |
 
 ## Re-render
-Carpeta de trabajo con `node_modules` (world-atlas, topojson-client, d3-geo, d3-array, @fontsource/montserrat), `mundo4k.jpg`, `mundo8k.jpg`, `nubes.jpg` (sacadas de `three-globe/example`), `creditos.json` (`{}` si no hay fotos).
+Carpeta de trabajo con `node_modules` (world-atlas, topojson-client, d3-geo, d3-array, @fontsource/montserrat), `mundo4k.jpg`, `mundo8k.jpg`, `nubes.jpg` (de `three-globe/example`) y `creditos.json` con `{}`. Con un Python que tenga numpy, soundfile, onnxruntime, huggingface_hub, kokoro-onnx y faster-whisper:
 
-1. `python voz.py guion.json` (Kokoro ef_dora, Apache 2.0)
-2. `python musica.py` y `fluidsynth` con FluidR3 GM (MIT)
-3. Mezclar en `mix.wav` con ffmpeg
-4. `node render.mjs <carpeta>`
+- `sh armar.sh` → voz sintética (Kokoro ef_dora, Apache 2.0)
+- `sh armar.sh grabacion.ogg` → tu propia voz (limpieza + alineado automático)
+
+Sale `video.mp4` y `video_sin_voz.mp4`. Música: FluidR3 GM (MIT).

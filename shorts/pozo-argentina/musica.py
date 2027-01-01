@@ -35,12 +35,12 @@ for s in segs:
         n = int((s["e"] - s["s"]) / BEAT * 4)
         for i in range(n):
             note(b + i * 0.25, 0.2, 2, 38, 30 + int(80 * i / n))
-    if s["k"] in ("mar", "cordoba", "litoral", "comodoro", "ushuaia"):  # golpe al llegar
-        hit = (s["s"] + {"mar": 0.7, "litoral": 0.8, "comodoro": 0.8}.get(s["k"], 0.9) * 1.35) / BEAT
-        note(hit, 2, 9, 49, 92)
-        note(hit, 1, 2, 38, 120)
+    hit = s["golpe"] / BEAT  # golpe cuando se dice la palabra clave
+    note(hit, 1, 2, 38, 118 if s["k"] != "fin" else 80)
+    if s["k"] in ("mar", "sombra", "china", "litoral", "mongolia", "siberia", "dato"):
+        note(hit, 2, 9, 49, 86)
         for i, n in enumerate([62, 65, 69, 74, 77]):
-            note(hit + i * 0.12, 1.2, 3, n, 80)
+            note(hit + i * 0.1, 1.2, 3, n, 78)
 ev.sort(key=lambda e: (e[0], (e[1][0] & 0xF0) != 0x80))
 trk = vl(0) + b"\xff\x51\x03" + int(60e6 / BPM).to_bytes(3, "big")
 last = 0

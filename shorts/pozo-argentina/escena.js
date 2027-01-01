@@ -117,29 +117,6 @@ function etiqueta(s, x, y, size, color, k) {
   pop(x, y, k, () => { g.font = `900 ${size}px Mont`; const w = g.measureText(s).width + size * 1.1;
     sombra(() => rr(-w / 2, -size * .8, w, size * 1.6, size * .8, color)); text(s, 0, size * .06, size, '#fff', 'center', size * .14); });
 }
-function foto(k, x, y, giro, avance) {
-  const f = IMG['f_' + k]; if (!f || avance <= 0) return;
-  g.save(); g.translate(x, y + (1 - ease(avance)) * 500); g.rotate(giro);
-  sombra(() => rr(-215, -160, 430, 330, 14, '#fbfaf6'));
-  const s = Math.max(406 / f.width, 268 / f.height) * (1 + .06 * clamp(avance / 6)), sw = 406 / s, sh2 = 268 / s;
-  g.drawImage(f, (f.width - sw) / 2, (f.height - sh2) / 2, sw, sh2, -203, -148, 406, 268);
-  g.font = '900 17px Mont'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#555'; g.fillText('Foto: ' + CREDITOS[k], 200, 146);
-  g.restore();
-}
-
-// ---------- ciudades y antípodas ----------
-const BA = [-58.38, -34.60], CBA = [-64.18, -31.42], USH = [-68.30, -54.80], POS = [-55.90, -27.37], COM = [-67.48, -45.86];
-const anti = ([x, y]) => [x + 180 > 180 ? x - 180 : x + 180, -y];
-
-function gancho(u, t) {
-  const k = io(u / 2.0);
-  globo(lonlerp(20, -63, k), lerp(5, -36, k), lerp(380, 820, k), 540, 900);
-  const p = ver(BA); if (p) { pin(p[0], p[1], C.coral, (u - 1.6) / .3); etiqueta('TU CASA', p[0], p[1] + 62, 44, C.coral, (u - 1.9) / .3); }
-  pelota(lerp(900, 790, ease(u / 1)), 1190, 95, t, 'mira', true);
-  pop(540, 190, 1, () => text('¿SEGURO QUE', 0, 0, 100, C.cream, 'center', 16));
-  pop(540, 310, (u - .15) / .3, () => text('ES CHINA?', 0, 0, 130, C.amber, 'center', 20));
-}
-
 const CAPAS = [[35, 'CORTEZA'], [2891, 'MANTO'], [5150, 'NÚCLEO EXTERNO'], [7592, 'NÚCLEO INTERNO'], [9851, 'NÚCLEO EXTERNO'], [12707, 'MANTO'], [12742, 'CORTEZA']];
 let GRANO;
 function grano() {
@@ -162,61 +139,179 @@ function corte(u, t, seg) {
   g.beginPath(); g.arc(cx, cy, R, 0, 7); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
   const y = cy - R + 2 * R * d / 12742;
   rr(cx - 46, cy - R - 4, 92, Math.max(8, y - (cy - R)), 20, '#1a0d08', '#000', 4);
-  pelota(cx + Math.sin(t * 40) * 3, y - 60, 60, t, 'esfuerzo', true);
+  const calor = clamp(1 - Math.abs(d - 6371) / 5200);
+  pelota(cx + Math.sin(t * 40) * (3 + 7 * calor), y - 60, 60, t, calor > .6 ? 'susto' : 'esfuerzo', true);
+  g.beginPath(); g.arc(cx, y - 60, 62, 0, 7); g.fillStyle = `rgba(255,50,20,${calor * .55})`; g.fill();
   for (let i = 0; i < 14; i++) { const f = (t * 2.3 + azar(i)) % 1; g.fillStyle = i % 2 ? '#ffd257' : '#c4501c';
     g.beginPath(); g.arc(cx + (azar(i + 30) - .5) * 260 * f, y + 70 - f * 150, 9 * (1 - f), 0, 7); g.fill(); }
   const nombre = CAPAS.find(c => d <= c[0])[1];
   sombra(() => rr(150, 120, 780, 250, 40, 'rgba(255,243,214,.97)'));
   text(nombre, 540, 180, 52, '#c0391b');
   text(Math.round(d).toLocaleString('de-DE') + ' km', 540, 290, 124, C.ink);
+  if (nombre.startsWith('NÚCLEO')) etiqueta('+5.000 °C', 540, 1345, 60, C.coral, 1);
 }
 
-function llegada(u, t, ciudad, nombre, o) {
-  const A = anti(ciudad), T = o.viaje, k = io((u - T * .35) / T);
-  const lon = lonlerp(ciudad[0], A[0], k), lat = lerp(ciudad[1], A[1], k);
-  const R = k < .5 ? lerp(760, 420, k * 2) : lerp(420, o.zoom, (k - .5) * 2) + 40 * clamp((u - T * 1.35) / 3);
-  globo(lon, lat, R, 540, 800);
-  if (k < .5) { const p = ver(ciudad); if (p) pin(p[0], p[1], C.coral); }
-  if (k > .05 && k < .95) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5;
-    for (let i = 0; i < 40; i++) { const a = azar(i) * 6.283, r0 = 430 + ((t * 2200 + azar(i + 3) * 700) % 700); g.beginPath(); g.moveTo(540 + Math.cos(a) * r0, 800 + Math.sin(a) * r0); g.lineTo(540 + Math.cos(a) * (r0 + 90), 800 + Math.sin(a) * (r0 + 90)); g.stroke(); } }
-  const after = u - T * 1.35;
-  etiqueta(`${nombre} →`, 540, 175, 62, 'rgba(6,16,31,.85)', 1);
-  if (after < 0) return;
-  etiqueta(o.titulo, 540, 320, o.titulo.length > 12 ? 74 : 96, o.color, after / .3);
-  for (const [s, ll, size] of o.nombres) { const p = ver(ll); if (p) pop(p[0], p[1], (after - .25) / .3, () => text(s, 0, 0, size, '#fff', 'center', 12)); }
+
+// ---------- ciudades y antípodas ----------
+const BA = [-58.38, -34.60];
+const anti = ([x, y]) => [x + 180 > 180 ? x - 180 : x + 180, -y];
+const CIUDADES = {
+  'Córdoba': [-64.18, -31.42], 'Rosario': [-60.65, -32.95], 'Mendoza': [-68.83, -32.89],
+  'Posadas': [-55.90, -27.37], 'Corrientes': [-58.83, -27.47], 'Formosa': [-58.17, -26.18],
+  'Comodoro': [-67.48, -45.86], 'Gallegos': [-69.22, -51.62], 'Ushuaia': [-68.30, -54.80]
+};
+
+// Silueta de Argentina que viaja hasta su antípoda: k=0 en su lugar, k=1 del otro lado (espejada norte-sur).
+const ARG = topojson.feature(WORLD, WORLD.objects.countries).features.filter(f => f.id === '032' || f.id === '238')
+  .flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates);
+function silueta(k, alfa = .62) {
+  if (Math.abs(1 - 2 * k) < .02) return;
+  const coords = ARG.map(poly => poly.map(anillo => { const r = anillo.map(([x, y]) => [x + 180 * k, y * (1 - 2 * k)]); return k > .5 ? r.reverse() : r; }));
+  g.beginPath(); d3.geoPath(VP.p, g)({ type: 'MultiPolygon', coordinates: coords });
+  g.fillStyle = `rgba(117,170,219,${alfa})`; g.fill(); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke();
+}
+function sello(s, x, y, size, color, k) {
+  if (k <= 0) return;
+  const z = k < 1 ? lerp(2.4, 1, ease(k)) : 1;
+  g.save(); g.translate(x, y); g.rotate(-.07); g.scale(z, z); g.globalAlpha = clamp(k * 2);
+  g.font = `900 ${size}px Mont`; const w = g.measureText(s).width + size * .9;
+  sombra(() => rr(-w / 2, -size * .78, w, size * 1.56, 26, color));
+  rr(-w / 2 + 12, -size * .78 + 12, w - 24, size * 1.56 - 24, 18, null, '#fff', 7);
+  text(s, 0, size * .05, size, '#fff'); g.restore();
+}
+function cruz(x, y, r, k) {
+  if (k <= 0) return;
+  const z = lerp(2, 1, ease(k)); g.save(); g.translate(x, y); g.scale(z, z); g.lineCap = 'round';
+  for (const [col, w] of [['#fff', 58], ['#e8262c', 38]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(-r, -r * .75); g.lineTo(r, r * .75); g.moveTo(r, -r * .75); g.lineTo(-r, r * .75); g.stroke(); }
+  g.restore();
+}
+function velocidad(t, cy) {
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5;
+  for (let i = 0; i < 40; i++) { const a = azar(i) * 6.283, r0 = 430 + ((t * 2200 + azar(i + 3) * 700) % 700); g.beginPath(); g.moveTo(540 + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(540 + Math.cos(a) * (r0 + 90), cy + Math.sin(a) * (r0 + 90)); g.stroke(); }
+}
+function olas(x, y, ancho, t) {
+  g.fillStyle = 'rgba(40,130,190,.92)'; g.beginPath(); g.moveTo(x - ancho, y);
+  for (let i = -ancho; i <= ancho; i += 15) g.lineTo(x + i, y + Math.sin(i / 26 + t * 8) * 11);
+  g.lineTo(x + ancho * .75, y + 95); g.lineTo(x - ancho * .75, y + 95); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); for (let i = -ancho; i <= ancho; i += 15) g[i === -ancho ? 'moveTo' : 'lineTo'](x + i, y + Math.sin(i / 26 + t * 8) * 11); g.stroke();
+}
+// cuándo se dice una palabra dentro del segmento (segundos desde su inicio)
+const dicho = (seg, pal) => { const w = TIMING.words.find(w => w.k === seg.k && w.w.toLowerCase().includes(pal.toLowerCase())); return w ? w.s - seg.t0 : seg.dur / 2; };
+
+const INICIO = [108, 30, 760]; // encuadre inicial (China); el final vuelve acá para el bucle
+function gancho(u, t, seg) {
+  const tb = Math.max(1.0, dicho(seg, 'Buenos') - .45), k = io((u - tb) / .7), G = seg.g;
+  globo(lonlerp(INICIO[0] - u * 3, -62, k), lerp(INICIO[1], -36, k), lerp(INICIO[2], 900, k) + 25 * u, 540, 900);
+  if (k > .05 && k < .95) velocidad(t, 900);
+  if (k < .35) { const p = ver([104, 35]); if (p) { text('CHINA', p[0], p[1], 130, '#fff', 'center', 22); cruz(p[0], p[1], 210, (u - .3) / .18); } }
+  const q = ver(BA);
+  if (q && k > .9) { pin(q[0], q[1], C.coral, (u - tb - .6) / .25); etiqueta('BUENOS AIRES', q[0], q[1] + 62, 40, C.coral, (u - tb - .75) / .25); }
+  pelota(lerp(880, 790, ease(u / .8)), 1190, 95, t, k < .5 ? 'susto' : 'mira', true);
+  text(k < .5 ? '¿CHINA?' : 'SI CAVÁS ACÁ…', 540, 175, k < .5 ? 124 : 92, C.cream, 'center', 20);
+  text('TE MINTIERON', 540, 300, 108, C.amber, 'center', 20);
+  sello('NO SALÍS EN CHINA', 540, 470, 68, '#d7261e', (u - G) / .16);
+}
+
+function mar(u, t, seg) {
+  const A = anti(BA), T = Math.max(.6, seg.g - .15), k = io(u / T), G = u - seg.g;
+  globo(lonlerp(BA[0], A[0], k), lerp(BA[1], A[1], k), k < .5 ? lerp(760, 430, k * 2) : lerp(430, 1200, (k - .5) * 2) + 45 * Math.max(0, u - T), 540, 800);
+  if (k > .05 && k < .95) velocidad(t, 800);
+  etiqueta('BUENOS AIRES → ?', 540, 175, 58, 'rgba(6,16,31,.88)', 1);
+  const c = ver([106, 34]); if (c && k > .9) text('CHINA', c[0], c[1], 70, '#fff', 'center', 12);
   const p = ver(A);
-  if (p) {
-    if (o.agua) for (let i = 0; i < 3; i++) { const f = (after * .9 + i / 3) % 1; g.beginPath(); g.ellipse(p[0], p[1], 150 * f, 70 * f, 0, 0, 7); g.lineWidth = 9 * (1 - f); g.strokeStyle = '#fff'; g.stroke(); }
-    else pin(p[0], p[1], C.teal, after / .3);
-    const salto = o.agua ? -Math.abs(Math.sin(after * 4)) * 26 * Math.max(0, 1 - after) : 0;
-    pelota(p[0] + (o.agua ? 0 : 105), p[1] + (o.agua ? salto : -70), 74, t, o.agua ? 'susto' : 'mira', false);
-    if (o.agua) { g.fillStyle = 'rgba(40,130,190,.88)'; g.beginPath(); g.moveTo(p[0] - 105, p[1] + 22);
-      for (let x = -105; x <= 105; x += 15) g.lineTo(p[0] + x, p[1] + 22 + Math.sin(x / 22 + t * 8) * 8); g.lineTo(p[0] + 80, p[1] + 95); g.lineTo(p[0] - 80, p[1] + 95); g.fill(); }
+  if (p && k > .9) {
+    for (let i = 0; i < 3; i++) { const f = (u * .9 + i / 3) % 1; g.beginPath(); g.ellipse(p[0], p[1] + 20, 210 * f, 95 * f, 0, 0, 7); g.lineWidth = 10 * (1 - f); g.strokeStyle = '#fff'; g.stroke(); }
+    const y = p[1] - 30 + Math.sin(u * 7) * 16 + Math.max(0, G) * 16;
+    pelota(p[0], y, 104, t, 'susto', false); olas(p[0], p[1] + 30, 150, t);
+    for (let i = 0; i < 9; i++) { const f = (t * .9 + azar(i)) % 1; g.beginPath(); g.arc(p[0] + (azar(i + 4) - .5) * 240, p[1] + 20 - f * 210, 5 + 9 * azar(i + 8), 0, 7); g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${1 - f})`; g.stroke(); }
   }
-  foto(o.foto, o.fx || 790, 1140, .05, (after - .5) / .5);
+  sello('¡TE AHOGÁS!', 540, 340, 104, '#d7261e', G / .16);
 }
 
-function regla(u, t, seg) {
-  const k = io((u - 1.2) / (seg.dur - 2));
-  globo(lonlerp(-58.38, 121.62, k), lerp(-34.6, 34.6, k), 440, 540, 1000);
-  for (const [ll, col] of [[BA, C.coral], [anti(BA), C.teal]]) { const p = ver(ll); if (p) pin(p[0], p[1], col); }
-  pop(540, 150, u / .3, () => text('PUNTO OPUESTO', 0, 0, 82, C.cream, 'center', 16));
-  [['34° SUR', '34° NORTE', 'LATITUD: SE DA VUELTA', 1.0], ['58° OESTE', '122° ESTE', 'LONGITUD: MEDIA VUELTA', 3.0]].forEach(([a, b, titulo, at], i) => {
-    pop(540, 300 + i * 210, (u - at) / .3, () => { sombra(() => rr(-490, -90, 980, 180, 36, '#fff3d6'));
-      text(titulo, 0, -48, 36, '#c0391b'); text(a, -255, 30, 62, C.ink); text('→', 0, 26, 62, C.ink); text(b, 255, 30, 62, C.ink); });
+function sombraEsc(u, t, seg) {
+  const a = Math.max(.45, dicho(seg, 'Cambiás')), b = Math.max(a + 1.6, seg.g);
+  const k = io((u - a) / (b - a));
+  const R = k < .5 ? lerp(720, 450, ease(k * 2)) : lerp(450, 1180, io((k - .5) * 2));
+  globo(lerp(-64, 114, k) + Math.max(0, u - b) * .8, lerp(-40, 38, k), R + 40 * Math.max(0, u - b), 540, 880);
+  silueta(k);
+  etiqueta('PUNTO OPUESTO', 540, 170, 60, 'rgba(6,16,31,.88)', 1);
+  const s1 = dicho(seg, 'Cambiás'), s2 = dicho(seg, 'media');
+  if (u < b) {
+    pop(540, 300, (u - s1) / .25, () => { sombra(() => rr(-420, -62, 840, 124, 30, C.cream)); text('SUR → NORTE', 0, 4, 66, C.ink); });
+    pop(540, 445, (u - s2) / .25, () => { sombra(() => rr(-420, -62, 840, 124, 30, C.cream)); text('+ MEDIA VUELTA', 0, 4, 66, C.ink); });
+  }
+  sello('PATAS PARA ARRIBA', 540, 340, 70, '#1c64a8', (u - b) / .16);
+}
+
+// Escenas de ciudades sobre la silueta ya dada vuelta.
+const VISTAS = { sombra: [117, 38, 1300], china: [114.5, 31.5, 1500], litoral: [122, 28.5, 1750], mongolia: [111, 44.5, 1400], siberia: [108, 52, 1400] };
+const ANTES = { china: 'sombra', litoral: 'china', mongolia: 'litoral', siberia: 'mongolia' };
+const FICHAS = {
+  china: { titulo: 'CHINA', color: '#d7261e', clave: 'China', pins: [['Córdoba', 'CÓRDOBA', 0, 66], ['Rosario', 'ROSARIO', 120, -118], ['Mendoza', 'MENDOZA', -170, -118]] },
+  litoral: { titulo: '¡AL AGUA!', color: '#1c64a8', clave: 'agua', pins: [['Posadas', 'POSADAS', 150, -110], ['Corrientes', 'CORRIENTES', -230, -110], ['Formosa', 'FORMOSA', -120, 95]] },
+  mongolia: { titulo: 'MONGOLIA', color: '#b87612', clave: 'Mongolia', pins: [['Comodoro', 'COMODORO RIVADAVIA', 0, 66]] },
+  siberia: { titulo: 'SIBERIA', color: '#3b4fb0', clave: 'Siberia', pins: [['Gallegos', 'RÍO GALLEGOS', -200, 60], ['Ushuaia', 'USHUAIA', 150, -125]] }
+};
+function ciudades(u, t, seg) {
+  const f = FICHAS[seg.k], A = VISTAS[ANTES[seg.k]], B = VISTAS[seg.k], k = io(u / .55), G = u - seg.g;
+  const R = lerp(A[2], B[2], k) * (1 - .16 * Math.sin(Math.PI * k)) + 30 * u;
+  globo(lonlerp(A[0], B[0], k), lerp(A[1], B[1], k), R, 540, 880);
+  silueta(1, .5);
+  f.pins.forEach(([clave, rotulo, dx, dy], i) => {
+    const en = Math.max(.1, dicho(seg, clave === 'Gallegos' ? 'Gallegos' : clave)), p = ver(anti(CIUDADES[clave]));
+    if (!p || u < en) return;
+    const kk = (u - en) / .22;
+    if (seg.k === 'litoral') for (let j = 0; j < 2; j++) { const q = ((u - en) * .9 + j / 2) % 1; g.beginPath(); g.ellipse(p[0], p[1], 95 * q, 45 * q, 0, 0, 7); g.lineWidth = 7 * (1 - q); g.strokeStyle = '#fff'; g.stroke(); }
+    if (dx) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] + dx, p[1] + dy); g.stroke(); }
+    pin(p[0], p[1], f.color, kk);
+    etiqueta(rotulo, p[0] + dx, p[1] + dy, 38, 'rgba(6,16,31,.92)', kk);
   });
+  if (seg.k === 'siberia') {
+    g.fillStyle = `rgba(150,200,255,${.2 * clamp(G / .3)})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; for (let i = 0; i < 170; i++) { g.globalAlpha = .5 + .5 * azar(i); g.beginPath(); g.arc((azar(i) * 1300 + t * 160 * (.5 + azar(i + 2))) % 1200 - 60, (azar(i + 50) * H + t * 340 * (.5 + azar(i + 9))) % H, 3 + 6 * azar(i + 7), 0, 7); g.fill(); } g.globalAlpha = 1;
+  }
+  // el personaje reacciona según dónde cayó
+  const x = 870, y = 1230, entra = ease((u - seg.g + .3) / .3);
+  g.save(); g.translate((1 - entra) * 320, 0);
+  if (seg.k === 'litoral') { pelota(x, y + Math.sin(u * 7) * 12, 92, t, 'susto', false); olas(x, y + 35, 140, t); }
+  else if (seg.k === 'siberia') {
+    const tx = x + Math.sin(t * 55) * 5; pelota(tx, y, 92, t, 'susto', false);
+    rr(tx - 96, y + 40, 192, 46, 22, '#d7261e', C.ink, 6); rr(tx + 34, y + 70, 44, 90, 16, '#d7261e', C.ink, 6);
+    g.beginPath(); g.arc(tx, y - 62, 68, Math.PI, 0); g.fillStyle = '#d7261e'; g.fill(); g.lineWidth = 6; g.strokeStyle = C.ink; g.stroke(); g.beginPath(); g.arc(tx, y - 134, 22, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke();
+  } else pelota(x, y - Math.abs(Math.sin(u * 5)) * 26, 92, t, 'mira', false);
+  g.restore();
+  sello(f.titulo, 540, 250, f.titulo.length > 7 ? 112 : 128, f.color, G / .16);
+}
+
+// Toda la tierra firme proyectada en su antípoda: solo donde se pisan hay "tierra del otro lado".
+const TIERRA = topojson.feature(WORLD, WORLD.objects.land).features.flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates);
+const ESPEJO = { type: 'MultiPolygon', coordinates: TIERRA.map(p => p.map(a => a.map(([x, y]) => [x + 180, -y]).reverse())) };
+function dato(u, t, seg) {
+  const a = clamp((u - .3) / .5);
+  globo(-40 + u * 24, 8, 500 + 8 * u, 540, 900);
+  g.save(); g.globalAlpha = a; g.beginPath(); d3.geoPath(VP.p, g)(ESPEJO); g.fillStyle = 'rgba(255,93,93,.55)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffd0d0'; g.stroke(); g.restore();
+  etiqueta('ROJO: LO QUE HAY ABAJO', 540, 230, 50, 'rgba(6,16,31,.9)', 1);
+  sello('SOLO 15%', 540, 390, 132, '#d7261e', (u - seg.g) / .16);
+  pop(540, 1240, (u - seg.g - .5) / .25, () => text('de la tierra firme', 0, 0, 58, C.cream, 'center', 14));
 }
 
 function fin(u, t, seg) {
-  const k = io((u - (seg.dur - 1.1)) / 1.1); // vuelve al encuadre inicial para el bucle
-  globo(lonlerp(-63 + u * 6, 20, k), lerp(-25, 5, k), lerp(430, 380, k), 540, 900);
-  pop(540, 210, u / .3, () => text('¿DESDE DÓNDE', 0, 0, 98, C.cream, 'center', 18));
-  pop(540, 325, (u - .15) / .3, () => text('CAVÁS VOS?', 0, 0, 116, C.amber, 'center', 20));
-  ['Rosario', 'Mendoza', 'Salta', 'Bariloche'].forEach((n, i) => {
-    const a = (u - .5 - i * .35) / .3;
-    pop(i % 2 ? 760 : 320, 560 + i * 170, a, () => { sombra(() => rr(-230, -60, 460, 120, 60, '#fff')); rr(-212, -42, 84, 84, 42, ['#ff5d5d', '#35c2a1', '#ffb020', '#2a6fb0'][i]); text(n[0], -170, 3, 46, '#fff'); text(n, -105, 4, 52, C.ink, 'left'); });
-  });
-  pelota(540, 1220, 100, t, 'mira', true);
+  const k = io((u - (seg.dur - .9)) / .9); // vuelve al encuadre inicial para el bucle
+  globo(lonlerp(-63 + u * 5, INICIO[0], k), lerp(-28, INICIO[1], k), lerp(440, INICIO[2], k), 540, 900);
+  const out = 1 - clamp((u - (seg.dur - .9)) / .3);
+  if (out > 0) {
+    g.save(); g.globalAlpha = out;
+    const nad = dicho(seg, 'nadás'), cam = dicho(seg, 'caminás');
+    pop(540, 180, u / .25, () => text('¿DESDE DÓNDE CAVÁS?', 0, 0, 76, C.cream, 'center', 16));
+    sello('¿NADÁS', 330, 330, 82, '#1c64a8', (u - nad) / .16);
+    sello('O CAMINÁS?', 640, 465, 82, '#1d8a6c', (u - cam) / .16);
+    [['La Plata', 'NADÁS', '#1c64a8'], ['Neuquén', 'CAMINÁS', '#1d8a6c'], ['Mar del Plata', 'NADÁS', '#1c64a8'], ['Salta', 'CAMINÁS', '#1d8a6c']].forEach(([n, r, col], i) => {
+      pop(i % 2 ? 690 : 390, 660 + i * 150, (u - .6 - i * .55) / .22, () => { sombra(() => rr(-330, -58, 660, 116, 58, '#fff'));
+        text(n, -290, 3, 44, C.ink, 'left'); rr(60, -40, 246, 80, 40, col); text(r, 183, 3, 38, '#fff'); });
+    });
+    g.restore();
+  }
+  pelota(lerp(540, 880, k), lerp(1240, 1190, k), lerp(100, 95, k), t, 'mira', true);
 }
 
 function subtitulos(t) {
@@ -235,17 +330,20 @@ function subtitulos(t) {
 window.draw = t => {
   const S = TIMING.segs; let i = 0; while (i + 1 < S.length && t >= S[i + 1].s - .05) i++;
   const s0 = i ? S[i].s - .05 : 0, s1 = i + 1 < S.length ? S[i + 1].s - .05 : TIMING.dur;
-  const seg = { ...S[i], dur: s1 - s0 }, u = t - s0;
+  const seg = { ...S[i], t0: s0, dur: s1 - s0, g: S[i].golpe - s0 }, u = t - s0;
   g.setTransform(1, 0, 0, 1, 0, 0); GIRO = t * .0012; cielo(t);
-  if (seg.k === 'hook') gancho(u, t);
+  // empujón al entrar en cada escena y sacudida en el golpe
+  const z = 1 + (i ? .07 * (1 - ease(u / .22)) : 0), G = u - seg.g;
+  const sh = G >= 0 && G < .25 && seg.k !== 'fin' ? 16 * (1 - G / .25) : 0;
+  g.setTransform(z, 0, 0, z, 540 * (1 - z) + Math.sin(t * 91) * sh, 960 * (1 - z) + Math.cos(t * 77) * sh);
+  if (seg.k === 'hook') gancho(u, t, seg);
   else if (seg.k === 'cavar') corte(u, t, seg);
-  else if (seg.k === 'mar') llegada(u, t, BA, 'BUENOS AIRES', { viaje: .7, zoom: 1150, titulo: '¡AL AGUA!', color: C.coral, agua: true, foto: 'mar', nombres: [['CHINA', [106, 34], 70], ['MAR AMARILLO', [125, 41.5], 42]] });
-  else if (seg.k === 'cordoba') llegada(u, t, CBA, 'CÓRDOBA', { viaje: .9, zoom: 1000, titulo: 'TIERRA FIRME', color: C.teal, foto: 'china', fx: 300, nombres: [['CHINA', [103, 36], 76]] });
-  else if (seg.k === 'regla') regla(u, t, seg);
-  else if (seg.k === 'litoral') llegada(u, t, POS, 'POSADAS', { viaje: .8, zoom: 1100, titulo: '¡MÁS AGUA!', color: C.coral, agua: true, foto: 'mar', nombres: [['CHINA', [106, 31], 70], ['MAR DE CHINA', [131, 21], 42]] });
-  else if (seg.k === 'comodoro') llegada(u, t, COM, 'C. RIVADAVIA', { viaje: .8, zoom: 1100, titulo: 'MONGOLIA', color: '#c9861a', foto: 'mongolia', nombres: [['MONGOLIA', [93, 49], 60], ['CHINA', [104, 33], 70]] });
-  else if (seg.k === 'ushuaia') llegada(u, t, USH, 'USHUAIA', { viaje: .9, zoom: 1050, titulo: 'SIBERIA', color: '#2a6fb0', foto: 'baikal', nombres: [['RUSIA', [96, 63], 76], ['LAGO BAIKAL', [99, 50], 40]] });
-  else fin(u, t, seg);
+  else if (seg.k === 'mar') mar(u, t, seg);
+  else if (seg.k === 'sombra') sombraEsc(u, t, seg);
+  else if (seg.k === 'dato') dato(u, t, seg);
+  else if (seg.k === 'fin') fin(u, t, seg);
+  else ciudades(u, t, seg);
+  g.setTransform(1, 0, 0, 1, 0, 0);
   subtitulos(t);
   return cv.toDataURL('image/jpeg', .92);
 };

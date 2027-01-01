@@ -1,10 +1,11 @@
 # Voz (Kokoro ef_dora, Apache 2.0) y tiempos por palabra (faster-whisper).
 # Se ejecuta desde una carpeta de trabajo: python voz.py guion.json
-import json, re, sys, difflib
+import json, sys, difflib
 import numpy as np, soundfile as sf, onnxruntime as ort
 from huggingface_hub import hf_hub_download
 from kokoro_onnx.tokenizer import Tokenizer
 from faster_whisper import WhisperModel
+from tiempos import norm, guardar
 
 R = "onnx-community/Kokoro-82M-v1.0-ONNX"
 sess = ort.InferenceSession(hf_hub_download(R, "onnx/model.onnx"))
@@ -16,7 +17,7 @@ lines = json.load(open(sys.argv[1]))
 t = 0.12
 out = [np.zeros(int(t * SR), np.float32)]
 segs = []
-for k, text, gap in lines:
+for k, text, gap, _ in lines:
     ids = [vocab[c] for c in tok.phonemize(text, "es-419") if c in vocab]
     a = sess.run(None, {"input_ids": np.array([[0, *ids, 0]], np.int64), "style": voice[len(ids)],
                         "speed": np.array([1.14], np.float32)})[0].squeeze()
@@ -29,7 +30,6 @@ full = np.concatenate(out)
 sf.write("voz.wav", full, SR)
 
 w = WhisperModel("small", device="cpu", compute_type="int8")
-norm = lambda x: re.sub(r"\W", "", x.lower())
 words = []
 for s in segs:
     a = full[int(s["s"] * SR):int(s["e"] * SR)]
@@ -56,5 +56,4 @@ for s in segs:
         words.append({"w": m, "k": s["k"], "s": round(s["s"] + st[i], 3),
                       "e": round(s["s"] + (st[i + 1] if i + 1 < len(mine) else dur), 3)})
     print(s["k"], round(s["s"], 2), round(s["e"], 2), "| oído:", " ".join(h[0] for h in heard))
-json.dump({"segs": segs, "words": words, "dur": round(t + 0.05, 3)}, open("timing.json", "w"), ensure_ascii=False, indent=1)
-print("total", round(t + 0.05, 2))
+guardar(lines, segs, words, t + 0.05)

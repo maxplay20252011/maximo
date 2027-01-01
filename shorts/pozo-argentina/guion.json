@@ -1,11 +1,12 @@
 [
- ["hook", "Cavás un pozo derecho desde tu casa. ¿Dónde salís?", 0.25],
- ["cavar", "Desde Buenos Aires atravesás la corteza, el manto y el núcleo de la Tierra.", 0.25],
- ["mar", "Y al salir... ¡te ahogás! Aparecés en medio del mar, frente a China.", 0.35],
- ["regla", "¿Por qué justo ahí? Porque el punto opuesto cambia sur por norte, y además te corre media vuelta al planeta.", 0.35],
- ["cordoba", "Ahora probá desde Córdoba: salís en tierra firme. ¡En plena China!", 0.35],
- ["litoral", "¿Desde Posadas o Corrientes? Mala suerte: otra vez al agua.", 0.35],
- ["comodoro", "En Comodoro Rivadavia ni siquiera es China: salís en Mongolia.", 0.35],
- ["ushuaia", "¿Y desde Ushuaia? Más lejos todavía: aparecés en Siberia, cerca del lago Baikal.", 0.4],
- ["fin", "Comentá tu ciudad y te digo dónde salís. Porque cuando vos", 0.1]
+ ["hook", "Te mintieron: si cavás un pozo en Buenos Aires, no salís en China.", 0.2, "China"],
+ ["cavar", "Atravesás la corteza, el manto, y un núcleo a más de cinco mil grados.", 0.2, "núcleo"],
+ ["mar", "Y cuando salís... ¡te ahogás! Estás en pleno mar.", 0.3, "ahogás"],
+ ["sombra", "¿Por qué? Cambiás sur por norte, das media vuelta al planeta, y Argentina queda así: patas para arriba.", 0.35, "patas"],
+ ["china", "Córdoba, Rosario y Mendoza caen en China.", 0.3, "China"],
+ ["litoral", "Posadas, Corrientes y Formosa: al agua.", 0.3, "agua"],
+ ["mongolia", "En Comodoro Rivadavia, Mongolia.", 0.35, "Mongolia"],
+ ["siberia", "Y Río Gallegos y Ushuaia... ¡Siberia! Abrigate.", 0.35, "Siberia"],
+ ["dato", "Y ojo: apenas el quince por ciento de la tierra firme tiene tierra del otro lado. Tuviste que nacer con suerte.", 0.3, "quince"],
+ ["fin", "¿Y vos? Comentá tu ciudad y te digo si nadás o caminás. Porque a vos también", 0.1, "nadás"]
 ]
